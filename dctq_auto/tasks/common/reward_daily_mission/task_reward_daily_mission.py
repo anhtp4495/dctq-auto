@@ -36,13 +36,13 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
         process_id = getattr(worker, "_current_process_ids", {}).get(
             _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY
         )
-        completed = run_reward_daily_mission(
-            worker, account, device, log, process_id=process_id
-        )
-        if completed:
-            completed = run_friend(
-                worker, account, device, log, process_id=process_id
+        completed = run_friend(worker, account, device, log, process_id=process_id)
+        if not completed:
+            log(
+                f"[{account.display_name}] Tặng tim bạn bè chưa hoàn tất; "
+                "giữ nguyên step."
             )
+        completed = run_reward_daily_mission(worker, account, device, log, process_id=process_id)
         if not completed:
             log(
                 f"[{account.display_name}] Nhận thưởng nhiệm vụ hằng ngày chưa hoàn tất; "
