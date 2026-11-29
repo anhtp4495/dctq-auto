@@ -12,16 +12,16 @@
     "priority": 10001
   },
   {
-    "id": "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay",
-    "config_key": "clone_reward_daily_missions",
-    "display_name": "Nhận Thưởng - Nhiệm vụ hằng ngày",
-    "priority": 10003
-  },
-  {
     "id": "truong_thanh",
     "config_key": "clone_maturity",
     "display_name": "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
-    "priority": 10010
+    "priority": 10901
+  },
+  {
+    "id": "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay",
+    "config_key": "clone_reward_daily_missions",
+    "display_name": "Nhận Thưởng - Nhiệm vụ hằng ngày",
+    "priority": 10903
   },
   {
     "id": "quan_doan_bao_danh",
