@@ -186,12 +186,7 @@ class GeneralSealPoller(BaseMaturityPoller):
                         account=account,
                         log=context["log"],
                     )
-                    if self.loaded_templates.get(
-                        _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT
-                    ) is not None
-                    else None
-                ) or (
-                    match(
+                    or match(
                         screen,
                         self.loaded_templates[
                             _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2
@@ -199,10 +194,6 @@ class GeneralSealPoller(BaseMaturityPoller):
                         account=account,
                         log=context["log"],
                     )
-                    if self.loaded_templates.get(
-                        _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2
-                    ) is not None
-                    else None
                 ),
                 "thoat": match(
                     screen,
