@@ -7,6 +7,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_THAN_BINH_LOI_VAO,
     _TEMPLATE_MATURITY_THAN_BINH_MIEN_PHI,
     _TEMPLATE_MATURITY_THAN_BINH_TRO_VE,
+    _TEMPLATE_MATURITY_THAN_BINH_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
@@ -30,6 +31,7 @@ class DivineWeaponPoller(BaseMaturityPoller):
         _TEMPLATE_MATURITY_THAN_BINH_LOI_VAO,
         _TEMPLATE_MATURITY_THAN_BINH_MIEN_PHI,
         _TEMPLATE_MATURITY_THAN_BINH_TRO_VE,
+        _TEMPLATE_MATURITY_THAN_BINH_THOAT,
         _TEMPLATE_MATURITY_THAN_BINH_AN_CHO_TRONG_DE_THOAT,
         _TEMPLATE_MATURITY_THAN_BINH_HOI_THANH,
         _TEMPLATE_MAIN_TRUONG_THANH,
@@ -38,6 +40,8 @@ class DivineWeaponPoller(BaseMaturityPoller):
     def __init__(self):
         super().__init__()
         self.waiting_for_exit = False
+        self.waiting_for_close = False
+        self.waiting_for_close_exit = False
         self.waiting_for_hall_exit = False
         self.waiting_for_hall = False
         self.entry_clicked = False
@@ -70,6 +74,26 @@ class DivineWeaponPoller(BaseMaturityPoller):
             if tro_ve is not None:
                 return {"screen": screen, "than_binh": {"tro_ve": tro_ve}}
             return {"screen": screen, "exit_closed": True}
+
+        if self.waiting_for_close:
+            thoat = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_THAN_BINH_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            return {"screen": screen, "than_binh": {"thoat": thoat}}
+
+        if self.waiting_for_close_exit:
+            thoat = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_THAN_BINH_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            if thoat is not None:
+                return {"screen": screen, "than_binh": {"thoat": thoat}}
+            return {"screen": screen, "close_closed": True}
 
         if self.waiting_for_hall_exit:
             hoi_thanh = match(
