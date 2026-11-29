@@ -7,15 +7,15 @@ from dctq_auto.vision.template_store import get_templates
 
 
 _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY = "main/nhiem_vu_hang_ngay"
-_TEMPLATE_LOI_VAO = "nhiem_vu_hang_ngay/loi_vao"
-_TEMPLATE_NHAN_THUONG = "nhiem_vu_hang_ngay/nhan_thuong"
-_TEMPLATE_THOAT = "nhiem_vu_hang_ngay/thoat"
+_TEMPLATE_LOI_VAO = "nhiem_vu_hang_ngay.nhan_thuong/loi_vao"
+_TEMPLATE_NHAN_THUONG = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong"
+_TEMPLATE_THOAT = "nhiem_vu_hang_ngay.nhan_thuong/thoat"
 _TEMPLATE_MOC_REWARDS = (
-    "nhiem_vu_hang_ngay/nhan_thuong_moc_120",
-    "nhiem_vu_hang_ngay/nhan_thuong_moc_90",
-    "nhiem_vu_hang_ngay/nhan_thuong_moc_70",
-    "nhiem_vu_hang_ngay/nhan_thuong_moc_50",
-    "nhiem_vu_hang_ngay/nhan_thuong_moc_30",
+    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_120",
+    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_90",
+    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_70",
+    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_50",
+    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_30",
 )
 
 

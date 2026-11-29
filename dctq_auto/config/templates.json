@@ -1721,8 +1721,8 @@
         }
       }
     },
-    "nhiem_vu_hang_ngay": {
-      "source_image": "resources/screens/nhiem_vu_hang_ngay/man_hinh_chinh.png",
+    "nhiem_vu_hang_ngay.nhan_thuong": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/nhan_thuong.png",
       "templates": {
         "loi_vao": {
           "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Lối vào",
