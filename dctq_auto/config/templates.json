@@ -96,6 +96,13 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "nhiem_vu_hang_ngay": {
+          "description": "[Màn hình chính] - Lối vào [Nhiệm vụ hằng ngày].",
+          "rect": { "top": 283, "left": 29, "right": 76, "bottom": 338},
+          "search_rect": { "top": 247, "left": 0, "right": 147, "bottom": 381},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "truong_thanh": {
           "description": "[Màn hình chính] - Lối vào [Trưởng Thành].",
           "rect": { "top": 517, "left": 31, "right": 78, "bottom": 573},
@@ -1702,6 +1709,39 @@
           "rect": { "top": 68, "left": 1724, "right": 1780, "bottom": 112},
           "search_rect": { "top": 0, "left": 1588, "right": 1916, "bottom": 176},
           "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/man_hinh_chinh.png",
+      "templates": {
+        "nhan_thuong_moc_30": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày]",
+          "rect": { "top": 272, "left": 300, "right": 372, "bottom": 312},
+          "search_rect": { "top": 953, "left": 1339, "right": 1726, "bottom": 1079},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Nhận thưởng",
+          "rect": { "top": 260, "left": 104, "right": 136, "bottom": 312},
+          "search_rect": { "top": 953, "left": 1339, "right": 1726, "bottom": 1079},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuc_hien": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Thực hiện",
+          "rect": { "top": 939, "left": 1503, "right": 1665, "bottom": 971},
+          "search_rect": { "top": 824, "left": 1372, "right": 1916, "bottom": 1076},
+          "threshold": 0.70,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Thoát",
+          "rect": { "top": 939, "left": 1503, "right": 1665, "bottom": 971},
+          "search_rect": { "top": 824, "left": 1372, "right": 1916, "bottom": 1076},
+          "threshold": 0.70,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
