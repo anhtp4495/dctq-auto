@@ -77,9 +77,6 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
             except Exception as exc:
                 log(f"[{account.display_name}] Lỗi khi đóng Trưởng Thành: {exc}")
 
-    if not completed:
-        return steps
-
     if not run_friend(worker, account, device, log):
         log(f"[{account.display_name}] Hảo hữu chưa hoàn tất; giữ nguyên step.")
         return steps
@@ -91,4 +88,6 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
         )
         return steps
 
-    return post_maturity(steps)
+    if completed:
+        return post_maturity(steps)
+    return steps
