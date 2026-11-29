@@ -42,9 +42,8 @@ def run(worker, account, device, log) -> bool:
             x, y = click_match(device, found)
             log(
                 f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-                f"Click lối vào tại ({x}, {y})."
+                f"Click Nhiệm vụ hằng ngày tại ({x}, {y})."
             )
-            poller.record_action("loi_vao", context)
             poller.stage = "wait_entry"
             continue
 
