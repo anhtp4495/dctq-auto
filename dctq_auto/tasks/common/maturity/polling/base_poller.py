@@ -42,7 +42,7 @@ class BaseMaturityPoller:
             self._completed_steps.add(key)
             return
 
-        self._progress_current += 1
+        self._progress_current = min(10, self._progress_current + 1)
         total = max(self._progress_current, 1)
         context["worker"].UpdateProcessInfo(
             self._progress_id,
