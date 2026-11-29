@@ -1751,9 +1751,10 @@
         },
         "nhan_thuong_tien_do": {
           "description": "[Màn hình chính] - [Tướng ấn] - Thưởng tiến độ",
-          "rect": { "top": 214, "left": 919, "right": 965, "bottom": 243},
-          "search_rect": { "top": 178, "left": 883, "right": 1008, "bottom": 273},
-          "threshold": 0.70,
+          "rect": { "top": 201, "left": 919, "right": 962, "bottom": 234},
+          "search_rect": { "top": 118, "left": 862, "right": 1056, "bottom": 314},
+          "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "mien_phi": {
