@@ -5,7 +5,6 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_VE_TUONG_AN_CHO_TRONG_DE_THOAT,
     _TEMPLATE_MATURITY_VE_TUONG_LOI_VAO,
     _TEMPLATE_MATURITY_VE_TUONG_MIEN_PHI,
-    _TEMPLATE_MATURITY_VE_TUONG_THOAT,
     _TEMPLATE_MATURITY_VE_TUONG_TRO_VE,
     _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
 )
@@ -31,7 +30,6 @@ class GuardianPoller(BaseMaturityPoller):
         _TEMPLATE_MATURITY_VE_TUONG_LOI_VAO,
         _TEMPLATE_MATURITY_VE_TUONG_MIEN_PHI,
         _TEMPLATE_MATURITY_VE_TUONG_AN_CHO_TRONG_DE_THOAT,
-        _TEMPLATE_MATURITY_VE_TUONG_THOAT,
         _TEMPLATE_MATURITY_VE_TUONG_TRO_VE,
         _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
         _TEMPLATE_MAIN_TRUONG_THANH,
@@ -65,7 +63,7 @@ class GuardianPoller(BaseMaturityPoller):
         if self.waiting_for_exit:
             thoat = match(
                 screen,
-                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_THOAT],
+                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_TRO_VE],
                 account=account,
                 log=context["log"],
             )
