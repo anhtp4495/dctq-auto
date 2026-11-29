@@ -1,11 +1,13 @@
 """Poller cho tác vụ nhận thưởng Nhiệm vụ hằng ngày."""
 
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
+from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
 from dctq_auto.vision.template_store import get_templates
 
 
 _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY = "main/nhiem_vu_hang_ngay"
+_TEMPLATE_LOI_VAO = "nhiem_vu_hang_ngay/loi_vao"
 _TEMPLATE_NHAN_THUONG_MOC_30 = "nhiem_vu_hang_ngay/nhan_thuong_moc_30"
 _TEMPLATE_NHAN_THUONG = "nhiem_vu_hang_ngay/nhan_thuong"
 _TEMPLATE_THOAT = "nhiem_vu_hang_ngay/thoat"
@@ -19,6 +21,7 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
 
     templates = (
         _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY,
+        _TEMPLATE_LOI_VAO,
         _TEMPLATE_NHAN_THUONG_MOC_30,
         _TEMPLATE_NHAN_THUONG,
         _TEMPLATE_THOAT,
@@ -62,22 +65,32 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
                 ),
             }
 
-        if self.stage == "wait_milestone":
+        if self.stage == "wait_entry":
             return {
                 "screen": screen,
-                "milestone": self._match(
-                    screen, _TEMPLATE_NHAN_THUONG_MOC_30, context
-                ),
+                "entry": self._match(screen, _TEMPLATE_LOI_VAO, context),
             }
 
-        if self.stage == "collect_rewards":
+        if self.stage in ("collect_rewards", "recheck_rewards"):
             reward = self._match(screen, _TEMPLATE_NHAN_THUONG, context)
             if reward is not None:
                 return {"screen": screen, "reward": reward}
-            milestone = self._match(
-                screen, _TEMPLATE_NHAN_THUONG_MOC_30, context
-            )
-            return {"screen": screen, "milestone": milestone}
+            if self.stage == "collect_rewards":
+                template = self.loaded_templates[_TEMPLATE_NHAN_THUONG]
+                top, left, right, bottom = template.search_rect
+                return {
+                    "screen": screen,
+                    "swipe": (
+                        (round((left + right) / 2), bottom - 1),
+                        (round((left + right) / 2), top),
+                    ),
+                }
+            template = self.loaded_templates[_TEMPLATE_NHAN_THUONG_MOC_30]
+            top, left, right, bottom = template.rect
+            return {
+                "screen": screen,
+                "milestone": TemplateMatch(top, left, right, bottom, 1.0),
+            }
 
         if self.stage == "wait_exit":
             return {
