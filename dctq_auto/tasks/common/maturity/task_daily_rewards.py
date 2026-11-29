@@ -98,6 +98,7 @@ def run(worker, account, device, log) -> bool:
         if poller.stage == "wait_exit":
             found = observation.get("exit")
             if found is None:
+                poller.stage = "wait_main"
                 continue
             x, y = click_match(device, found)
             log(
@@ -105,7 +106,6 @@ def run(worker, account, device, log) -> bool:
                 f"Click Thoát tại ({x}, {y})."
             )
             poller.record_action("thoat", context)
-            poller.stage = "wait_main"
             continue
 
         if poller.stage == "wait_main":
