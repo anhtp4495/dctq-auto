@@ -11,7 +11,7 @@ from dctq_auto.tasks.common.reward_daily_mission.polling.daily_mission_reward_po
 _POLL_TIMEOUT_SECONDS = 180
 
 
-def run(worker, account, device, log) -> bool:
+def run(worker, account, device, log, process_id: str | None = None) -> bool:
     """Mở giao diện, nhận thưởng các mốc và thoát khỏi nhiệm vụ hằng ngày."""
     context = {
         "worker": worker,
@@ -19,6 +19,7 @@ def run(worker, account, device, log) -> bool:
         "device": device,
         "log": log,
         "label": "Nhận Thưởng - Nhiệm vụ hằng ngày",
+        "process_id": process_id,
     }
     try:
         poller = DailyMissionRewardPoller()

@@ -30,7 +30,12 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
             return steps
 
         log(f"[{account.display_name}] Bắt đầu quy trình nhận thưởng nhiệm vụ hằng ngày.")
-        completed = run_reward_daily_mission(worker, account, device, log)
+        process_id = getattr(worker, "_current_process_ids", {}).get(
+            _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY
+        )
+        completed = run_reward_daily_mission(
+            worker, account, device, log, process_id=process_id
+        )
         if not completed:
             log(
                 f"[{account.display_name}] Nhận thưởng nhiệm vụ hằng ngày chưa hoàn tất; "

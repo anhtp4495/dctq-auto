@@ -9,7 +9,6 @@ class BaseMaturityPoller:
     poll_interval = 1.0
     category_key = ""
     progress_steps = ()
-    progress_name_prefix = "Nhiệm vụ hằng ngày - "
 
     def __init__(self):
         self.waiting_for_main = False
@@ -22,10 +21,15 @@ class BaseMaturityPoller:
         if self._progress_id is not None:
             return
 
+        process_id = context.get("process_id")
+        if process_id:
+            self._progress_id = process_id
+            return
+
         worker = context["worker"]
         label = context.get("label", self.category_key)
         self._progress_id = worker.UpdateOrCreateProcessProgress(
-            name=f"{self.progress_name_prefix}{label}",
+            name=f"Nhiệm vụ hằng ngày - {label}",
             status="running",
             current=0,
             total=1,

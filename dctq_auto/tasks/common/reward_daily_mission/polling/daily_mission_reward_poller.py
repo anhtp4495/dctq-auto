@@ -23,7 +23,6 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
     """Chỉ nhận diện lối vào, nút nhận thưởng và trạng thái quay về."""
 
     category_key = "nhan_thuong_nhiem_vu_hang_ngay"
-    progress_name_prefix = ""
     progress_steps = ()
 
     templates = (
