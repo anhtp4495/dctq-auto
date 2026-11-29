@@ -76,5 +76,10 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
                 log(f"[{account.display_name}] Lỗi khi đóng Trưởng Thành: {exc}")
 
     if completed:
+        from dctq_auto.tasks.common.maturity.task_friend import run as run_friend
+
+        if not run_friend(worker, account, device, log):
+            log(f"[{account.display_name}] Hảo hữu chưa hoàn tất; giữ nguyên step.")
+            return steps
         return post_maturity(steps)
     return steps
