@@ -84,21 +84,17 @@ class GeneralSealPoller(BaseMaturityPoller):
             }
 
         if self.entry_clicked and not self.reward_flow_started:
-            nhan_thuong_tien_do = (
-                None if self.has_completed_action("nhan_thuong_tien_do") else match(
-                    screen,
-                    self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO],
-                    account=account,
-                    log=context["log"],
-                )
+            nhan_thuong_tien_do = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO],
+                account=account,
+                log=context["log"],
             )
-            mien_phi = (
-                None if self.has_completed_action("mien_phi") else match(
-                    screen,
-                    self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
-                    account=account,
-                    log=context["log"],
-                )
+            mien_phi = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
+                account=account,
+                log=context["log"],
             )
             if nhan_thuong_tien_do is not None or mien_phi is not None:
                 self.reward_flow_started = True
@@ -122,21 +118,17 @@ class GeneralSealPoller(BaseMaturityPoller):
             return {
                 "screen": screen,
                 "tuong_an": {
-                    "nhan_thuong_tien_do": (
-                        None if self.has_completed_action("nhan_thuong_tien_do") else match(
-                            screen,
-                            self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO],
-                            account=account,
-                            log=context["log"],
-                        )
+                    "nhan_thuong_tien_do": match(
+                        screen,
+                        self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO],
+                        account=account,
+                        log=context["log"],
                     ),
-                    "mien_phi": (
-                        None if self.has_completed_action("mien_phi") else match(
-                            screen,
-                            self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
-                            account=account,
-                            log=context["log"],
-                        )
+                    "mien_phi": match(
+                        screen,
+                        self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
+                        account=account,
+                        log=context["log"],
                     ),
                     "thoat": match(
                         screen,
@@ -164,21 +156,17 @@ class GeneralSealPoller(BaseMaturityPoller):
                     account=account,
                     log=context["log"],
                 ),
-                "nhan_thuong_tien_do": (
-                    None if self.has_completed_action("nhan_thuong_tien_do") else match(
-                        screen,
-                        self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO],
-                        account=account,
-                        log=context["log"],
-                    )
+                "nhan_thuong_tien_do": match(
+                    screen,
+                    self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO],
+                    account=account,
+                    log=context["log"],
                 ),
-                "mien_phi": (
-                    None if self.has_completed_action("mien_phi") else match(
-                        screen,
-                        self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
-                        account=account,
-                        log=context["log"],
-                    )
+                "mien_phi": match(
+                    screen,
+                    self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
+                    account=account,
+                    log=context["log"],
                 ),
                 "an_cho_trong_de_thoat": match(
                     screen,
