@@ -71,7 +71,6 @@ def _handle_divine_weapon_observation(observation, poller, context) -> bool:
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("tro_ve", "Trở về"),
-        ("thoat", "Thoát màn hình nhận miễn phí"),
         ("hoi_thanh", "Hồi thành"),
     )
     for key, label in actions:
@@ -87,7 +86,7 @@ def _handle_divine_weapon_observation(observation, poller, context) -> bool:
         poller.record_action(key, context)
         if key == "loi_vao":
             poller.entry_clicked = True
-        elif key == "thoat":
+        elif key == "tro_ve":
             poller.waiting_for_exit = True
         elif key == "hoi_thanh":
             poller.waiting_for_hall_exit = True
