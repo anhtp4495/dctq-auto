@@ -6,10 +6,10 @@ from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoll
 from dctq_auto.vision.template_store import get_templates
 
 
-_TEMPLATE_HAO_HUU_XA_GIAO = "nhiem_vu_hang_ngay.friend/xa_giao"
-_TEMPLATE_HAO_HUU_LOI_VAO = "nhiem_vu_hang_ngay.friend/loi_vao"
-_TEMPLATE_HAO_HUU_MIEN_PHI = "nhiem_vu_hang_ngay.friend/mien_phi"
-_TEMPLATE_HAO_HUU_THOAT = "nhiem_vu_hang_ngay.friend/thoat"
+_TEMPLATE_FRIEND_XA_GIAO = "nhiem_vu_hang_ngay.hao_huu/xa_giao"
+_TEMPLATE_FRIEND_LOI_VAO = "nhiem_vu_hang_ngay.hao_huu/loi_vao"
+_TEMPLATE_FRIEND_MIEN_PHI = "nhiem_vu_hang_ngay.hao_huu/mien_phi"
+_TEMPLATE_FRIEND_THOAT = "nhiem_vu_hang_ngay.hao_huu/thoat"
 
 
 class FriendPoller(BaseMaturityPoller):
@@ -24,10 +24,10 @@ class FriendPoller(BaseMaturityPoller):
     )
 
     templates = (
-        _TEMPLATE_HAO_HUU_XA_GIAO,
-        _TEMPLATE_HAO_HUU_LOI_VAO,
-        _TEMPLATE_HAO_HUU_MIEN_PHI,
-        _TEMPLATE_HAO_HUU_THOAT,
+        _TEMPLATE_FRIEND_XA_GIAO,
+        _TEMPLATE_FRIEND_LOI_VAO,
+        _TEMPLATE_FRIEND_MIEN_PHI,
+        _TEMPLATE_FRIEND_THOAT,
         _TEMPLATE_MAIN_TRUONG_THANH,
     )
 
@@ -69,13 +69,13 @@ class FriendPoller(BaseMaturityPoller):
                 "screen": screen,
                 "friend": {
                     "thoat": self._match(
-                        screen, _TEMPLATE_HAO_HUU_THOAT, context
+                        screen, _TEMPLATE_FRIEND_THOAT, context
                     )
                 },
             }
 
         if self.waiting_for_exit_closed:
-            thoat = self._match(screen, _TEMPLATE_HAO_HUU_THOAT, context)
+            thoat = self._match(screen, _TEMPLATE_FRIEND_THOAT, context)
             if thoat is not None:
                 return {"screen": screen, "friend": {"thoat": thoat}}
             return {"screen": screen, "exit_closed": True}
@@ -93,16 +93,16 @@ class FriendPoller(BaseMaturityPoller):
                 "screen": screen,
                 "friend": {
                     "mien_phi": self._match(
-                        screen, _TEMPLATE_HAO_HUU_MIEN_PHI, context
+                        screen, _TEMPLATE_FRIEND_MIEN_PHI, context
                     )
                 },
             }
 
-        loi_vao = self._match(screen, _TEMPLATE_HAO_HUU_LOI_VAO, context)
+        loi_vao = self._match(screen, _TEMPLATE_FRIEND_LOI_VAO, context)
         if loi_vao is not None:
             return {"screen": screen, "friend": {"loi_vao": loi_vao}}
 
-        xa_giao = self._match(screen, _TEMPLATE_HAO_HUU_XA_GIAO, context)
+        xa_giao = self._match(screen, _TEMPLATE_FRIEND_XA_GIAO, context)
         if xa_giao is not None:
             return {"screen": screen, "friend": {"xa_giao": xa_giao}}
 
