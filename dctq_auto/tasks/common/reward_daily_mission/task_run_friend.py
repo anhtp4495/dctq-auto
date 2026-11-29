@@ -40,10 +40,10 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
             continue
 
         if poller.waiting_for_main:
-            if observation.get("main_maturity") is not None:
+            if observation.get("main_screen") is not None:
                 log(
-                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] [Hảo hữu] "
-                    "Đã xác nhận quay về màn hình Trưởng Thành."
+                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] [Bạn bè] "
+                    "Đã xác nhận quay về màn hình chính."
                 )
                 poller.finish(context, "success", "Đã hoàn thành")
                 return True
