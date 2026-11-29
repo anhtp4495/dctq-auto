@@ -38,6 +38,8 @@ class DefenseForgePoller(BaseMaturityPoller):
     def __init__(self):
         super().__init__()
         self.waiting_for_exit = False
+        self.waiting_for_close = False
+        self.waiting_for_close_exit = False
         self.waiting_for_hall_exit = False
         self.entry_clicked = False
         self.waiting_for_hall = False
@@ -70,6 +72,26 @@ class DefenseForgePoller(BaseMaturityPoller):
             if thoat is not None:
                 return {"screen": screen, "than_tuong": {"thoat": thoat}}
             return {"screen": screen, "exit_closed": True}
+
+        if self.waiting_for_close:
+            thoat = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_THAN_TUONG_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            return {"screen": screen, "than_tuong": {"thoat": thoat}}
+
+        if self.waiting_for_close_exit:
+            thoat = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_THAN_TUONG_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            if thoat is not None:
+                return {"screen": screen, "than_tuong": {"thoat": thoat}}
+            return {"screen": screen, "close_closed": True}
 
         if self.waiting_for_hall_exit:
             hoi_thanh = match(
