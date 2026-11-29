@@ -12,7 +12,7 @@ _POLL_TIMEOUT_SECONDS = 180
 
 
 def run(worker, account, device, log) -> bool:
-    """Mở Nhiệm vụ hằng ngày, nhận thưởng, nhận mốc 30 rồi thoát."""
+    """Mở Nhiệm vụ hằng ngày, nhận thưởng các mốc rồi thoát."""
     context = {
         "worker": worker,
         "account": account,
@@ -82,15 +82,16 @@ def run(worker, account, device, log) -> bool:
                 poller.stage = "recheck_rewards"
                 continue
 
-            milestone = observation.get("milestone")
-            if milestone is None:
+            milestones = observation.get("milestones")
+            if milestones is None:
                 continue
-            x, y = click_match(device, milestone)
-            log(
-                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-                f"Click Nhận thưởng mốc 30 tại ({x}, {y})."
-            )
-            poller.record_action("nhan_thuong_moc_30", context)
+            for action_key, milestone in milestones:
+                x, y = click_match(device, milestone)
+                log(
+                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                    f"Click {action_key} tại ({x}, {y})."
+                )
+                poller.record_action(action_key, context)
             poller.stage = "wait_exit"
             continue
 
