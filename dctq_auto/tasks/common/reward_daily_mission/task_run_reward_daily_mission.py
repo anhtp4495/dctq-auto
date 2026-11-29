@@ -50,15 +50,24 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
 
         if poller.stage == "wait_entry":
             found = observation.get("entry")
-            if found is None:
+            if found is not None:
+                x, y = click_match(device, found)
+                log(
+                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                    f"Click Lối vào tại ({x}, {y})."
+                )
+                poller.record_action("loi_vao", context)
+                poller.stage = "collect_rewards"
                 continue
-            x, y = click_match(device, found)
-            log(
-                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-                f"Click Lối vào tại ({x}, {y})."
-            )
-            poller.record_action("loi_vao", context)
-            poller.stage = "collect_rewards"
+
+            main_entry = observation.get("main_entry")
+            if main_entry is not None:
+                x, y = click_match(device, main_entry)
+                log(
+                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                    "Chưa thấy Lối vào; click lại Nhiệm vụ hằng ngày "
+                    f"tại ({x}, {y})."
+                )
             continue
 
         if poller.stage in ("collect_rewards", "recheck_rewards"):
