@@ -6,7 +6,6 @@ from dctq_auto.tasks.common.maturity import (
     task_run_maturity,
 )
 from dctq_auto.tasks.common.maturity.task_friend import run as run_friend
-from dctq_auto.tasks.common.maturity.task_daily_rewards import run as run_daily_rewards
 
 
 _STEP_MATURITY = "truong_thanh"
@@ -79,12 +78,6 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
 
     if not run_friend(worker, account, device, log):
         log(f"[{account.display_name}] Hảo hữu chưa hoàn tất.")
-
-    if not run_daily_rewards(worker, account, device, log):
-        log(
-            f"[{account.display_name}] Nhận thưởng Nhiệm vụ hằng ngày "
-            "chưa hoàn tất."
-        )
 
     if completed:
         return post_maturity(steps)
