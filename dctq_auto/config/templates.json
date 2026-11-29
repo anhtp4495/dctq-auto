@@ -1822,8 +1822,7 @@
           "description": "[Màn hình chính] - [Thần Binh] - Miễn phí",
           "rect": { "top": 31, "left": 166, "right": 232, "bottom": 65},
           "search_rect": { "top": 632, "left": 448, "right": 1570, "bottom": 1078},
-          "threshold": 0.95,
-          "grayscale": false,
+          "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "tro_ve": {
