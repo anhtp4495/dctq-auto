@@ -58,8 +58,7 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
     try:
         opened, rects = open_maturity(worker, account, device, ocr_client, log)
         if not opened:
-            log(f"[{account.display_name}] Không mở được Trưởng Thành; giữ nguyên step.")
-            return steps
+            log(f"[{account.display_name}] Không mở được Trưởng Thành; tiếp tục các tác vụ sau.")
 
         completed = run_maturity(worker, account, device, rects, log)
         if not completed:
@@ -78,15 +77,13 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
                 log(f"[{account.display_name}] Lỗi khi đóng Trưởng Thành: {exc}")
 
     if not run_friend(worker, account, device, log):
-        log(f"[{account.display_name}] Hảo hữu chưa hoàn tất; giữ nguyên step.")
-        return steps
+        log(f"[{account.display_name}] Hảo hữu chưa hoàn tất.")
 
     if not run_daily_rewards(worker, account, device, log):
         log(
             f"[{account.display_name}] Nhận thưởng Nhiệm vụ hằng ngày "
-            "chưa hoàn tất; giữ nguyên step."
+            "chưa hoàn tất."
         )
-        return steps
 
     if completed:
         return post_maturity(steps)
