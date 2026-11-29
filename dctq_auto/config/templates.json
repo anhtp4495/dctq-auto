@@ -1736,7 +1736,7 @@
       "templates": {
         "loi_vao": {
           "description": "[Màn hình chính] - [Tướng ấn] - Thăm dò lãnh địa",
-          "rect": { "top": 852, "left": 1247, "right": 1282, "bottom": 890},
+          "rect": { "top": 893, "left": 1205, "right": 1245, "bottom": 941},
           "search_rect": { "top": 912, "left": 1299, "right": 1544, "bottom": 1054},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
@@ -1747,6 +1747,13 @@
           "search_rect": { "top": 968, "left": 1475, "right": 1528, "bottom": 1021},
           "threshold": 0.90,
           "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_tien_do": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Thưởng tiến độ",
+          "rect": { "top": 214, "left": 919, "right": 965, "bottom": 243},
+          "search_rect": { "top": 178, "left": 883, "right": 1008, "bottom": 273},
+          "threshold": 0.70,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "mien_phi": {

@@ -91,6 +91,7 @@ def run(worker, account, device, log, current_try=1) -> bool:
                 return False
 
             action_found = True
+            try_count = 0
             break
 
         if not action_found:
