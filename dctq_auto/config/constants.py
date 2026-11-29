@@ -150,6 +150,7 @@ _TEMPLATE_MUU_BINH_THUONG_VUOT_AI_1 = "chien_tranh.thuong_vuot_ai/thuong_vuot_ai
 _TEMPLATE_MUU_BINH_THUONG_VUOT_AI_2 = "chien_tranh.thuong_vuot_ai/thuong_vuot_ai_2"
 _TEMPLATE_MUU_BINH_THUONG_VUOT_AI_3 = "chien_tranh.thuong_vuot_ai/thuong_vuot_ai_3"
 _TEMPLATE_MUU_BINH_XAC_NHAN_THUONG_VUOT_AI = "chien_tranh.muu_binh/xac_nhan_thuong_vuot_ai"
+_TEMPLATE_CHIEN_TRANH_THUONG_VUOT_AI_KE_DAO_NHAN_BAO_THU = "chien_tranh.thuong_vuot_ai/ke_dao_nhan_bao_thu"
 _TEMPLATE_CHIEN_TRANH_THUONG_VUOT_AI_BAO_THU = "chien_tranh.thuong_vuot_ai/bao_thu"
 _TEMPLATE_CHIEN_TRANH_THUONG_VUOT_AI_ME_HOAC = "chien_tranh.thuong_vuot_ai/me_hoac"
 _TEMPLATE_CHIEN_TRANH_THUONG_VUOT_AI_GIET_NHANH = "chien_tranh.thuong_vuot_ai/giet_nhanh"

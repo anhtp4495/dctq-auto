@@ -1334,9 +1334,17 @@
     "chien_tranh.thuong_vuot_ai": {
       "source_image": "resources/screens/muu_binh/danh_sach_thuong.png",
       "templates": {
+        "ke_dao_nhan_bao_thu": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Kế đạo nhân báo thù ",
+          "rect": { "top": 597, "left": 1201, "right": 1513, "bottom": 641},
+          "search_rect": { "top": 218, "left": 322, "right": 1540, "bottom": 753},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "bao_thu": {
           "description": "[Mưu Binh] - [Thưởng vượt ải] - Báo thù",
-          "rect": { "top": 642, "left": 448, "right": 611, "bottom": 703},
+          "rect": { "top": 655, "left": 825, "right": 963, "bottom": 694},
           "search_rect": { "top": 218, "left": 322, "right": 1540, "bottom": 753},
           "threshold": 0.85,
           "grayscale": false,
