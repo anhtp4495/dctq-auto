@@ -53,14 +53,7 @@ class BaseMaturityPoller:
     def finish(self, context, status: str, message: str) -> None:
         """Cập nhật trạng thái kết thúc của tiến trình category."""
         self._ensure_progress(context)
-        worker = context["worker"]
-        total = max(self._progress_current, 1)
-        worker.UpdateProcessInfo(
-            self._progress_id,
-            current=self._progress_current if status != "success" else total,
-            total=total,
-        )
-        worker.UpdateProcessStatus(self._progress_id, status)
+        context["worker"].UpdateProcessStatus(self._progress_id, status)
 
     def poll(self, context) -> dict | None:
         """Chờ một nhịp, kiểm tra trạng thái tạm dừng rồi lấy observation."""
