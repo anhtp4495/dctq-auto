@@ -7,7 +7,6 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_THAN_BINH_LOI_VAO,
     _TEMPLATE_MATURITY_THAN_BINH_MIEN_PHI,
     _TEMPLATE_MATURITY_THAN_BINH_TRO_VE,
-    _TEMPLATE_MATURITY_THAN_BINH_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
@@ -15,7 +14,7 @@ from dctq_auto.vision.template_store import get_templates
 
 
 class DivineWeaponPoller(BaseMaturityPoller):
-    """Nhận diện lối vào, miễn phí, thoát popup và hồi thành Thần binh."""
+    """Nhận diện lối vào, miễn phí, trở về và hồi thành Thần binh."""
 
     has_hall_action = True
     category_key = "than_binh"
@@ -23,7 +22,7 @@ class DivineWeaponPoller(BaseMaturityPoller):
         ("loi_vao", "Lối vào Thần binh"),
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
-        ("thoat", "Thoát màn hình nhận miễn phí"),
+        ("tro_ve", "Trở về"),
         ("hoi_thanh", "Hồi thành"),
     )
 
@@ -32,7 +31,6 @@ class DivineWeaponPoller(BaseMaturityPoller):
         _TEMPLATE_MATURITY_THAN_BINH_MIEN_PHI,
         _TEMPLATE_MATURITY_THAN_BINH_TRO_VE,
         _TEMPLATE_MATURITY_THAN_BINH_AN_CHO_TRONG_DE_THOAT,
-        _TEMPLATE_MATURITY_THAN_BINH_THOAT,
         _TEMPLATE_MATURITY_THAN_BINH_HOI_THANH,
         _TEMPLATE_MAIN_TRUONG_THANH,
     )
@@ -63,14 +61,14 @@ class DivineWeaponPoller(BaseMaturityPoller):
             return None
 
         if self.waiting_for_exit:
-            thoat = match(
+            tro_ve = match(
                 screen,
-                self.loaded_templates[_TEMPLATE_MATURITY_THAN_BINH_THOAT],
+                self.loaded_templates[_TEMPLATE_MATURITY_THAN_BINH_TRO_VE],
                 account=account,
                 log=context["log"],
             )
-            if thoat is not None:
-                return {"screen": screen, "than_binh": {"thoat": thoat}}
+            if tro_ve is not None:
+                return {"screen": screen, "than_binh": {"tro_ve": tro_ve}}
             return {"screen": screen, "exit_closed": True}
 
         if self.waiting_for_hall_exit:
@@ -138,12 +136,6 @@ class DivineWeaponPoller(BaseMaturityPoller):
                     self.loaded_templates[
                         _TEMPLATE_MATURITY_THAN_BINH_AN_CHO_TRONG_DE_THOAT
                     ],
-                    account=account,
-                    log=context["log"],
-                ),
-                "thoat": match(
-                    screen,
-                    self.loaded_templates[_TEMPLATE_MATURITY_THAN_BINH_THOAT],
                     account=account,
                     log=context["log"],
                 ),
