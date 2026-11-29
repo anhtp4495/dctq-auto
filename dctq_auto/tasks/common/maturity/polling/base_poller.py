@@ -24,10 +24,10 @@ class BaseMaturityPoller:
         worker = context["worker"]
         label = context.get("label", self.category_key)
         self._progress_id = worker.UpdateOrCreateProcessProgress(
-            name=f"Trưởng thành - {label}",
+            name=f"Nhiệm vụ hằng ngày - {label}",
             status="running",
             current=0,
-            total=len(self.progress_steps) + 1,
+            total=1,
             message=f"Đang xử lý {label}",
         )
 
@@ -36,38 +36,29 @@ class BaseMaturityPoller:
         return key in self._completed_steps
 
     def record_action(self, key: str, context) -> None:
-        """Ghi nhận một thao tác đã click thành công."""
+        """Ghi nhận thao tác; tiến trình đếm số lần nhận Miễn phí."""
         self._ensure_progress(context)
-        if key in self._completed_steps:
+        if key != "mien_phi":
+            self._completed_steps.add(key)
             return
 
-        labels = dict(self.progress_steps)
-        label = labels.get(key)
-        if label is None:
-            return
-
-        self._completed_steps.add(key)
         self._progress_current += 1
-        context["worker"].UpdateOrCreateProcessProgress(
-            name=f"Trưởng thành - {context.get('label', self.category_key)}",
-            status="running",
+        total = max(self._progress_current, 1)
+        context["worker"].UpdateProcessInfo(
+            self._progress_id,
             current=self._progress_current,
-            total=len(self.progress_steps) + 1,
-            message=f"Đã hoàn thành: {label}",
+            total=total,
         )
 
     def finish(self, context, status: str, message: str) -> None:
         """Cập nhật trạng thái kết thúc của tiến trình category."""
         self._ensure_progress(context)
         worker = context["worker"]
-        total = len(self.progress_steps) + 1
-        current = total if status == "success" else self._progress_current
-        self._progress_id = worker.UpdateOrCreateProcessProgress(
-            name=f"Trưởng thành - {context.get('label', self.category_key)}",
-            status=status,
-            current=current,
+        total = max(self._progress_current, 1)
+        worker.UpdateProcessInfo(
+            self._progress_id,
+            current=self._progress_current if status != "success" else total,
             total=total,
-            message=message,
         )
         worker.UpdateProcessStatus(self._progress_id, status)
 
