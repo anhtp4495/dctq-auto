@@ -2,7 +2,7 @@
 
 import time
 
-from dctq_auto.tasks.common.battle.battle_utils import click_match
+from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 from dctq_auto.tasks.common.maturity.polling.daily_mission_reward_poller import (
     DailyMissionRewardPoller,
 )
@@ -45,20 +45,23 @@ def run(worker, account, device, log) -> bool:
                 f"Click lối vào tại ({x}, {y})."
             )
             poller.record_action("loi_vao", context)
-            poller.stage = "wait_milestone"
+            poller.stage = "wait_entry"
             continue
 
-        if poller.stage == "wait_milestone":
-            if observation.get("milestone") is None:
+        if poller.stage == "wait_entry":
+            found = observation.get("entry")
+            if found is None:
                 continue
+            x, y = click_match(device, found)
             log(
                 f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-                "Đã nhận diện mốc 30; bắt đầu nhận thưởng nhiệm vụ."
+                f"Click Lối vào tại ({x}, {y})."
             )
+            poller.record_action("loi_vao", context)
             poller.stage = "collect_rewards"
             continue
 
-        if poller.stage == "collect_rewards":
+        if poller.stage in ("collect_rewards", "recheck_rewards"):
             reward = observation.get("reward")
             if reward is not None:
                 x, y = click_match(device, reward)
@@ -67,6 +70,17 @@ def run(worker, account, device, log) -> bool:
                     f"Click Nhận thưởng tại ({x}, {y})."
                 )
                 poller.record_action("nhan_thuong", context)
+                continue
+
+            swipe_points = observation.get("swipe")
+            if swipe_points is not None:
+                start, end = swipe_points
+                swipe(device, start, end, account=account, log=log)
+                log(
+                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                    "Đã vuốt danh sách nhận thưởng; kiểm tra lại."
+                )
+                poller.stage = "recheck_rewards"
                 continue
 
             milestone = observation.get("milestone")
