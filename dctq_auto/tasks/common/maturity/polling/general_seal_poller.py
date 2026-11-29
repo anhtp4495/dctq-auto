@@ -43,18 +43,12 @@ class GeneralSealPoller(BaseMaturityPoller):
         self.entry_clicked = False
         self.reward_flow_started = False
         self.loaded_templates = get_templates(self.templates)
-        optional_popup_templates = (
-            _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT,
-        )
         missing = [
             name for name in self.templates
-            if name not in optional_popup_templates
-            and self.loaded_templates.get(name) is None
+            if self.loaded_templates.get(name) is None
         ]
         if missing:
             raise ValueError(f"Thiếu template: {', '.join(missing)}")
-        if not any(self.loaded_templates.get(name) is not None for name in optional_popup_templates):
-            raise ValueError("Thiếu cả hai template ấn chỗ trống để thoát.")
 
     def check(self, context) -> dict | None:
         account = context["account"]
