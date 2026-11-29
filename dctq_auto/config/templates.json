@@ -1884,10 +1884,9 @@
         },
         "an_cho_trong_de_thoat": {
           "description": "[Màn hình chính] - [Vệ tướng] - Ấn chỗ trống để thoát",
-          "rect": { "top": 748, "left": 876, "right": 1038, "bottom": 799},
+          "rect": { "top": 62, "left": 850, "right": 1298, "bottom": 104},
           "search_rect": { "top": 838, "left": 676, "right": 1281, "bottom": 1057},
-          "threshold": 0.85,
-          "grayscale": false,
+          "threshold": 0.70,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "thoat": {
