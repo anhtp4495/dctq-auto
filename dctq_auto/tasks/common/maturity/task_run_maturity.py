@@ -71,6 +71,7 @@ def _handle_divine_weapon_observation(observation, poller, context) -> bool:
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("tro_ve", "Trở về"),
+        ("thoat", "Thoát màn hình nhận miễn phí"),
         ("hoi_thanh", "Hồi thành"),
     )
     for key, label in actions:
@@ -88,6 +89,9 @@ def _handle_divine_weapon_observation(observation, poller, context) -> bool:
             poller.entry_clicked = True
         elif key == "tro_ve":
             poller.waiting_for_exit = True
+        elif key == "thoat":
+            poller.waiting_for_close = False
+            poller.waiting_for_close_exit = True
         elif key == "hoi_thanh":
             poller.waiting_for_hall_exit = True
         return True
@@ -279,9 +283,13 @@ def _run_poller(poller, context) -> bool:
         if getattr(poller, "waiting_for_exit", False) and observation.get("exit_closed"):
             poller.waiting_for_exit = False
             if getattr(poller, "has_hall_action", False):
-                poller.waiting_for_hall = True
+                poller.waiting_for_close = True
             else:
                 poller.waiting_for_main = True
+
+        if getattr(poller, "waiting_for_close_exit", False) and observation.get("close_closed"):
+            poller.waiting_for_close_exit = False
+            poller.waiting_for_hall = True
 
         if getattr(poller, "waiting_for_hall_exit", False) and observation.get("hall_closed"):
             poller.waiting_for_hall_exit = False
