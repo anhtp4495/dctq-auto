@@ -1,0 +1,112 @@
+"""Chạy tác vụ nhận thưởng Nhiệm vụ hằng ngày."""
+
+import time
+
+from dctq_auto.tasks.common.battle.battle_utils import click_match
+from dctq_auto.tasks.common.maturity.polling.daily_mission_reward_poller import (
+    DailyMissionRewardPoller,
+)
+
+
+_POLL_TIMEOUT_SECONDS = 180
+
+
+def run(worker, account, device, log) -> bool:
+    """Mở Nhiệm vụ hằng ngày, nhận thưởng, nhận mốc 30 rồi thoát."""
+    context = {
+        "worker": worker,
+        "account": account,
+        "device": device,
+        "log": log,
+        "label": "Nhận thưởng Nhiệm vụ hằng ngày",
+    }
+    try:
+        poller = DailyMissionRewardPoller()
+    except Exception as exc:
+        log(
+            f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+            f"Không tạo được poller: {exc}"
+        )
+        return False
+
+    deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        observation = poller.poll(context)
+        if observation is None:
+            return False
+
+        if poller.stage == "entry":
+            found = observation.get("main_entry")
+            if found is None:
+                continue
+            x, y = click_match(device, found)
+            log(
+                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                f"Click lối vào tại ({x}, {y})."
+            )
+            poller.record_action("loi_vao", context)
+            poller.stage = "wait_milestone"
+            continue
+
+        if poller.stage == "wait_milestone":
+            if observation.get("milestone") is None:
+                continue
+            log(
+                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                "Đã nhận diện mốc 30; bắt đầu nhận thưởng nhiệm vụ."
+            )
+            poller.stage = "collect_rewards"
+            continue
+
+        if poller.stage == "collect_rewards":
+            reward = observation.get("reward")
+            if reward is not None:
+                x, y = click_match(device, reward)
+                log(
+                    f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                    f"Click Nhận thưởng tại ({x}, {y})."
+                )
+                poller.record_action("nhan_thuong", context)
+                continue
+
+            milestone = observation.get("milestone")
+            if milestone is None:
+                continue
+            x, y = click_match(device, milestone)
+            log(
+                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                f"Click Nhận thưởng mốc 30 tại ({x}, {y})."
+            )
+            poller.record_action("nhan_thuong_moc_30", context)
+            poller.stage = "wait_exit"
+            continue
+
+        if poller.stage == "wait_exit":
+            found = observation.get("exit")
+            if found is None:
+                continue
+            x, y = click_match(device, found)
+            log(
+                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                f"Click Thoát tại ({x}, {y})."
+            )
+            poller.record_action("thoat", context)
+            poller.stage = "wait_main"
+            continue
+
+        if poller.stage == "wait_main":
+            if observation.get("main_entry") is None:
+                continue
+            log(
+                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+                "Đã xác nhận quay về màn hình chính."
+            )
+            poller.finish(context, "success", "Đã hoàn thành")
+            return True
+
+    log(
+        f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
+        "Quá thời gian polling tối đa 3 phút."
+    )
+    poller.finish(context, "failed", "Quá thời gian polling tối đa 3 phút")
+    return False
