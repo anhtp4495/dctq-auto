@@ -68,7 +68,7 @@ class GuardianPoller(BaseMaturityPoller):
                 log=context["log"],
             )
             if thoat is not None:
-                return {"screen": screen, "ve_tuong": {"thoat": thoat}}
+                return {"screen": screen, "ve_tuong": {"tro_ve": thoat}}
             return {"screen": screen, "exit_closed": True}
 
         if self.waiting_for_hall_exit:
