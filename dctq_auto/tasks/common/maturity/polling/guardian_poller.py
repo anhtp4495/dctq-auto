@@ -5,7 +5,8 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_VE_TUONG_AN_CHO_TRONG_DE_THOAT,
     _TEMPLATE_MATURITY_VE_TUONG_LOI_VAO,
     _TEMPLATE_MATURITY_VE_TUONG_MIEN_PHI,
-    _TEMPLATE_MATURITY_VE_TUONG_THOAT,
+    _TEMPLATE_MATURITY_VE_TUONG_TRO_VE,
+    _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
@@ -13,27 +14,32 @@ from dctq_auto.vision.template_store import get_templates
 
 
 class GuardianPoller(BaseMaturityPoller):
-    """Nhận diện lối vào, miễn phí, thoát popup và thoát màn hình Vệ tướng."""
+    """Nhận diện lối vào, miễn phí, trở về và hồi thành Vệ tướng."""
 
     category_key = "ve_tuong"
+    has_hall_action = True
     progress_steps = (
         ("loi_vao", "Lối vào Vệ tướng"),
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
-        ("thoat", "Thoát màn hình Vệ tướng"),
+        ("tro_ve", "Trở về"),
+        ("hoi_thanh", "Hồi thành"),
     )
 
     templates = (
         _TEMPLATE_MATURITY_VE_TUONG_LOI_VAO,
         _TEMPLATE_MATURITY_VE_TUONG_MIEN_PHI,
         _TEMPLATE_MATURITY_VE_TUONG_AN_CHO_TRONG_DE_THOAT,
-        _TEMPLATE_MATURITY_VE_TUONG_THOAT,
+        _TEMPLATE_MATURITY_VE_TUONG_TRO_VE,
+        _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
         _TEMPLATE_MAIN_TRUONG_THANH,
     )
 
     def __init__(self):
         super().__init__()
         self.waiting_for_exit = False
+        self.waiting_for_hall_exit = False
+        self.waiting_for_hall = False
         self.entry_clicked = False
         self.loaded_templates = get_templates(self.templates)
         missing = [
@@ -57,13 +63,24 @@ class GuardianPoller(BaseMaturityPoller):
         if self.waiting_for_exit:
             thoat = match(
                 screen,
-                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_THOAT],
+                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_TRO_VE],
                 account=account,
                 log=context["log"],
             )
             if thoat is not None:
                 return {"screen": screen, "ve_tuong": {"thoat": thoat}}
             return {"screen": screen, "exit_closed": True}
+
+        if self.waiting_for_hall_exit:
+            hoi_thanh = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_HOI_THANH],
+                account=account,
+                log=context["log"],
+            )
+            if hoi_thanh is not None:
+                return {"screen": screen, "ve_tuong": {"hoi_thanh": hoi_thanh}}
+            return {"screen": screen, "hall_closed": True}
 
         if self.waiting_for_main:
             return {
@@ -74,6 +91,19 @@ class GuardianPoller(BaseMaturityPoller):
                     account=account,
                     log=context["log"],
                 ),
+            }
+
+        if self.waiting_for_hall and not self.waiting_for_hall_exit:
+            return {
+                "screen": screen,
+                "ve_tuong": {
+                    "hoi_thanh": match(
+                        screen,
+                        self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_HOI_THANH],
+                        account=account,
+                        log=context["log"],
+                    ),
+                },
             }
 
         return {
@@ -101,11 +131,13 @@ class GuardianPoller(BaseMaturityPoller):
                     account=account,
                     log=context["log"],
                 ),
-                "thoat": match(
+                "tro_ve": match(
                     screen,
-                    self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_THOAT],
+                    self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_TRO_VE],
                     account=account,
                     log=context["log"],
                 ),
+                "hoi_thanh": None,
+
             },
         }
