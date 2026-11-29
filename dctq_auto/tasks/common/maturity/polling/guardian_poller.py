@@ -6,6 +6,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_VE_TUONG_LOI_VAO,
     _TEMPLATE_MATURITY_VE_TUONG_MIEN_PHI,
     _TEMPLATE_MATURITY_VE_TUONG_TRO_VE,
+    _TEMPLATE_MATURITY_VE_TUONG_THOAT,
     _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
@@ -31,6 +32,7 @@ class GuardianPoller(BaseMaturityPoller):
         _TEMPLATE_MATURITY_VE_TUONG_MIEN_PHI,
         _TEMPLATE_MATURITY_VE_TUONG_AN_CHO_TRONG_DE_THOAT,
         _TEMPLATE_MATURITY_VE_TUONG_TRO_VE,
+        _TEMPLATE_MATURITY_VE_TUONG_THOAT,
         _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
         _TEMPLATE_MAIN_TRUONG_THANH,
     )
@@ -38,6 +40,8 @@ class GuardianPoller(BaseMaturityPoller):
     def __init__(self):
         super().__init__()
         self.waiting_for_exit = False
+        self.waiting_for_close = False
+        self.waiting_for_close_exit = False
         self.waiting_for_hall_exit = False
         self.waiting_for_hall = False
         self.entry_clicked = False
@@ -70,6 +74,26 @@ class GuardianPoller(BaseMaturityPoller):
             if thoat is not None:
                 return {"screen": screen, "ve_tuong": {"tro_ve": thoat}}
             return {"screen": screen, "exit_closed": True}
+
+        if self.waiting_for_close:
+            thoat = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            return {"screen": screen, "ve_tuong": {"thoat": thoat}}
+
+        if self.waiting_for_close_exit:
+            thoat = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_VE_TUONG_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            if thoat is not None:
+                return {"screen": screen, "ve_tuong": {"thoat": thoat}}
+            return {"screen": screen, "close_closed": True}
 
         if self.waiting_for_hall_exit:
             hoi_thanh = match(
