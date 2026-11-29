@@ -102,9 +102,8 @@ class HaoHuuPoller(BaseMaturityPoller):
         if loi_vao is not None:
             return {"screen": screen, "hao_huu": {"loi_vao": loi_vao}}
 
-        if not self.xa_giao_clicked:
-            xa_giao = self._match(screen, _TEMPLATE_HAO_HUU_XA_GIAO, context)
-            if xa_giao is not None:
-                return {"screen": screen, "hao_huu": {"xa_giao": xa_giao}}
+        xa_giao = self._match(screen, _TEMPLATE_HAO_HUU_XA_GIAO, context)
+        if xa_giao is not None:
+            return {"screen": screen, "hao_huu": {"xa_giao": xa_giao}}
 
         return {"screen": screen, "hao_huu": {}}
