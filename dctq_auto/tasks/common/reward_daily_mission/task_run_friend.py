@@ -66,7 +66,7 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
 
             x, y = click_match(device, found)
             log(
-                f"[{account.display_name}] [Nhiệm vụ hằng ngày] [Hảo hữu] "
+                f"[{account.display_name}] [Nhiệm vụ hằng ngày] [Bạn bè] "
                 f"Click {label} tại ({x}, {y})."
             )
             poller.record_action(key, context)
@@ -82,7 +82,7 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
             break
 
     log(
-        f"[{account.display_name}] [Nhiệm vụ hằng ngày] [Hảo hữu] "
+        f"[{account.display_name}] [Nhiệm vụ hằng ngày] [Bạn bè] "
         "Quá thời gian polling tối đa 3 phút."
     )
     poller.finish(context, "failed", "Quá thời gian polling tối đa 3 phút")
