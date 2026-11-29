@@ -190,38 +190,14 @@ def _handle_tuong_an_observation(observation, poller, context) -> bool:
 
 
 def _handle_defense_forge_observation(observation, poller, context) -> bool:
-    """Handle an observation from the Defense Forge flow."""
-    defense_forge_found = observation.get("than_tuong")
-    if not defense_forge_found:
-        return False
-
-    actions = (
-        ("loi_vao", "Lối vào Thần tượng"),
-        ("mien_phi", "Miễn phí"),
-        ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
-        ("thoat", "Thoát màn hình nhận miễn phí"),
-        ("hoi_thanh", "Hồi thành"),
+    """Xử lý luồng Thần tượng theo cùng quy trình thoát/hồi thành."""
+    return _handle_shared_return_flow(
+        observation,
+        poller,
+        context,
+        category_key="than_tuong",
+        category_label="Thần tượng",
     )
-    for key, label in actions:
-        found = defense_forge_found.get(key)
-        if found is None:
-            continue
-
-        x, y = click_match(context["device"], found)
-        context["log"](
-            f"[{context['account'].display_name}] [Trưởng thành] [Thần tượng] "
-            f"Click {label} tại ({x}, {y})."
-        )
-        poller.record_action(key, context)
-        if key == "loi_vao":
-            poller.entry_clicked = True
-        elif key == "thoat":
-            poller.waiting_for_exit = True
-        elif key == "hoi_thanh":
-            poller.waiting_for_hall_exit = True
-        return True
-
-    return False
 
 
 
