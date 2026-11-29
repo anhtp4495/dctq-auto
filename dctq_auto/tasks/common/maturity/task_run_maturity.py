@@ -141,8 +141,8 @@ def _handle_soul_observation(observation, poller, context) -> bool:
         return False
 
     actions = (
-        ("chien_hon_bi_bao", "Nhận Chiến hồn"),
         ("loi_vao", "Lối vào Chiến hồn"),
+        ("chien_hon_bi_bao", "Nhận Chiến hồn"),
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("thoat", "Thoát màn hình Chiến hồn"),
