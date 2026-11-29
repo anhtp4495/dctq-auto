@@ -1,20 +1,26 @@
 """Poller cho tác vụ nhận thưởng Nhiệm vụ hằng ngày."""
 
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.vision.template_store import get_templates
 
 
 _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY = "main/nhiem_vu_hang_ngay"
 _TEMPLATE_LOI_VAO = "nhiem_vu_hang_ngay/loi_vao"
-_TEMPLATE_NHAN_THUONG_MOC_30 = "nhiem_vu_hang_ngay/nhan_thuong_moc_30"
 _TEMPLATE_NHAN_THUONG = "nhiem_vu_hang_ngay/nhan_thuong"
 _TEMPLATE_THOAT = "nhiem_vu_hang_ngay/thoat"
+_TEMPLATE_MOC_REWARDS = (
+    "nhiem_vu_hang_ngay/nhan_thuong_moc_120",
+    "nhiem_vu_hang_ngay/nhan_thuong_moc_90",
+    "nhiem_vu_hang_ngay/nhan_thuong_moc_70",
+    "nhiem_vu_hang_ngay/nhan_thuong_moc_50",
+    "nhiem_vu_hang_ngay/nhan_thuong_moc_30",
+)
 
 
 class DailyMissionRewardPoller(BaseMaturityPoller):
-    """Chỉ nhận diện lối vào, các nút nhận thưởng và trạng thái quay về."""
+    """Chỉ nhận diện lối vào, nút nhận thưởng và trạng thái quay về."""
 
     category_key = "nhan_thuong_nhiem_vu_hang_ngay"
     progress_steps = ()
@@ -22,9 +28,9 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
     templates = (
         _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY,
         _TEMPLATE_LOI_VAO,
-        _TEMPLATE_NHAN_THUONG_MOC_30,
         _TEMPLATE_NHAN_THUONG,
         _TEMPLATE_THOAT,
+        *_TEMPLATE_MOC_REWARDS,
     )
 
     def __init__(self):
@@ -85,12 +91,18 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
                         (round((left + right) / 2), top),
                     ),
                 }
-            template = self.loaded_templates[_TEMPLATE_NHAN_THUONG_MOC_30]
-            top, left, right, bottom = template.rect
-            return {
-                "screen": screen,
-                "milestone": TemplateMatch(top, left, right, bottom, 1.0),
-            }
+
+            milestones = []
+            for template_name in _TEMPLATE_MOC_REWARDS:
+                template = self.loaded_templates[template_name]
+                top, left, right, bottom = template.rect
+                milestones.append(
+                    (
+                        template_name.rsplit("/", 1)[-1],
+                        TemplateMatch(top, left, right, bottom, 1.0),
+                    )
+                )
+            return {"screen": screen, "milestones": milestones}
 
         if self.stage == "wait_exit":
             return {
