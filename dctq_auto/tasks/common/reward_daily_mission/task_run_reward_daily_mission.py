@@ -18,7 +18,7 @@ def run(worker, account, device, log) -> bool:
         "account": account,
         "device": device,
         "log": log,
-        "label": "Nhận thưởng Nhiệm vụ hằng ngày",
+        "label": "Nhận Thưởng - Nhiệm vụ hằng ngày",
     }
     try:
         poller = DailyMissionRewardPoller()
