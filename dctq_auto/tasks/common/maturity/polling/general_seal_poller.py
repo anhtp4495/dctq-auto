@@ -45,12 +45,19 @@ class GeneralSealPoller(BaseMaturityPoller):
         self.entry_clicked = False
         self.reward_flow_started = False
         self.loaded_templates = get_templates(self.templates)
+        optional_popup_templates = (
+            _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT,
+            _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2,
+        )
         missing = [
             name for name in self.templates
-            if self.loaded_templates.get(name) is None
+            if name not in optional_popup_templates
+            and self.loaded_templates.get(name) is None
         ]
         if missing:
             raise ValueError(f"Thiếu template: {', '.join(missing)}")
+        if not any(self.loaded_templates.get(name) is not None for name in optional_popup_templates):
+            raise ValueError("Thiếu cả hai template ấn chỗ trống để thoát.")
 
     def check(self, context) -> dict | None:
         account = context["account"]
@@ -170,13 +177,32 @@ class GeneralSealPoller(BaseMaturityPoller):
                     account=account,
                     log=context["log"],
                 ),
-                "an_cho_trong_de_thoat": match(
-                    screen,
-                    self.loaded_templates[
+                "an_cho_trong_de_thoat": (
+                    match(
+                        screen,
+                        self.loaded_templates[
+                            _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT
+                        ],
+                        account=account,
+                        log=context["log"],
+                    )
+                    if self.loaded_templates.get(
                         _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT
-                    ],
-                    account=account,
-                    log=context["log"],
+                    ) is not None
+                    else None
+                ) or (
+                    match(
+                        screen,
+                        self.loaded_templates[
+                            _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2
+                        ],
+                        account=account,
+                        log=context["log"],
+                    )
+                    if self.loaded_templates.get(
+                        _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2
+                    ) is not None
+                    else None
                 ),
                 "thoat": match(
                     screen,
