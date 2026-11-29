@@ -18,6 +18,7 @@ from dctq_auto.automation.battle_testkit import BattleSnapshot, run_mock_battle
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_accounts
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
+    _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_QUAN_DOAN_DONG_GOP_KNB,
     _STEP_QUAN_DOAN_TUI_PHUC,
 )
@@ -233,6 +234,9 @@ def run_clone_flow_optimize_account(
         from dctq_auto.tasks.common.activity.task_activity import run as run_activity
         from dctq_auto.tasks.common.three_kingdom.task_three_kingdom import run as run_three_kingdom
         from dctq_auto.tasks.common.maturity.task_maturity import run as run_maturity
+        from dctq_auto.tasks.common.reward_daily_mission.task_reward_daily_mission import (
+            run as run_reward_daily_mission,
+        )
         from dctq_auto.tasks.common.guild.task_guild import run as run_guild
         from dctq_auto.tasks.common.shop.task_shop import run as run_shop
         from dctq_auto.tasks.common.war.guild.task_war_guild import run as run_war_guild
@@ -304,6 +308,11 @@ def run_clone_flow_optimize_account(
             ("Chiến tranh - Giao tranh", run_raid_battle, {"quan_su_giao_tranh"}),
             ("Chiến tranh - Tranh bá", run_ranked_battle, {"quan_su_tranh_ba"}),
             ("Tam Quốc Lệnh", run_three_kingdom, {"hoat_dong_nhan_thuong_tam_quoc_lenh"}),
+            (
+                "Nhận Thưởng - Nhiệm vụ hằng ngày",
+                run_reward_daily_mission,
+                {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY},
+            ),
             ("Trưởng Thành", run_maturity, {"truong_thanh"}),
         )
         for task_label, task_runner, group_step_ids in common_tasks:
