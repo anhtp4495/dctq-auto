@@ -1733,8 +1733,36 @@
         },
         "nhan_thuong_moc_30": {
           "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 30",
-          "rect": { "top": 168, "left": 661, "right": 732, "bottom": 235},
-          "search_rect": { "top": 953, "left": 1339, "right": 1726, "bottom": 1079},
+          "rect": { "top": 170, "left": 660, "right": 730, "bottom": 235},
+          "search_rect": { "top": 130, "left": 611, "right": 1669, "bottom": 300},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_50": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 50",
+          "rect": { "top": 170, "left": 860, "right": 930, "bottom": 235},
+          "search_rect": { "top": 130, "left": 611, "right": 1669, "bottom": 300},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_70": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 70",
+          "rect": { "top": 170, "left": 1060, "right": 1130, "bottom": 235},
+          "search_rect": { "top": 130, "left": 611, "right": 1669, "bottom": 300},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_90": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 90",
+          "rect": { "top": 170, "left": 661, "right": 732, "bottom": 235},
+          "search_rect": { "top": 130, "left": 611, "right": 1669, "bottom": 300},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_120": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 120",
+          "rect": { "top": 170, "left": 1550, "right": 1620, "bottom": 235},
+          "search_rect": { "top": 130, "left": 611, "right": 1669, "bottom": 300},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
