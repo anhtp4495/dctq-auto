@@ -1877,7 +1877,7 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "tro_ve": {
-          "description": "[Màn hình chính] - [Thần Binh] - Trở về",
+          "description": "[Màn hình chính] - [Vệ tướng] - Trở về",
           "rect": { "top": 221, "left": 106, "right": 251, "bottom": 288},
           "search_rect": { "top": 895, "left": 362, "right": 753, "bottom": 1079},
           "threshold": 0.85,
