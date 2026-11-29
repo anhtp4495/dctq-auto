@@ -42,6 +42,7 @@ _TEMPLATE_MATURITY_CHIEN_HON_AN_CHO_TRONG_DE_THOAT = "nhiem_vu_hang_ngay.chien_h
 _TEMPLATE_MATURITY_CHIEN_HON_THOAT = "nhiem_vu_hang_ngay.chien_hon/thoat"
 _TEMPLATE_MATURITY_TUONG_AN_LOI_VAO = "nhiem_vu_hang_ngay.tuong_an/loi_vao"
 _TEMPLATE_MATURITY_TUONG_AN_TAT_CA = "nhiem_vu_hang_ngay.tuong_an/tat_ca"
+_TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO = "nhiem_vu_hang_ngay.tuong_an/nhan_thuong_tien_do"
 _TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI = "nhiem_vu_hang_ngay.tuong_an/mien_phi"
 _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT = "nhiem_vu_hang_ngay.tuong_an/an_cho_trong_de_thoat"
 _TEMPLATE_MATURITY_TUONG_AN_THOAT = "nhiem_vu_hang_ngay.tuong_an/thoat"
