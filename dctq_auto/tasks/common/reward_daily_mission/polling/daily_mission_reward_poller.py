@@ -75,6 +75,9 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
             return {
                 "screen": screen,
                 "entry": self._match(screen, _TEMPLATE_LOI_VAO, context),
+                "main_entry": self._match(
+                    screen, _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY, context
+                ),
             }
 
         if self.stage in ("collect_rewards", "recheck_rewards"):
