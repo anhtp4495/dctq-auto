@@ -59,15 +59,14 @@ def _handle_lord_observation(observation, poller, context) -> bool:
     return True
 
 
-def _handle_divine_weapon_observation(observation, poller, context) -> bool:
-    """Xử lý trạng thái quan sát được trong luồng Thần binh."""
-    than_binh_found = observation.get("than_binh")
-    if not than_binh_found:
+def _handle_shared_return_flow(observation, poller, context, *, category_key, category_label):
+    """Xử lý chung luồng Lối vào -> Miễn phí -> Trở về -> Thoát -> Hồi thành."""
+    found_templates = observation.get(category_key)
+    if not found_templates:
         return False
 
-    # Xử lý ngay template đang được phát hiện; Lối vào chỉ click một lần.
     actions = (
-        ("loi_vao", "Lối vào Thần binh"),
+        ("loi_vao", f"Lối vào {category_label}"),
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("tro_ve", "Trở về"),
@@ -75,14 +74,14 @@ def _handle_divine_weapon_observation(observation, poller, context) -> bool:
         ("hoi_thanh", "Hồi thành"),
     )
     for key, label in actions:
-        found = than_binh_found.get(key)
+        found = found_templates.get(key)
         if found is None:
             continue
 
         x, y = click_match(context["device"], found)
         context["log"](
-            f"[{context['account'].display_name}] [Trưởng thành] [Thần binh] "
-            f"Click {label} tại ({x}, {y})."
+            f"[{context['account'].display_name}] [Trưởng thành] "
+            f"[{category_label}] Click {label} tại ({x}, {y})."
         )
         poller.record_action(key, context)
         if key == "loi_vao":
@@ -97,45 +96,28 @@ def _handle_divine_weapon_observation(observation, poller, context) -> bool:
         return True
 
     return False
+
+
+def _handle_divine_weapon_observation(observation, poller, context) -> bool:
+    """Xử lý luồng Thần binh bằng bộ xử lý chung với Vệ tướng."""
+    return _handle_shared_return_flow(
+        observation,
+        poller,
+        context,
+        category_key="than_binh",
+        category_label="Thần binh",
+    )
 
 
 def _handle_guardian_observation(observation, poller, context) -> bool:
-    """Xử lý trạng thái quan sát được trong luồng Vệ tướng."""
-    ve_tuong_found = observation.get("ve_tuong")
-    if not ve_tuong_found:
-        return False
-
-    actions = (
-        ("loi_vao", "Lối vào Vệ tướng"),
-        ("mien_phi", "Miễn phí"),
-        ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
-        ("tro_ve", "Trở về"),
-        ("thoat", "Thoát màn hình nhận miễn phí"),
-        ("hoi_thanh", "Hồi thành"),
+    """Xử lý luồng Vệ tướng bằng bộ xử lý chung với Thần binh."""
+    return _handle_shared_return_flow(
+        observation,
+        poller,
+        context,
+        category_key="ve_tuong",
+        category_label="Vệ tướng",
     )
-    for key, label in actions:
-        found = ve_tuong_found.get(key)
-        if found is None:
-            continue
-
-        x, y = click_match(context["device"], found)
-        context["log"](
-            f"[{context['account'].display_name}] [Trưởng thành] [Vệ tướng] "
-            f"Click {label} tại ({x}, {y})."
-        )
-        poller.record_action(key, context)
-        if key == "loi_vao":
-            poller.entry_clicked = True
-        elif key == "tro_ve":
-            poller.waiting_for_exit = True
-        elif key == "thoat":
-            poller.waiting_for_close = False
-            poller.waiting_for_close_exit = True
-        elif key == "hoi_thanh":
-            poller.waiting_for_hall_exit = True
-        return True
-
-    return False
 
 
 def _handle_soul_observation(observation, poller, context) -> bool:
