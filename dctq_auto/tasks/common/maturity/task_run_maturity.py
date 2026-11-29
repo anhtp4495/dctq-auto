@@ -170,8 +170,9 @@ def _handle_tuong_an_observation(observation, poller, context) -> bool:
 
     actions = (
         ("loi_vao", "Thăm dò lãnh địa"),
-        ("tat_ca", "Thăm dò tất cả"),
+        ("nhan_thuong_tien_do", "Nhận thưởng tiến độ"),
         ("mien_phi", "Miễn phí"),
+        ("tat_ca", "Thăm dò tất cả"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("thoat", "Thoát màn hình Tướng ấn"),
     )
