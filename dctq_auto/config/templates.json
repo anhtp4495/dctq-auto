@@ -1862,31 +1862,48 @@
       "templates": {
         "loi_vao": {
           "description": "[Màn hình chính] - [Vệ tướng] - Thiên cơ diễn quẻ",
-          "rect": { "top": 197, "left": 358, "right": 526, "bottom": 257},
-          "search_rect": { "top": 14, "left": 319, "right": 563, "bottom": 107},
+          "rect": { "top": 661, "left": 1247, "right": 1345, "bottom": 770},
+          "search_rect": { "top": 509, "left": 1117, "right": 1515, "bottom": 868},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "mien_phi": {
           "description": "[Màn hình chính] - [Vệ tướng] - Miễn phí",
-          "rect": { "top": 748, "left": 876, "right": 1038, "bottom": 799},
-          "search_rect": { "top": 696, "left": 818, "right": 1086, "bottom": 832},
+          "rect": { "top": 31, "left": 128, "right": 253, "bottom": 74},
+          "search_rect": { "top": 787, "left": 174, "right": 823, "bottom": 1052},
           "threshold": 0.70,
           "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "description": "[Màn hình chính] - [Thần Binh] - Trở về",
+          "rect": { "top": 221, "left": 106, "right": 251, "bottom": 288},
+          "search_rect": { "top": 895, "left": 362, "right": 753, "bottom": 1079},
+          "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "an_cho_trong_de_thoat": {
           "description": "[Màn hình chính] - [Vệ tướng] - Ấn chỗ trống để thoát",
           "rect": { "top": 748, "left": 876, "right": 1038, "bottom": 799},
-          "search_rect": { "top": 696, "left": 818, "right": 1086, "bottom": 832},
+          "search_rect": { "top": 838, "left": 676, "right": 1281, "bottom": 1057},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "thoat": {
           "description": "[Màn hình chính] - [Vệ tướng] - Thoát",
-          "rect": { "top": 25, "left": 1842, "right": 1904, "bottom": 91},
-          "search_rect": { "top": 0, "left": 1807, "right": 1919, "bottom": 115},
+          "rect": { "top": 50, "left": 1775, "right": 1833, "bottom": 94},
+          "search_rect": { "top": 0, "left": 1658, "right": 1919, "bottom": 223},
           "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Hồi thành",
+          "rect": { "top": 826, "left": 531, "right": 634, "bottom": 909},
+          "search_rect": { "top": 760, "left": 388, "right": 711, "bottom": 1002},
+          "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
