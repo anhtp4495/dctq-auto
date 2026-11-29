@@ -24,6 +24,7 @@ class GuardianPoller(BaseMaturityPoller):
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("tro_ve", "Trở về"),
+        ("thoat", "Thoát màn hình nhận miễn phí"),
         ("hoi_thanh", "Hồi thành"),
     )
 
