@@ -308,12 +308,8 @@ def run_clone_flow_optimize_account(
             ("Chiến tranh - Giao tranh", run_raid_battle, {"quan_su_giao_tranh"}),
             ("Chiến tranh - Tranh bá", run_ranked_battle, {"quan_su_tranh_ba"}),
             ("Tam Quốc Lệnh", run_three_kingdom, {"hoat_dong_nhan_thuong_tam_quoc_lenh"}),
-            (
-                "Nhận Thưởng - Nhiệm vụ hằng ngày",
-                run_reward_daily_mission,
-                {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY},
-            ),
             ("Trưởng Thành", run_maturity, {"truong_thanh"}),
+            ("Nhận Thưởng - Nhiệm vụ hằng ngày", run_reward_daily_mission, {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
         )
         for task_label, task_runner, group_step_ids in common_tasks:
             if not self._wait_if_paused():
