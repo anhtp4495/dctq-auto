@@ -106,7 +106,8 @@ def _handle_guardian_observation(observation, poller, context) -> bool:
         ("loi_vao", "Lối vào Vệ tướng"),
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
-        ("thoat", "Thoát màn hình Vệ tướng"),
+        ("tro_ve", "Trở về"),
+        ("hoi_thanh", "Hồi thành"),
     )
     for key, label in actions:
         found = ve_tuong_found.get(key)
@@ -121,8 +122,10 @@ def _handle_guardian_observation(observation, poller, context) -> bool:
         poller.record_action(key, context)
         if key == "loi_vao":
             poller.entry_clicked = True
-        if key == "thoat":
+        elif key == "tro_ve":
             poller.waiting_for_exit = True
+        elif key == "hoi_thanh":
+            poller.waiting_for_hall_exit = True
         return True
 
     return False
