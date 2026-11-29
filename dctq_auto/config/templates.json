@@ -1821,6 +1821,13 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "an_cho_trong_de_thoat2": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Đóng",
+          "rect": { "top": 871, "left": 796, "right": 967, "bottom": 942},
+          "search_rect": { "top": 725, "left": 698, "right": 1238, "bottom": 1064},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat": {
           "description": "[Màn hình chính] - [Tướng ấn] - Thoát",
           "rect": { "top": 81, "left": 1729, "right": 1778, "bottom": 139},
