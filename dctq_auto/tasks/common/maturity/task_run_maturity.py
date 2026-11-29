@@ -110,6 +110,7 @@ def _handle_guardian_observation(observation, poller, context) -> bool:
         ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("tro_ve", "Trở về"),
+        ("thoat", "Thoát màn hình nhận miễn phí"),
         ("hoi_thanh", "Hồi thành"),
     )
     for key, label in actions:
@@ -127,6 +128,9 @@ def _handle_guardian_observation(observation, poller, context) -> bool:
             poller.entry_clicked = True
         elif key == "tro_ve":
             poller.waiting_for_exit = True
+        elif key == "thoat":
+            poller.waiting_for_close = False
+            poller.waiting_for_close_exit = True
         elif key == "hoi_thanh":
             poller.waiting_for_hall_exit = True
         return True
