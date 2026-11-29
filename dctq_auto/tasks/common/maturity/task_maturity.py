@@ -58,7 +58,8 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
     try:
         opened, rects = open_maturity(worker, account, device, ocr_client, log)
         if not opened:
-            log(f"[{account.display_name}] Không mở được Trưởng Thành; tiếp tục các tác vụ sau.")
+            log(f"[{account.display_name}] Không mở được Trưởng Thành; giữ nguyên step.")
+            return steps
 
         completed = run_maturity(worker, account, device, rects, log)
         if not completed:
