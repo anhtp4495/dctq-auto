@@ -1673,41 +1673,34 @@
         }
       }
     },
-    "nhiem_vu_hang_ngay": {
-      "source_image": "resources/screens/nhiem_vu_hang_ngay/man_hinh_chinh.png",
+    "nhiem_vu_hang_ngay.hao_huu": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/hao_huu.png",
       "templates": {
         "xa_giao": {
           "description": "[Màn hình chính] - Xã giao",
-          "rect": { "top": 964, "left": 353, "right": 400, "bottom": 1022},
-          "search_rect":  { "top": 600, "left": 0, "right": 600, "bottom": 1070},
+          "rect": { "top": 272, "left": 300, "right": 372, "bottom": 312},
+          "search_rect": { "top": 953, "left": 1339, "right": 1726, "bottom": 1079},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "ban_be": {
-          "description": "[Tranh Bá] - Lối vào [Bạn bè]",
-          "rect": { "top": 176, "left": 114, "right": 399, "bottom": 263},
-          "search_rect":  { "top": 851, "left": 552, "right": 1784, "bottom": 1073},
+        "loi_vao": {
+          "description": "[Màn hình chính] - Lối vào [Bạn bè]",
+          "rect": { "top": 260, "left": 104, "right": 136, "bottom": 312},
+          "search_rect": { "top": 953, "left": 1339, "right": 1726, "bottom": 1079},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "ban_be_man_hinh_chinh": {
-          "description": "[Tranh Bá] - [Bạn bè] - Màn hình chính",
-          "rect": { "top": 176, "left": 114, "right": 399, "bottom": 263},
-          "search_rect":  { "top": 851, "left": 552, "right": 1784, "bottom": 1073},
-          "threshold": 0.85,
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Bạn bè] - Tặng tim",
+          "rect": { "top": 939, "left": 1503, "right": 1665, "bottom": 971},
+          "search_rect": { "top": 824, "left": 1372, "right": 1916, "bottom": 1076},
+          "threshold": 0.70,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "ban_be_tang_tim": {
-          "description": "[Tranh Bá] - [Bạn bè] - Tặng tim",
-          "rect": { "top": 176, "left": 114, "right": 399, "bottom": 263},
-          "search_rect":  { "top": 851, "left": 552, "right": 1784, "bottom": 1073},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "ban_be_man_hinh_chinh_thoat": {
-          "description": "[Tranh Bá] - [Bạn bè] - Thoát",
-          "rect": { "top": 176, "left": 114, "right": 399, "bottom": 263},
-          "search_rect":  { "top": 851, "left": 552, "right": 1784, "bottom": 1073},
+        "thoat": {
+          "description": "[Màn hình chính] - [Bạn bè] - Thoát",
+          "rect": { "top": 68, "left": 1724, "right": 1780, "bottom": 112},
+          "search_rect": { "top": 0, "left": 1588, "right": 1916, "bottom": 176},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         }
