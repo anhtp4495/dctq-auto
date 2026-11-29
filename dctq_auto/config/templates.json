@@ -1327,6 +1327,22 @@
     "chien_tranh.thuong_vuot_ai": {
       "source_image": "resources/screens/muu_binh/danh_sach_thuong.png",
       "templates": {
+        "bao_thu": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Báo thù",
+          "rect": { "top": 642, "left": 448, "right": 611, "bottom": 703},
+          "search_rect": { "top": 218, "left": 322, "right": 1540, "bottom": 753},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "me_hoac": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Mê hoặc 2%",
+          "rect": { "top": 642, "left": 448, "right": 611, "bottom": 703},
+          "search_rect": { "top": 218, "left": 322, "right": 1540, "bottom": 753},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "giet_nhanh": {
           "description": "[Mưu Binh] - [Thưởng vượt ải] - Giết nhanh 1.5%",
           "rect": { "top": 118, "left": 36, "right": 294, "bottom": 207},
