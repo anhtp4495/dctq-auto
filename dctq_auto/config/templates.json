@@ -1724,6 +1724,13 @@
     "nhiem_vu_hang_ngay": {
       "source_image": "resources/screens/nhiem_vu_hang_ngay/man_hinh_chinh.png",
       "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Lối vào",
+          "rect": { "top": 171, "left": 116, "right": 270, "bottom": 210},
+          "search_rect": { "top": 93, "left": 81, "right": 319, "bottom": 288},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "nhan_thuong_moc_30": {
           "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 30",
           "rect": { "top": 168, "left": 661, "right": 732, "bottom": 235},
