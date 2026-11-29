@@ -9,7 +9,7 @@ from dctq_auto.tasks.common.maturity.polling.hao_huu_poller import HaoHuuPoller
 _POLL_TIMEOUT_SECONDS = 180
 
 
-def run(worker, account, device, log) -> bool:
+def run(worker, account, device, log, process_id: str | None = None) -> bool:
     """Chạy Xã giao -> Bạn bè -> Tặng tim -> Thoát."""
     context = {
         "worker": worker,
@@ -17,6 +17,7 @@ def run(worker, account, device, log) -> bool:
         "device": device,
         "log": log,
         "label": "Hảo hữu",
+        "process_id": process_id,
     }
     try:
         poller = HaoHuuPoller()
