@@ -178,9 +178,9 @@ def _handle_tuong_an_observation(observation, poller, context) -> bool:
         ("loi_vao", "Thăm dò lãnh địa"),
         ("nhan_thuong_tien_do", "Nhận thưởng tiến độ"),
         ("mien_phi", "Miễn phí"),
+        ("thoat", "Thoát màn hình Tướng ấn"),
         ("tat_ca", "Thăm dò tất cả"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
-        ("thoat", "Thoát màn hình Tướng ấn"),
     )
     for key, label in actions:
         found = tuong_an_found.get(key)
