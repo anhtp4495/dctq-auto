@@ -11,7 +11,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_ACCOUNT_DANG_NHAP,
     _TEMPLATE_MAIN_QUAN_SU,
     _TEMPLATE_MAIN_CHIEN_TRANH,
-    _TEMPLATE_MAIN_TAM_QUOC_LENH,
+    _TEMPLATE_MAIN_THUY_KINH_KY_DUYEN,
     _TEMPLATE_THONG_BAO_DICH_QUAN_TAP_KICH,
     _TEMPLATE_ACCOUNT_MAN_HINH_CHINH,
     _TEMPLATE_ACCOUNT_THONG_TIN_DANG_NHAP_KHONG_DUNG,
@@ -80,7 +80,7 @@ def handle_post_login(
         return cv2.cvtColor(np.asarray(screenshot), cv2.COLOR_RGB2BGR)
 
     def match_main_templates(screen_bgr):
-        template_names = (_TEMPLATE_MAIN_CHIEN_TRANH, _TEMPLATE_MAIN_TAM_QUOC_LENH)
+        template_names = (_TEMPLATE_MAIN_CHIEN_TRANH, _TEMPLATE_MAIN_THUY_KINH_KY_DUYEN)
         templates = get_templates(template_names)
         detected = []
         for template_name in template_names:
@@ -149,6 +149,10 @@ def handle_post_login(
     # Ghi nhận trạng thái ban đầu, sau đó luôn kiểm tra cả đóng và mở menu.
     menu_visible = match_main_templates(screen_bgr)
 
+    worker.log_message.emit(
+        f"[{account.display_name}] Trạng thái menu game ban đầu: {"đang mở" if menu_visible else "đã đóng"}."
+    )
+
     def retry_post_login(reason: str):
         if current_try >= _MAX_TRY_DETECT_MAIN_SCREEN:
             worker.log_message.emit(
@@ -173,6 +177,9 @@ def handle_post_login(
             device.shell(f"input tap {tap_x} {tap_y}")
             time.sleep(0.3)
             screen_bgr = capture_screen()
+            worker.log_message.emit(
+                f"[{account.display_name}] Click ({action}) menu game tại ({tap_x}, {tap_y})"
+            )
         except Exception as exc:
             worker.log_message.emit(
                 f"[{account.display_name}] Không thể {action} menu game: {exc}"

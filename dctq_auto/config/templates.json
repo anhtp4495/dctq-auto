@@ -46,6 +46,13 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "thuy_kinh_ky_duyen": {
+          "description": "Màn hình chính - Lối vào [Thủy Kính kỳ duyên].",
+          "rect": { "top": 248, "left": 1169, "right": 1221, "bottom": 299},
+          "search_rect": { "top": 100, "left": 800, "right": 1500, "bottom": 350},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "tam_quoc_lenh": {
           "description": "Màn hình chính - Lối vào [Tam Quốc Lệnh].",
           "rect": { "top": 125, "left": 882, "right": 938, "bottom": 172},

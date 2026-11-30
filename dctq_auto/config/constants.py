@@ -10,6 +10,8 @@ _TEMPLATE_ACCOUNT_THONG_TIN_DANG_NHAP_KHONG_DUNG = "accounts4/thong_tin_dang_nha
 _TEMPLATE_ACCOUNT_TRANG_CA_NHAN = "accounts5/trang_ca_nhan"
 _TEMPLATE_ACCOUNT_DANG_NHAP = "accounts3/dang_nhap"
 
+_TEMPLATE_MAIN_THUY_KINH_KY_DUYEN = "main/thuy_kinh_ky_duyen"
+
 # Template dùng trong quy trình Trưởng Thành.
 _TEMPLATE_MAIN_TRUONG_THANH = "main/truong_thanh"
 _TEMPLATE_MAIN_LOI_VAO_TUONG_AN = "main/loi_vao_tuong_an"
