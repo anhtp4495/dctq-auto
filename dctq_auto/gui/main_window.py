@@ -535,40 +535,73 @@ class MainWindow(QMainWindow):
                 account_files = [account_files] if account_files else []
             account_file = self._ui_settings.value("clone/account_file", "")
             self.clone_tab.set_account_files(list(account_files or []), str(account_file or ""))
-            for name, widget in self._clone_settings_widgets().items():
-                key = f"clone/controls/{name}"
+            legacy_names = self._clone_settings_legacy_names()
+            for config_key, widget in self._clone_settings_widgets().items():
+                key = f"clone/controls/{config_key}"
+                if not self._ui_settings.contains(key):
+                    legacy_name = legacy_names.get(config_key)
+                    if legacy_name:
+                        key = f"clone/controls/{legacy_name}"
                 if self._ui_settings.contains(key):
                     value = self._ui_settings.value(key)
                     widget.setChecked(str(value).lower() in {"true", "1", "yes"})
 
     def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
-        """Return Clone tab task toggles that must survive app restarts."""
+        """Return Clone task toggles keyed by their steps.json config_key."""
         if not hasattr(self, "clone_tab"):
             return {}
+        widget_names_by_config_key = {
+            "clone_daily_check_in": "clone_daily_check_in",
+            "clone_receive_quoc_van": "clone_receive_quoc_van",
+            "clone_maturity": "clone_maturity",
+            "clone_guild_check_in": "clone_guild_check_in",
+            "clone_receive_lucky_bag": "clone_receive_lucky_bag",
+            "clone_guild_fortune": "clone_guild_fortune",
+            "clone_guild_donate_knb": "clone_guild_donate_knb",
+            "clone_guild_donate_rations": "clone_guild_donate_rations",
+            "clone_guild_boss_reward": "clone_guild_boss_reward",
+            "clone_buy_fortune_lot": "clone_buy_fortune_lot",
+            "clone_quan_su_giao_tranh": "clone_quan_su_giao_tranh",
+            "clone_quan_su_tranh_ba": "clone_quan_su_tranh_ba",
+            "su_kien_dong_ngo_mat_kho": "clone_su_kien_dong_ngo_mat_kho",
+            "su_kien_sa_ban_dien_vo": "clone_su_kien_sa_ban_dien_vo",
+            "clone_quoc_chien": "clone_quoc_chien",
+            "clone_reward_tam_quoc_lenh": "clone_reward_tam_quoc_lenh",
+            "clone_reward_daily_missions": "clone_reward_daily_missions",
+            "clone_reward_guild": "clone_reward_guild",
+            "clone_war_guild_defense_reinforcement": "clone_war_guild_defense_reinforcement",
+            "clone_guild_territory_war_tactics": "clone_guild_territory_war_tactics",
+        }
         return {
-            name: getattr(self.clone_tab, name)
-            for name in (
-                "clone_daily_check_in",
-                "clone_receive_quoc_van",
-                "clone_maturity",
-                "clone_guild_check_in",
-                "clone_receive_lucky_bag",
-                "clone_guild_fortune",
-                "clone_guild_donate_knb",
-                "clone_guild_donate_rations",
-                "clone_guild_boss_reward",
-                "clone_buy_fortune_lot",
-                "clone_quan_su_giao_tranh",
-                "clone_quan_su_tranh_ba",
-                "clone_su_kien_dong_ngo_mat_kho",
-                "clone_su_kien_sa_ban_dien_vo",
-                "clone_quoc_chien",
-                "clone_reward_tam_quoc_lenh",
-                "clone_reward_daily_missions",
-                "clone_reward_guild",
-                "clone_war_guild_defense_reinforcement",
-                "clone_guild_territory_war_tactics",
-            )
+            config_key: getattr(self.clone_tab, widget_name)
+            for config_key, widget_name in widget_names_by_config_key.items()
+            if hasattr(self.clone_tab, widget_name)
+        }
+
+    @staticmethod
+    def _clone_settings_legacy_names() -> dict[str, str]:
+        """Map config keys to the old widget-name keys used in settings.ini."""
+        return {
+            "clone_daily_check_in": "clone_daily_check_in",
+            "clone_receive_quoc_van": "clone_receive_quoc_van",
+            "clone_maturity": "clone_maturity",
+            "clone_guild_check_in": "clone_guild_check_in",
+            "clone_receive_lucky_bag": "clone_receive_lucky_bag",
+            "clone_guild_fortune": "clone_guild_fortune",
+            "clone_guild_donate_knb": "clone_guild_donate_knb",
+            "clone_guild_donate_rations": "clone_guild_donate_rations",
+            "clone_guild_boss_reward": "clone_guild_boss_reward",
+            "clone_buy_fortune_lot": "clone_buy_fortune_lot",
+            "clone_quan_su_giao_tranh": "clone_quan_su_giao_tranh",
+            "clone_quan_su_tranh_ba": "clone_quan_su_tranh_ba",
+            "su_kien_dong_ngo_mat_kho": "clone_su_kien_dong_ngo_mat_kho",
+            "su_kien_sa_ban_dien_vo": "clone_su_kien_sa_ban_dien_vo",
+            "clone_quoc_chien": "clone_quoc_chien",
+            "clone_reward_tam_quoc_lenh": "clone_reward_tam_quoc_lenh",
+            "clone_reward_daily_missions": "clone_reward_daily_missions",
+            "clone_reward_guild": "clone_reward_guild",
+            "clone_war_guild_defense_reinforcement": "clone_war_guild_defense_reinforcement",
+            "clone_guild_territory_war_tactics": "clone_guild_territory_war_tactics",
         }
 
     def _connect_settings_persistence(self) -> None:
@@ -608,8 +641,8 @@ class MainWindow(QMainWindow):
             self._ui_settings.setValue(
                 "clone/account_files", self.clone_tab.account_files()
             )
-            for name, widget in self._clone_settings_widgets().items():
-                self._ui_settings.setValue(f"clone/controls/{name}", widget.isChecked())
+            for config_key, widget in self._clone_settings_widgets().items():
+                self._ui_settings.setValue(f"clone/controls/{config_key}", widget.isChecked())
         self._ui_settings.sync()
 
     def closeEvent(self, event) -> None:
