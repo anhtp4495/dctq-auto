@@ -11,7 +11,7 @@ _STEPS_FILE = Path(__file__).with_name("steps.json")
 
 
 class CloneStepRegistry:
-    """Load step IDs, display labels, config keys, and execution priorities."""
+    """Load step IDs, display labels, templates, and execution priorities."""
 
     def __init__(self, steps_file: Path | str = _STEPS_FILE) -> None:
         with Path(steps_file).open("r", encoding="utf-8") as file:
