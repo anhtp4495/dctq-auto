@@ -1859,9 +1859,10 @@
         },
         "an_cho_trong_de_thoat": {
           "description": "[Màn hình chính] - [Tướng ấn] - Đóng",
-          "rect": { "top": 871, "left": 796, "right": 967, "bottom": 942},
-          "search_rect": { "top": 725, "left": 698, "right": 1238, "bottom": 1064},
+          "rect": { "top": 883, "left": 786, "right": 827, "bottom": 930},
+          "search_rect": { "top": 677, "left": 686, "right": 1249, "bottom": 1065},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "thoat": {

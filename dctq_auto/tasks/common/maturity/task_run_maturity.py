@@ -67,8 +67,8 @@ def _handle_shared_return_flow(observation, poller, context, *, category_key, ca
 
     actions = (
         ("loi_vao", f"Lối vào {category_label}"),
-        ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
+        ("mien_phi", "Miễn phí"),
         ("tro_ve", "Trở về"),
         ("thoat", "Thoát màn hình nhận miễn phí"),
         ("hoi_thanh", "Hồi thành"),
@@ -129,8 +129,8 @@ def _handle_soul_observation(observation, poller, context) -> bool:
     actions = (
         ("loi_vao", "Lối vào Chiến hồn"),
         ("chien_hon_bi_bao", "Nhận Chiến hồn"),
-        ("mien_phi", "Miễn phí"),
         ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
+        ("mien_phi", "Miễn phí"),
         ("thoat", "Thoát màn hình Chiến hồn"),
     )
     for key, label in actions:
@@ -163,10 +163,10 @@ def _handle_tuong_an_observation(observation, poller, context) -> bool:
     actions = (
         ("loi_vao", "Thăm dò lãnh địa"),
         ("nhan_thuong_tien_do", "Nhận thưởng tiến độ"),
+        ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
         ("mien_phi", "Miễn phí"),
         ("thoat", "Thoát màn hình Tướng ấn"),
         ("tat_ca", "Thăm dò tất cả"),
-        ("an_cho_trong_de_thoat", "Ấn chỗ trống để thoát"),
     )
     for key, label in actions:
         found = tuong_an_found.get(key)
