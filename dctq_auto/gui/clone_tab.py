@@ -323,6 +323,18 @@ class CloneTab(QWidget):
             ranked_battle_mode_hints[self.clone_ranked_battle_mode_group.checkedId()]
         )
 
+        self.clone_su_kien_dong_ngo_mat_kho = QCheckBox(
+            step_registry.get_display_name_by_config_key(
+                "su_kien_dong_ngo_mat_kho", "Sự kiện - Đông Ngô mật khố"
+            )
+        )
+        self.clone_su_kien_sa_ban_dien_vo = QCheckBox(
+            step_registry.get_display_name_by_config_key(
+                "su_kien_sa_ban_dien_vo", "Sự kiện - Sa bàn diễn võ"
+            )
+        )
+        war_layout.addWidget(self.clone_su_kien_dong_ngo_mat_kho)
+        war_layout.addWidget(self.clone_su_kien_sa_ban_dien_vo)
 
         layout.addWidget(war_group)
 
@@ -487,6 +499,8 @@ class CloneTab(QWidget):
                 refill=True,
             ),
             "clone_quan_su_tranh_ba": self.clone_quan_su_tranh_ba.isChecked(),
+            "su_kien_dong_ngo_mat_kho": self.clone_su_kien_dong_ngo_mat_kho.isChecked(),
+            "su_kien_sa_ban_dien_vo": self.clone_su_kien_sa_ban_dien_vo.isChecked(),
             "ranked_battle_config": BattleConfig(
                 battle_count=self.clone_ranked_battle_count.value(),
                 mode={
