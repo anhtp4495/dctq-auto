@@ -88,6 +88,18 @@
     "priority": 10401
   },
   {
+    "id": "su_kien_dong_ngo_mat_kho",
+    "config_key": "su_kien_dong_ngo_mat_kho",
+    "display_name": "Sự kiện - Đông Ngô mật khố",
+    "priority": 10450
+  },
+  {
+    "id": "su_kien_sa_ban_dien_vo",
+    "config_key": "su_kien_sa_ban_dien_vo",
+    "display_name": "Sự kiện - Sa bàn diễn võ",
+    "priority": 10451
+  },
+  {
     "id": "clone_chien_tranh_quoc_chien",
     "config_key": "clone_quoc_chien",
     "display_name": "Quốc chiến",
