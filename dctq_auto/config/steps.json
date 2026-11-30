@@ -1,79 +1,66 @@
 [
   {
     "id": "hoat_dong_phuc_loi_le_bao_quoc_van",
-    "config_key": "clone_receive_quoc_van",
     "display_name": "Nhận lễ bao Quốc Vận",
     "priority": 10000
   },
   {
     "id": "hoat_dong_phuc_loi_diem_danh",
-    "config_key": "clone_daily_check_in",
     "display_name": "Điểm danh",
     "priority": 10001
   },
   {
     "id": "truong_thanh",
-    "config_key": "clone_maturity",
     "display_name": "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
     "priority": 10901
   },
   {
     "id": "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay",
-    "config_key": "clone_reward_daily_missions",
     "display_name": "Nhận Thưởng - Nhiệm vụ hằng ngày",
     "priority": 10903
   },
   {
     "id": "quan_doan_bao_danh",
-    "config_key": "clone_guild_check_in",
     "display_name": "Báo danh quân đoàn",
     "priority": 10100
   },
   {
     "id": "quan_doan_tui_phuc",
-    "config_key": "clone_receive_lucky_bag",
     "display_name": "Nhận túi phúc",
     "priority": 10101
   },
   {
     "id": "quan_doan_dong_gop_knb",
-    "config_key": "clone_guild_donate_knb",
     "display_name": "Đóng góp KNB",
     "priority": 10103
   },
   {
     "id": "quan_doan_dong_gop_luong_thao",
-    "config_key": "clone_guild_donate_rations",
     "display_name": "Đóng góp Lương Thảo",
     "priority": 10104
   },
   {
     "id": "quan_doan_cau_van",
-    "config_key": "clone_guild_fortune",
     "display_name": "Cầu vận quân đoàn",
     "priority": 10105
   },
   {
     "id": "quan_doan_lanh_dia_chien_muu_ke",
-    "config_key": "clone_guild_territory_war_tactics",
     "display_name": "Lãnh địa chiến - Mưu kế",
     "priority": 10108
   },
   {
     "id": "quan_doan_nhan_thuong_boss",
-    "config_key": "clone_guild_boss_reward",
     "display_name": "Nhận thưởng Boss",
     "priority": 10110
   },
   {
     "id": "cua_hang_danh_vong_mua_que_lanh",
-    "config_key": "clone_buy_fortune_lot",
     "display_name": "Cửa hàng Danh Vọng - Mua quẻ lành",
     "priority": 10301
   },
   {
     "id": "chien_tranh_quan_doan_nhan_thuong",
-    "config_key": "clone_reward_guild",
     "display_name": "Nhận Thưởng - Đoàn Chiến/Tam Quân",
     "priority": 10400,
     "templates": [
@@ -83,25 +70,21 @@
   },
   {
     "id": "chien_tranh_quan_doan_bo_sung_phong_thu",
-    "config_key": "clone_war_guild_defense_reinforcement",
     "display_name": "Đoàn chiến - Cống hiến bảo châu",
     "priority": 10401
   },
   {
     "id": "su_kien_dong_ngo_mat_kho",
-    "config_key": "su_kien_dong_ngo_mat_kho",
     "display_name": "Sự kiện - Đông Ngô mật khố",
     "priority": 10450
   },
   {
     "id": "su_kien_sa_ban_dien_vo",
-    "config_key": "su_kien_sa_ban_dien_vo",
     "display_name": "Sự kiện - Sa bàn diễn võ",
     "priority": 10451
   },
   {
     "id": "clone_chien_tranh_quoc_chien",
-    "config_key": "clone_quoc_chien",
     "display_name": "Quốc chiến",
     "priority": 10500,
     "templates": [
@@ -110,37 +93,31 @@
   },
   {
     "id": "quan_su_giao_tranh",
-    "config_key": "clone_quan_su_giao_tranh",
     "display_name": "Giao tranh",
     "priority": 10601
   },
   {
     "id": "quan_su_tranh_ba",
-    "config_key": "clone_quan_su_tranh_ba",
     "display_name": "Tranh Bá",
     "priority": 10701
   },
   {
     "id": "quan_su_nhat_thong",
-    "config_key": "clone_quan_su_nhat_thong",
     "display_name": "Nhất Thống",
     "priority": 10801
   },
   {
     "id": "hoat_dong_nhan_thuong_tam_quoc_lenh",
-    "config_key": "clone_reward_tam_quoc_lenh",
     "display_name": "Nhận Thưởng - Tam quốc lệnh",
     "priority": 13001
   },
   {
     "id": "chien_tranh_quoc_chien",
-    "config_key": "chien_tranh_quoc_chien",
     "display_name": "Quốc Chiến",
     "priority": 14001
   },
   {
     "id": "chien_tranh_muu_binh",
-    "config_key": "chien_tranh_muu_binh",
     "display_name": "Mưu Binh",
     "priority": 15001
   }
