@@ -1,21 +1,32 @@
 """Poller cho tác vụ nhận thưởng Nhiệm vụ hằng ngày."""
 
+from dctq_auto.config.constants import (
+    _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_120,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_90,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_70,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_50,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_30,
+)
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
 from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.vision.template_store import get_templates
 
 
-_TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY = "main/nhiem_vu_hang_ngay"
-_TEMPLATE_LOI_VAO = "nhiem_vu_hang_ngay.nhan_thuong/loi_vao"
-_TEMPLATE_NHAN_THUONG = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong"
-_TEMPLATE_THOAT = "nhiem_vu_hang_ngay.nhan_thuong/thoat"
+
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO = _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG = _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT = _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT
 _TEMPLATE_MOC_REWARDS = (
-    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_120",
-    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_90",
-    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_70",
-    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_50",
-    "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_30",
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_120,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_90,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_70,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_50,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_30,
 )
 
 
@@ -27,9 +38,9 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
 
     templates = (
         _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY,
-        _TEMPLATE_LOI_VAO,
-        _TEMPLATE_NHAN_THUONG,
-        _TEMPLATE_THOAT,
+        _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO,
+        _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG,
+        _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT,
         *_TEMPLATE_MOC_REWARDS,
     )
 
@@ -74,18 +85,18 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
         if self.stage == "wait_entry":
             return {
                 "screen": screen,
-                "entry": self._match(screen, _TEMPLATE_LOI_VAO, context),
+                "entry": self._match(screen, _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO, context),
                 "main_entry": self._match(
                     screen, _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY, context
                 ),
             }
 
         if self.stage in ("collect_rewards", "recheck_rewards"):
-            reward = self._match(screen, _TEMPLATE_NHAN_THUONG, context)
+            reward = self._match(screen, _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG, context)
             if reward is not None:
                 return {"screen": screen, "reward": reward}
             if self.stage == "collect_rewards":
-                template = self.loaded_templates[_TEMPLATE_NHAN_THUONG]
+                template = self.loaded_templates[_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG]
                 top, left, right, bottom = template.search_rect
                 return {
                     "screen": screen,
@@ -110,7 +121,7 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
         if self.stage == "wait_exit":
             return {
                 "screen": screen,
-                "exit": self._match(screen, _TEMPLATE_THOAT, context),
+                "exit": self._match(screen, _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT, context),
             }
 
         if self.stage == "wait_main":
