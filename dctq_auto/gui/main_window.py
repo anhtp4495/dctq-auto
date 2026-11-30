@@ -535,73 +535,20 @@ class MainWindow(QMainWindow):
                 account_files = [account_files] if account_files else []
             account_file = self._ui_settings.value("clone/account_file", "")
             self.clone_tab.set_account_files(list(account_files or []), str(account_file or ""))
-            legacy_names = self._clone_settings_legacy_names()
             for step_id, widget in self._clone_settings_widgets().items():
                 key = f"clone/controls/{step_id}"
-                if not self._ui_settings.contains(key):
-                    legacy_name = legacy_names.get(step_id)
-                    if legacy_name:
-                        key = f"clone/controls/{legacy_name}"
                 if self._ui_settings.contains(key):
                     value = self._ui_settings.value(key)
                     widget.setChecked(str(value).lower() in {"true", "1", "yes"})
 
     def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
-        """Return Clone task toggles keyed by their step IDs from steps.json."""
+        """Return Clone task toggles keyed by their steps.json IDs."""
         if not hasattr(self, "clone_tab"):
             return {}
-        widget_names_by_step_id = {
-            "hoat_dong_phuc_loi_diem_danh": "clone_daily_check_in",
-            "hoat_dong_phuc_loi_le_bao_quoc_van": "clone_receive_quoc_van",
-            "truong_thanh": "clone_maturity",
-            "quan_doan_bao_danh": "clone_guild_check_in",
-            "quan_doan_tui_phuc": "clone_receive_lucky_bag",
-            "quan_doan_cau_van": "clone_guild_fortune",
-            "quan_doan_dong_gop_knb": "clone_guild_donate_knb",
-            "quan_doan_dong_gop_luong_thao": "clone_guild_donate_rations",
-            "quan_doan_nhan_thuong_boss": "clone_guild_boss_reward",
-            "cua_hang_danh_vong_mua_que_lanh": "clone_buy_fortune_lot",
-            "quan_su_giao_tranh": "clone_quan_su_giao_tranh",
-            "quan_su_tranh_ba": "clone_quan_su_tranh_ba",
-            "su_kien_dong_ngo_mat_kho": "clone_su_kien_dong_ngo_mat_kho",
-            "su_kien_sa_ban_dien_vo": "clone_su_kien_sa_ban_dien_vo",
-            "clone_chien_tranh_quoc_chien": "clone_quoc_chien",
-            "hoat_dong_nhan_thuong_tam_quoc_lenh": "clone_reward_tam_quoc_lenh",
-            "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay": "clone_reward_daily_missions",
-            "chien_tranh_quan_doan_nhan_thuong": "clone_reward_guild",
-            "chien_tranh_quan_doan_bo_sung_phong_thu": "clone_war_guild_defense_reinforcement",
-            "quan_doan_lanh_dia_chien_muu_ke": "clone_guild_territory_war_tactics",
-        }
         return {
-            step_id: getattr(self.clone_tab, widget_name)
-            for step_id, widget_name in widget_names_by_step_id.items()
-            if hasattr(self.clone_tab, widget_name)
-        }
-
-    @staticmethod
-    def _clone_settings_legacy_names() -> dict[str, str]:
-        """Map step IDs to the old widget-name keys used in settings.ini."""
-        return {
-            "hoat_dong_phuc_loi_diem_danh": "clone_daily_check_in",
-            "hoat_dong_phuc_loi_le_bao_quoc_van": "clone_receive_quoc_van",
-            "truong_thanh": "clone_maturity",
-            "quan_doan_bao_danh": "clone_guild_check_in",
-            "quan_doan_tui_phuc": "clone_receive_lucky_bag",
-            "quan_doan_cau_van": "clone_guild_fortune",
-            "quan_doan_dong_gop_knb": "clone_guild_donate_knb",
-            "quan_doan_dong_gop_luong_thao": "clone_guild_donate_rations",
-            "quan_doan_nhan_thuong_boss": "clone_guild_boss_reward",
-            "cua_hang_danh_vong_mua_que_lanh": "clone_buy_fortune_lot",
-            "quan_su_giao_tranh": "clone_quan_su_giao_tranh",
-            "quan_su_tranh_ba": "clone_quan_su_tranh_ba",
-            "su_kien_dong_ngo_mat_kho": "clone_su_kien_dong_ngo_mat_kho",
-            "su_kien_sa_ban_dien_vo": "clone_su_kien_sa_ban_dien_vo",
-            "clone_chien_tranh_quoc_chien": "clone_quoc_chien",
-            "hoat_dong_nhan_thuong_tam_quoc_lenh": "clone_reward_tam_quoc_lenh",
-            "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay": "clone_reward_daily_missions",
-            "chien_tranh_quan_doan_nhan_thuong": "clone_reward_guild",
-            "chien_tranh_quan_doan_bo_sung_phong_thu": "clone_war_guild_defense_reinforcement",
-            "quan_doan_lanh_dia_chien_muu_ke": "clone_guild_territory_war_tactics",
+            str(widget.property("step_id")): widget
+            for widget in self.clone_tab.findChildren(QCheckBox)
+            if widget.property("step_id")
         }
 
     def _connect_settings_persistence(self) -> None:
