@@ -50,7 +50,7 @@ class CloneTab(QWidget):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        step_registry = get_clone_step_registry()
+        self.step_registry = get_clone_step_registry()
         outer_layout = QVBoxLayout(self)
         outer_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -98,10 +98,9 @@ class CloneTab(QWidget):
 
         phuc_loi_group = QGroupBox("Hoạt động - Phúc lợi")
         phuc_loi_layout = QVBoxLayout(phuc_loi_group)
-        self.clone_daily_check_in = self._create_step_checkbox(_STEP_DIEM_DANH, "Điểm danh")
+        self.clone_daily_check_in = self._create_step_checkbox(_STEP_DIEM_DANH)
         self.clone_daily_check_in.setChecked(True)
-        self.clone_receive_quoc_van = self._create_step_checkbox(_STEP_QUOC_VAN, "Nhận lễ bao quốc vận"
-            )
+        self.clone_receive_quoc_van = self._create_step_checkbox(_STEP_QUOC_VAN)
         self.clone_receive_quoc_van.setChecked(False)
         phuc_loi_layout.addWidget(self.clone_receive_quoc_van)
         phuc_loi_layout.addWidget(self.clone_daily_check_in)
@@ -117,20 +116,14 @@ class CloneTab(QWidget):
 
         guild_group = QGroupBox("Quân đoàn")
         guild_layout = QVBoxLayout(guild_group)
-        self.clone_guild_check_in = self._create_step_checkbox(_STEP_QUAN_DOAN_BAO_DANH, "Báo danh quân đoàn"
-            )
+        self.clone_guild_check_in = self._create_step_checkbox(_STEP_QUAN_DOAN_BAO_DANH)
         self.clone_guild_check_in.setChecked(True)
-        self.clone_receive_lucky_bag = self._create_step_checkbox(_STEP_QUAN_DOAN_TUI_PHUC, "Nhận túi phúc"
-            )
+        self.clone_receive_lucky_bag = self._create_step_checkbox(_STEP_QUAN_DOAN_TUI_PHUC)
         self.clone_receive_lucky_bag.setChecked(True)
-        self.clone_guild_fortune = self._create_step_checkbox(_STEP_QUAN_DOAN_CAU_VAN, "Cầu vận quân đoàn (5 lần)"
-            )
-        self.clone_guild_donate_knb = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_KNB, "Đóng góp KNB"
-            )
-        self.clone_guild_donate_rations = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO, "Đóng góp Lương Thảo"
-            )
-        self.clone_guild_boss_reward = self._create_step_checkbox(_STEP_QUAN_DOAN_NHAN_THUONG_BOSS, "Nhận thưởng Boss"
-            )
+        self.clone_guild_fortune = self._create_step_checkbox(_STEP_QUAN_DOAN_CAU_VAN)
+        self.clone_guild_donate_knb = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_KNB)
+        self.clone_guild_donate_rations = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO)
+        self.clone_guild_boss_reward = self._create_step_checkbox(_STEP_QUAN_DOAN_NHAN_THUONG_BOSS)
         for checkbox in (
             self.clone_guild_check_in,
             self.clone_receive_lucky_bag,
@@ -144,14 +137,12 @@ class CloneTab(QWidget):
 
         shop_group = QGroupBox("Cửa hàng")
         shop_layout = QVBoxLayout(shop_group)
-        self.clone_buy_fortune_lot = self._create_step_checkbox(_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH, "Cửa hàng Danh Vọng - Mua quẻ lành"
-            )
+        self.clone_buy_fortune_lot = self._create_step_checkbox(_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH)
         shop_layout.addWidget(self.clone_buy_fortune_lot)
         layout.addWidget(shop_group)
         war_group = QGroupBox("Chiến tranh")
         war_layout = QVBoxLayout(war_group)
-        self.clone_quan_su_giao_tranh = self._create_step_checkbox(_STEP_QUAN_SU_GIAO_TRANH, "Chiến tranh - Giao tranh"
-            )
+        self.clone_quan_su_giao_tranh = self._create_step_checkbox(_STEP_QUAN_SU_GIAO_TRANH)
         war_layout.addWidget(self.clone_quan_su_giao_tranh)
 
         battle_count_row = QHBoxLayout()
@@ -223,8 +214,7 @@ class CloneTab(QWidget):
             battle_mode_hints[self.clone_battle_mode_group.checkedId()]
         )
 
-        self.clone_quan_su_tranh_ba = self._create_step_checkbox(_STEP_QUAN_SU_TRANH_BA, "Chiến tranh - Tranh Bá"
-            )
+        self.clone_quan_su_tranh_ba = self._create_step_checkbox(_STEP_QUAN_SU_TRANH_BA)
         war_layout.addWidget(self.clone_quan_su_tranh_ba)
 
         ranked_battle_count_row = QHBoxLayout()
@@ -314,26 +304,21 @@ class CloneTab(QWidget):
 
         event_group = QGroupBox("Sự kiện")
         event_layout = QVBoxLayout(event_group)
-        self.clone_su_kien_dong_ngo_mat_kho = self._create_step_checkbox(_STEP_SU_KIEN_DONG_NGO_MAT_KHO, "Sự kiện - Đông Ngô mật khố"
-            )
-        self.clone_su_kien_sa_ban_dien_vo = self._create_step_checkbox(_STEP_SU_KIEN_SA_BAN_DIEN_VO, "Sự kiện - Sa bàn diễn võ"
-            )
+        self.clone_su_kien_dong_ngo_mat_kho = self._create_step_checkbox(_STEP_SU_KIEN_DONG_NGO_MAT_KHO)
+        self.clone_su_kien_sa_ban_dien_vo = self._create_step_checkbox(_STEP_SU_KIEN_SA_BAN_DIEN_VO)
         event_layout.addWidget(self.clone_su_kien_dong_ngo_mat_kho)
         event_layout.addWidget(self.clone_su_kien_sa_ban_dien_vo)
         layout.addWidget(event_group)
 
-        self.clone_quoc_chien = self._create_step_checkbox(_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN, "Quốc chiến")
+        self.clone_quoc_chien = self._create_step_checkbox(_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN)
         layout.addWidget(self.clone_quoc_chien)
         reward_group = QGroupBox("Nhận thưởng")
         reward_layout = QVBoxLayout(reward_group)
-        self.clone_reward_tam_quoc_lenh = self._create_step_checkbox(_STEP_NHAN_THUONG_TAM_QUOC_LENH, "Nhận Thưởng - Tam quốc lệnh"
-            )
-        self.clone_reward_daily_missions = self._create_step_checkbox(_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY, "Nhận Thưởng - Nhiệm vụ hằng ngày"
-            )
+        self.clone_reward_tam_quoc_lenh = self._create_step_checkbox(_STEP_NHAN_THUONG_TAM_QUOC_LENH)
+        self.clone_reward_daily_missions = self._create_step_checkbox(_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY)
         reward_layout.addWidget(self.clone_reward_tam_quoc_lenh)
         reward_layout.addWidget(self.clone_reward_daily_missions)
-        self.clone_reward_guild = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG, "Nhận Thưởng - Quân Đoàn"
-            )
+        self.clone_reward_guild = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG)
         reward_layout.addWidget(self.clone_reward_guild)
         layout.addWidget(reward_group)
 
@@ -356,12 +341,9 @@ class CloneTab(QWidget):
         scroll_area.setWidget(page)
         outer_layout.addWidget(scroll_area)
 
-    @staticmethod
-    def _create_step_checkbox(step_id: str, default_value: str) -> QCheckBox:
-        """Create a Clone task checkbox identified by its steps.json ID."""
-        checkbox = QCheckBox(
-            step_registry.get_display_name_by_id(step_id, default_value)
-        )
+    def _create_step_checkbox(self, step_id: str) -> QCheckBox:
+        """Create a Clone task checkbox using metadata from steps.json."""
+        checkbox = QCheckBox(self.step_registry.get_label(step_id))
         checkbox.setProperty("step_id", step_id)
         return checkbox
 
