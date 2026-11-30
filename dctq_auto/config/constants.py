@@ -57,6 +57,21 @@ _TEMPLATE_MATURITY_BAN_BE_LOI_VAO = "nhiem_vu_hang_ngay.ban_be/loi_vao"
 _TEMPLATE_MATURITY_BAN_BE_MIEN_PHI = "nhiem_vu_hang_ngay.ban_be/mien_phi"
 _TEMPLATE_MATURITY_BAN_BE_THOAT = "nhiem_vu_hang_ngay.ban_be/thoat"
 
+# Template dùng trong quy trình nhận thưởng Nhiệm vụ hằng ngày và Bạn bè.
+_TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY = "main/nhiem_vu_hang_ngay"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO = "nhiem_vu_hang_ngay.nhan_thuong/loi_vao"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT = "nhiem_vu_hang_ngay.nhan_thuong/thoat"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_120 = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_120"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_90 = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_90"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_70 = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_70"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_50 = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_50"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_30 = "nhiem_vu_hang_ngay.nhan_thuong/nhan_thuong_moc_30"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_XA_GIAO = "nhiem_vu_hang_ngay.hao_huu/xa_giao"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_LOI_VAO = "nhiem_vu_hang_ngay.hao_huu/loi_vao"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_MIEN_PHI = "nhiem_vu_hang_ngay.hao_huu/mien_phi"
+_TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_THOAT = "nhiem_vu_hang_ngay.hao_huu/thoat"
+
 # Template màn hình đã biết
 _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY = "main.su_kien/tang_qua_hang_ngay"
 _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT = "main.su_kien/an_cho_trong_de_thoat"
