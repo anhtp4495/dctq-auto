@@ -108,9 +108,7 @@ class CloneTab(QWidget):
 
         maturity_group = QGroupBox("Trưởng thành")
         maturity_layout = QVBoxLayout(maturity_group)
-        self.clone_maturity = self._create_step_checkbox(_STEP_TRUONG_THANH,
-                "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
-            )
+        self.clone_maturity = self._create_step_checkbox(_STEP_TRUONG_THANH)
         maturity_layout.addWidget(self.clone_maturity)
         layout.addWidget(maturity_group)
 
@@ -324,12 +322,8 @@ class CloneTab(QWidget):
 
         donation_group = QGroupBox("Quyên góp")
         donation_layout = QVBoxLayout(donation_group)
-        self.clone_war_guild_defense_reinforcement = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
-                "Đoàn chiến - Bổ sung phòng thủ",
-            )
-        self.clone_guild_territory_war_tactics = self._create_step_checkbox(_STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE,
-                "Lãnh địa chiến - Mưu kế",
-            )
+        self.clone_war_guild_defense_reinforcement = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU)
+        self.clone_guild_territory_war_tactics = self._create_step_checkbox(_STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE)
         donation_layout.addWidget(self.clone_war_guild_defense_reinforcement)
         donation_layout.addWidget(self.clone_guild_territory_war_tactics)
         layout.addWidget(donation_group)
