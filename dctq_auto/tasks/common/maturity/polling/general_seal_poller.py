@@ -104,6 +104,12 @@ class GeneralSealPoller(BaseMaturityPoller):
                     "tuong_an": {
                         "nhan_thuong_tien_do": nhan_thuong_tien_do,
                         "mien_phi": mien_phi,
+                        "an_cho_trong_de_thoat": match(
+                            screen,
+                            self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT],
+                            account=account,
+                            log=context["log"],
+                        ),
                         "thoat": match(
                             screen,
                             self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT],
@@ -127,6 +133,12 @@ class GeneralSealPoller(BaseMaturityPoller):
                     "mien_phi": match(
                         screen,
                         self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI],
+                        account=account,
+                        log=context["log"],
+                    ),
+                    "an_cho_trong_de_thoat": match(
+                        screen,
+                        self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT],
                         account=account,
                         log=context["log"],
                     ),
