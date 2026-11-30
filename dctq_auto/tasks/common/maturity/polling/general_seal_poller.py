@@ -6,7 +6,8 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_TUONG_AN_TAT_CA,
     _TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO,
     _TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI,
-    _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT1,
+    _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2,
     _TEMPLATE_MATURITY_TUONG_AN_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
@@ -32,7 +33,8 @@ class GeneralSealPoller(BaseMaturityPoller):
         _TEMPLATE_MATURITY_TUONG_AN_TAT_CA,
         _TEMPLATE_MATURITY_TUONG_AN_NHAN_THUONG_TIEN_DO,
         _TEMPLATE_MATURITY_TUONG_AN_MIEN_PHI,
-        _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT,
+        _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT1,
+        _TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2,
         _TEMPLATE_MATURITY_TUONG_AN_THOAT,
         _TEMPLATE_MAIN_TRUONG_THANH,
     )
@@ -49,6 +51,22 @@ class GeneralSealPoller(BaseMaturityPoller):
         ]
         if missing:
             raise ValueError(f"Thiếu template: {', '.join(missing)}")
+
+    def _match_an_cho_trong_de_thoat(self, screen, account, log):
+        return (
+            match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT1],
+                account=account,
+                log=log,
+            )
+            or match(
+                screen,
+                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT2],
+                account=account,
+                log=log,
+            )
+        )
 
     def check(self, context) -> dict | None:
         account = context["account"]
@@ -104,12 +122,7 @@ class GeneralSealPoller(BaseMaturityPoller):
                     "tuong_an": {
                         "nhan_thuong_tien_do": nhan_thuong_tien_do,
                         "mien_phi": mien_phi,
-                        "an_cho_trong_de_thoat": match(
-                            screen,
-                            self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT],
-                            account=account,
-                            log=context["log"],
-                        ),
+                        "an_cho_trong_de_thoat": self._match_an_cho_trong_de_thoat(screen, account=account, log=context["log"]),
                         "thoat": match(
                             screen,
                             self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT],
@@ -136,12 +149,7 @@ class GeneralSealPoller(BaseMaturityPoller):
                         account=account,
                         log=context["log"],
                     ),
-                    "an_cho_trong_de_thoat": match(
-                        screen,
-                        self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT],
-                        account=account,
-                        log=context["log"],
-                    ),
+                    "an_cho_trong_de_thoat": self._match_an_cho_trong_de_thoat(screen, account=account, log=context["log"]),
                     "thoat": match(
                         screen,
                         self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT],
@@ -180,12 +188,7 @@ class GeneralSealPoller(BaseMaturityPoller):
                     account=account,
                     log=context["log"],
                 ),
-                "an_cho_trong_de_thoat": match(
-                    screen,
-                    self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT],
-                    account=account,
-                    log=context["log"],
-                ),
+                "an_cho_trong_de_thoat": self._match_an_cho_trong_de_thoat(screen, account=account, log=context["log"]),
                 "thoat": match(
                     screen,
                     self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT],

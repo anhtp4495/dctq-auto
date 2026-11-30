@@ -1853,13 +1853,21 @@
           "description": "[Màn hình chính] - [Tướng ấn] - Miễn phí",
           "rect": { "top": 883, "left": 1518, "right": 1673, "bottom": 931},
           "search_rect": { "top": 867, "left": 1466, "right": 1729, "bottom": 952},
-          "threshold": 0.70,
+          "threshold": 0.85,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "an_cho_trong_de_thoat": {
+        "an_cho_trong_de_thoat1": {
           "description": "[Màn hình chính] - [Tướng ấn] - Đóng",
-          "rect": { "top": 883, "left": 786, "right": 827, "bottom": 930},
+          "rect": { "top": 887, "left": 794, "right": 967, "bottom": 937},
+          "search_rect": { "top": 677, "left": 686, "right": 1249, "bottom": 1065},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat2": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Nhận",
+          "rect": { "top": 696, "left": 874, "right": 1012, "bottom": 743},
           "search_rect": { "top": 677, "left": 686, "right": 1249, "bottom": 1065},
           "threshold": 0.85,
           "grayscale": false,
