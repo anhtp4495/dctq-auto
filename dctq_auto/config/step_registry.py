@@ -26,11 +26,10 @@ class CloneStepRegistry:
                 raise ValueError("Each clone step must be a JSON object.")
             step_id = str(item.get("id", "")).strip()
             display_name = str(item.get("display_name", "")).strip()
-            config_key = str(item.get("config_key", "")).strip()
             priority = item.get("priority")
 
-            if not step_id or not config_key:
-                raise ValueError("Each clone step requires id and config_key.")
+            if not step_id:
+                raise ValueError("Each clone step requires id.")
             if not isinstance(priority, int):
                 raise ValueError(f"Clone step {step_id!r} requires an integer priority.")
             if step_id in self._steps:
@@ -46,7 +45,6 @@ class CloneStepRegistry:
             self._steps[step_id] = {
                 "id": step_id,
                 "display_name": display_name,
-                "config_key": config_key,
                 "priority": priority,
                 "templates": [template.strip() for template in templates],
             }
@@ -56,22 +54,16 @@ class CloneStepRegistry:
         step = self._steps.get(step_id)
         return step["display_name"] if step else step_id
 
-    def get_display_name_by_config_key(
-        self,
-        config_key: str,
-        default_value: str,
-    ) -> str:
-        """Return a configured display name, or default_value when unavailable."""
-        for step in self._steps.values():
-            if step["config_key"] == config_key and step["display_name"]:
-                return step["display_name"]
-        return default_value
+    def get_display_name_by_id(self, step_id: str, default_value: str) -> str:
+        """Return a configured display name by step ID, or default_value."""
+        step = self._steps.get(step_id)
+        return step["display_name"] if step and step["display_name"] else default_value
 
     def get_enabled_steps(self, config: dict[str, Any]) -> list[str]:
         """Return enabled step IDs ordered by priority."""
         enabled = (
             step for step in self._steps.values()
-            if bool(config.get(step["config_key"], False))
+            if bool(config.get(step["id"], False))
         )
         return [
             step["id"]
