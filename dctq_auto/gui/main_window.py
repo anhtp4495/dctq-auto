@@ -560,6 +560,8 @@ class MainWindow(QMainWindow):
                 "clone_buy_fortune_lot",
                 "clone_quan_su_giao_tranh",
                 "clone_quan_su_tranh_ba",
+                "clone_su_kien_dong_ngo_mat_kho",
+                "clone_su_kien_sa_ban_dien_vo",
                 "clone_quoc_chien",
                 "clone_reward_tam_quoc_lenh",
                 "clone_reward_daily_missions",
