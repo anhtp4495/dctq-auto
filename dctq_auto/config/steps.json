@@ -62,11 +62,7 @@
   {
     "id": "chien_tranh_quan_doan_nhan_thuong",
     "display_name": "Nhận Thưởng - Đoàn Chiến/Tam Quân",
-    "priority": 10400,
-    "templates": [
-      "chien_tranh2/doan_chien",
-      "chien_tranh.doan_chien/man_hinh_chinh"
-    ]
+    "priority": 10400
   },
   {
     "id": "chien_tranh_quan_doan_bo_sung_phong_thu",
@@ -86,10 +82,7 @@
   {
     "id": "clone_chien_tranh_quoc_chien",
     "display_name": "Quốc chiến",
-    "priority": 10500,
-    "templates": [
-      "chien_tranh/chien_tranh_man_hinh_chinh"
-    ]
+    "priority": 10500
   },
   {
     "id": "quan_su_giao_tranh",
