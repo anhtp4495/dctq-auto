@@ -56,13 +56,13 @@ class GeneralSealPoller(BaseMaturityPoller):
         return (
             match(
                 screen,
-                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT1],
+                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT1],
                 account=account,
                 log=log,
             )
             or match(
                 screen,
-                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_THOAT2],
+                self.loaded_templates[_TEMPLATE_MATURITY_TUONG_AN_AN_CHO_TRONG_DE_THOAT2],
                 account=account,
                 log=log,
             )
