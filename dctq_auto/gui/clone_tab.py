@@ -18,6 +18,28 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from dctq_auto.config.constants import (
+    _STEP_TRUONG_THANH,
+    _STEP_SU_KIEN_DONG_NGO_MAT_KHO,
+    _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
+    _STEP_NHAN_THUONG_TAM_QUOC_LENH,
+    _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
+    _STEP_QUOC_VAN,
+    _STEP_DIEM_DANH,
+    _STEP_QUAN_SU_GIAO_TRANH,
+    _STEP_QUAN_SU_TRANH_BA,
+    _STEP_QUAN_DOAN_BAO_DANH,
+    _STEP_QUAN_DOAN_TUI_PHUC,
+    _STEP_QUAN_DOAN_CAU_VAN,
+    _STEP_QUAN_DOAN_DONG_GOP_KNB,
+    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
+    _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
+    _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
+    _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
+    _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE,
+)
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, load_accounts
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_config import BattleConfig
@@ -76,9 +98,9 @@ class CloneTab(QWidget):
 
         phuc_loi_group = QGroupBox("Hoạt động - Phúc lợi")
         phuc_loi_layout = QVBoxLayout(phuc_loi_group)
-        self.clone_daily_check_in = self._create_step_checkbox("hoat_dong_phuc_loi_diem_danh", "Điểm danh")
+        self.clone_daily_check_in = self._create_step_checkbox(_STEP_DIEM_DANH, "Điểm danh")
         self.clone_daily_check_in.setChecked(True)
-        self.clone_receive_quoc_van = self._create_step_checkbox("hoat_dong_phuc_loi_le_bao_quoc_van", "Nhận lễ bao quốc vận"
+        self.clone_receive_quoc_van = self._create_step_checkbox(_STEP_QUOC_VAN, "Nhận lễ bao quốc vận"
             )
         self.clone_receive_quoc_van.setChecked(False)
         phuc_loi_layout.addWidget(self.clone_receive_quoc_van)
@@ -87,7 +109,7 @@ class CloneTab(QWidget):
 
         maturity_group = QGroupBox("Trưởng thành")
         maturity_layout = QVBoxLayout(maturity_group)
-        self.clone_maturity = self._create_step_checkbox("truong_thanh",
+        self.clone_maturity = self._create_step_checkbox(_STEP_TRUONG_THANH,
                 "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
             )
         maturity_layout.addWidget(self.clone_maturity)
@@ -95,19 +117,19 @@ class CloneTab(QWidget):
 
         guild_group = QGroupBox("Quân đoàn")
         guild_layout = QVBoxLayout(guild_group)
-        self.clone_guild_check_in = self._create_step_checkbox("quan_doan_bao_danh", "Báo danh quân đoàn"
+        self.clone_guild_check_in = self._create_step_checkbox(_STEP_QUAN_DOAN_BAO_DANH, "Báo danh quân đoàn"
             )
         self.clone_guild_check_in.setChecked(True)
-        self.clone_receive_lucky_bag = self._create_step_checkbox("quan_doan_tui_phuc", "Nhận túi phúc"
+        self.clone_receive_lucky_bag = self._create_step_checkbox(_STEP_QUAN_DOAN_TUI_PHUC, "Nhận túi phúc"
             )
         self.clone_receive_lucky_bag.setChecked(True)
-        self.clone_guild_fortune = self._create_step_checkbox("quan_doan_cau_van", "Cầu vận quân đoàn (5 lần)"
+        self.clone_guild_fortune = self._create_step_checkbox(_STEP_QUAN_DOAN_CAU_VAN, "Cầu vận quân đoàn (5 lần)"
             )
-        self.clone_guild_donate_knb = self._create_step_checkbox("quan_doan_dong_gop_knb", "Đóng góp KNB"
+        self.clone_guild_donate_knb = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_KNB, "Đóng góp KNB"
             )
-        self.clone_guild_donate_rations = self._create_step_checkbox("quan_doan_dong_gop_luong_thao", "Đóng góp Lương Thảo"
+        self.clone_guild_donate_rations = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO, "Đóng góp Lương Thảo"
             )
-        self.clone_guild_boss_reward = self._create_step_checkbox("quan_doan_nhan_thuong_boss", "Nhận thưởng Boss"
+        self.clone_guild_boss_reward = self._create_step_checkbox(_STEP_QUAN_DOAN_NHAN_THUONG_BOSS, "Nhận thưởng Boss"
             )
         for checkbox in (
             self.clone_guild_check_in,
@@ -122,13 +144,13 @@ class CloneTab(QWidget):
 
         shop_group = QGroupBox("Cửa hàng")
         shop_layout = QVBoxLayout(shop_group)
-        self.clone_buy_fortune_lot = self._create_step_checkbox("cua_hang_danh_vong_mua_que_lanh", "Cửa hàng Danh Vọng - Mua quẻ lành"
+        self.clone_buy_fortune_lot = self._create_step_checkbox(_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH, "Cửa hàng Danh Vọng - Mua quẻ lành"
             )
         shop_layout.addWidget(self.clone_buy_fortune_lot)
         layout.addWidget(shop_group)
         war_group = QGroupBox("Chiến tranh")
         war_layout = QVBoxLayout(war_group)
-        self.clone_quan_su_giao_tranh = self._create_step_checkbox("quan_su_giao_tranh", "Chiến tranh - Giao tranh"
+        self.clone_quan_su_giao_tranh = self._create_step_checkbox(_STEP_QUAN_SU_GIAO_TRANH, "Chiến tranh - Giao tranh"
             )
         war_layout.addWidget(self.clone_quan_su_giao_tranh)
 
@@ -201,7 +223,7 @@ class CloneTab(QWidget):
             battle_mode_hints[self.clone_battle_mode_group.checkedId()]
         )
 
-        self.clone_quan_su_tranh_ba = self._create_step_checkbox("quan_su_tranh_ba", "Chiến tranh - Tranh Bá"
+        self.clone_quan_su_tranh_ba = self._create_step_checkbox(_STEP_QUAN_SU_TRANH_BA, "Chiến tranh - Tranh Bá"
             )
         war_layout.addWidget(self.clone_quan_su_tranh_ba)
 
@@ -292,35 +314,35 @@ class CloneTab(QWidget):
 
         event_group = QGroupBox("Sự kiện")
         event_layout = QVBoxLayout(event_group)
-        self.clone_su_kien_dong_ngo_mat_kho = self._create_step_checkbox("su_kien_dong_ngo_mat_kho", "Sự kiện - Đông Ngô mật khố"
+        self.clone_su_kien_dong_ngo_mat_kho = self._create_step_checkbox(_STEP_SU_KIEN_DONG_NGO_MAT_KHO, "Sự kiện - Đông Ngô mật khố"
             )
-        self.clone_su_kien_sa_ban_dien_vo = self._create_step_checkbox("su_kien_sa_ban_dien_vo", "Sự kiện - Sa bàn diễn võ"
+        self.clone_su_kien_sa_ban_dien_vo = self._create_step_checkbox(_STEP_SU_KIEN_SA_BAN_DIEN_VO, "Sự kiện - Sa bàn diễn võ"
             )
         event_layout.addWidget(self.clone_su_kien_dong_ngo_mat_kho)
         event_layout.addWidget(self.clone_su_kien_sa_ban_dien_vo)
         layout.addWidget(event_group)
 
-        self.clone_quoc_chien = self._create_step_checkbox("clone_chien_tranh_quoc_chien", "Quốc chiến")
+        self.clone_quoc_chien = self._create_step_checkbox(_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN, "Quốc chiến")
         layout.addWidget(self.clone_quoc_chien)
         reward_group = QGroupBox("Nhận thưởng")
         reward_layout = QVBoxLayout(reward_group)
-        self.clone_reward_tam_quoc_lenh = self._create_step_checkbox("hoat_dong_nhan_thuong_tam_quoc_lenh", "Nhận Thưởng - Tam quốc lệnh"
+        self.clone_reward_tam_quoc_lenh = self._create_step_checkbox(_STEP_NHAN_THUONG_TAM_QUOC_LENH, "Nhận Thưởng - Tam quốc lệnh"
             )
-        self.clone_reward_daily_missions = self._create_step_checkbox("hoat_dong_nhan_thuong_nhiem_vu_hang_ngay", "Nhận Thưởng - Nhiệm vụ hằng ngày"
+        self.clone_reward_daily_missions = self._create_step_checkbox(_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY, "Nhận Thưởng - Nhiệm vụ hằng ngày"
             )
         reward_layout.addWidget(self.clone_reward_tam_quoc_lenh)
         reward_layout.addWidget(self.clone_reward_daily_missions)
-        self.clone_reward_guild = self._create_step_checkbox("chien_tranh_quan_doan_nhan_thuong", "Nhận Thưởng - Quân Đoàn"
+        self.clone_reward_guild = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG, "Nhận Thưởng - Quân Đoàn"
             )
         reward_layout.addWidget(self.clone_reward_guild)
         layout.addWidget(reward_group)
 
         donation_group = QGroupBox("Quyên góp")
         donation_layout = QVBoxLayout(donation_group)
-        self.clone_war_guild_defense_reinforcement = self._create_step_checkbox("chien_tranh_quan_doan_bo_sung_phong_thu",
+        self.clone_war_guild_defense_reinforcement = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
                 "Đoàn chiến - Bổ sung phòng thủ",
             )
-        self.clone_guild_territory_war_tactics = self._create_step_checkbox("quan_doan_lanh_dia_chien_muu_ke",
+        self.clone_guild_territory_war_tactics = self._create_step_checkbox(_STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE,
                 "Lãnh địa chiến - Mưu kế",
             )
         donation_layout.addWidget(self.clone_war_guild_defense_reinforcement)
@@ -430,18 +452,18 @@ class CloneTab(QWidget):
             "clone_mode": True,
             "clone_account_file": self.account_file(),
             "clone_login": True,
-            "hoat_dong_phuc_loi_diem_danh": self.clone_daily_check_in.isChecked(),
-            "hoat_dong_phuc_loi_le_bao_quoc_van": self.clone_receive_quoc_van.isChecked(),
-            "truong_thanh": self.clone_maturity.isChecked(),
-            "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay": self.clone_reward_daily_missions.isChecked(),
-            "quan_doan_bao_danh": self.clone_guild_check_in.isChecked(),
-            "quan_doan_tui_phuc": self.clone_receive_lucky_bag.isChecked(),
-            "quan_doan_cau_van": self.clone_guild_fortune.isChecked(),
-            "quan_doan_dong_gop_knb": self.clone_guild_donate_knb.isChecked(),
-            "quan_doan_dong_gop_luong_thao": self.clone_guild_donate_rations.isChecked(),
-            "quan_doan_nhan_thuong_boss": self.clone_guild_boss_reward.isChecked(),
-            "cua_hang_danh_vong_mua_que_lanh": self.clone_buy_fortune_lot.isChecked(),
-            "quan_su_giao_tranh": self.clone_quan_su_giao_tranh.isChecked(),
+            _STEP_DIEM_DANH: self.clone_daily_check_in.isChecked(),
+            _STEP_QUOC_VAN: self.clone_receive_quoc_van.isChecked(),
+            _STEP_TRUONG_THANH: self.clone_maturity.isChecked(),
+            _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY: self.clone_reward_daily_missions.isChecked(),
+            _STEP_QUAN_DOAN_BAO_DANH: self.clone_guild_check_in.isChecked(),
+            _STEP_QUAN_DOAN_TUI_PHUC: self.clone_receive_lucky_bag.isChecked(),
+            _STEP_QUAN_DOAN_CAU_VAN: self.clone_guild_fortune.isChecked(),
+            _STEP_QUAN_DOAN_DONG_GOP_KNB: self.clone_guild_donate_knb.isChecked(),
+            _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO: self.clone_guild_donate_rations.isChecked(),
+            _STEP_QUAN_DOAN_NHAN_THUONG_BOSS: self.clone_guild_boss_reward.isChecked(),
+            _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH: self.clone_buy_fortune_lot.isChecked(),
+            _STEP_QUAN_SU_GIAO_TRANH: self.clone_quan_su_giao_tranh.isChecked(),
             "battle_config": BattleConfig(
                 battle_count=self.clone_battle_count.value(),
                 mode={
@@ -452,9 +474,9 @@ class CloneTab(QWidget):
                 time_limit_seconds=self.clone_battle_time_limit.value(),
                 refill=True,
             ),
-            "quan_su_tranh_ba": self.clone_quan_su_tranh_ba.isChecked(),
-            "su_kien_dong_ngo_mat_kho": self.clone_su_kien_dong_ngo_mat_kho.isChecked(),
-            "su_kien_sa_ban_dien_vo": self.clone_su_kien_sa_ban_dien_vo.isChecked(),
+            _STEP_QUAN_SU_TRANH_BA: self.clone_quan_su_tranh_ba.isChecked(),
+            _STEP_SU_KIEN_DONG_NGO_MAT_KHO: self.clone_su_kien_dong_ngo_mat_kho.isChecked(),
+            _STEP_SU_KIEN_SA_BAN_DIEN_VO: self.clone_su_kien_sa_ban_dien_vo.isChecked(),
             "ranked_battle_config": BattleConfig(
                 battle_count=self.clone_ranked_battle_count.value(),
                 mode={
@@ -465,10 +487,10 @@ class CloneTab(QWidget):
                 time_limit_seconds=self.clone_ranked_battle_time_limit.value(),
                 refill=self.clone_ranked_battle_refill.isChecked(),
             ),
-            "clone_chien_tranh_quoc_chien": self.clone_quoc_chien.isChecked(),
-            "chien_tranh_quan_doan_nhan_thuong": self.clone_reward_guild.isChecked(),
-            "chien_tranh_quan_doan_bo_sung_phong_thu": self.clone_war_guild_defense_reinforcement.isChecked(),
-            "quan_doan_lanh_dia_chien_muu_ke": self.clone_guild_territory_war_tactics.isChecked(),
-            "hoat_dong_nhan_thuong_tam_quoc_lenh": self.clone_reward_tam_quoc_lenh.isChecked(),
+            _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
+            _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG: self.clone_reward_guild.isChecked(),
+            _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU: self.clone_war_guild_defense_reinforcement.isChecked(),
+            _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE: self.clone_guild_territory_war_tactics.isChecked(),
+            _STEP_NHAN_THUONG_TAM_QUOC_LENH: self.clone_reward_tam_quoc_lenh.isChecked(),
             "clone_logout": True,
         }
