@@ -1475,7 +1475,7 @@
         },
         "da_nhan_thuong1": {
           "description": "[Đoàn Chiến] - Đã nhận thưởng",
-          "rect": { "top": 937, "left": 1436, "right": 1620, "bottom": 1004},
+          "rect": { "top": 602, "left": 1457, "right": 1623, "bottom": 728},
           "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
           "threshold": 0.95,
           "grayscale": false,
@@ -1483,7 +1483,7 @@
         },
         "da_nhan_thuong2": {
           "description": "[Đoàn Chiến] - Đã nhận thưởng",
-          "rect": { "top": 937, "left": 1436, "right": 1620, "bottom": 1004},
+          "rect": { "top": 861, "left": 1436, "right": 1604, "bottom": 993},
           "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
           "threshold": 0.95,
           "grayscale": false,
@@ -1491,14 +1491,14 @@
         },
         "chua_nhan_thuong1": {
           "description": "[Đoàn Chiến] - Chưa nhận thưởng",
-          "rect": { "top": 901, "left": 1100, "right": 1335, "bottom": 1002},
+          "rect": { "top": 868, "left": 753, "right": 928, "bottom": 981},
           "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "chua_nhan_thuong2": {
           "description": "[Đoàn Chiến] - Chưa nhận thưởng",
-          "rect": { "top": 858, "left": 762, "right": 939, "bottom": 999},
+          "rect": { "top": 864, "left": 1128, "right": 1288, "bottom": 976},
           "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
