@@ -268,7 +268,6 @@ def _run_knb_poller(poller, context):
         "donate_10": 0,
         "donate_20": 0,
     }
-    pending_donation = None
     template_names = _KNB_RUN_TEMPLATES
     templates = get_templates(template_names)
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
@@ -299,7 +298,6 @@ def _run_knb_poller(poller, context):
             else:
                 x, y = click_match(context["device"], observation["match"])
                 donation_counts[state] += 1
-                pending_donation = state
                 level = 10 if state == "donate_10" else 20
                 count = donation_counts[state]
                 log(
@@ -314,6 +312,10 @@ def _run_knb_poller(poller, context):
                         if poller.state_by_template.get(name) != state
                     )
                     templates = get_templates(template_names)
+                    _update_knb_process_info(
+                        context,
+                        sum(count >= 3 for count in donation_counts.values()),
+                    )
                     log(
                         f"[{account.display_name}] [Quân đoàn] [KNB] "
                         f"Mức {level} KNB đã đủ 3 lần; dừng nhận diện mức này."
@@ -332,7 +334,6 @@ def _run_knb_poller(poller, context):
                     "cả hai mức 10 và 20 KNB đều đạt 3 lần."
                 )
                 return True
-            pending_donation = None
         elif state == "insufficient_conditions":
             log(
                 f"[{account.display_name}] Không đủ điều kiện đóng góp KNB; "
