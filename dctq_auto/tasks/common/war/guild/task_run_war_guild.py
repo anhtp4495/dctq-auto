@@ -8,7 +8,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_AN_CHO_TRONG_DE_NHAN_THUONG,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_AN_CHO_TRONG_DE_THOAT,
-    _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG,
+    _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG1,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG2,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DA_NHAN_THUONG,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DONG_TONG_KET,
@@ -40,7 +40,7 @@ _MAX_CONTRIBUTIONS = 30
 
 _REWARD_TEMPLATES = (
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DA_NHAN_THUONG,
-    _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG,
+    _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG1,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG2,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_AN_CHO_TRONG_DE_NHAN_THUONG,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_AN_CHO_TRONG_DE_THOAT,
@@ -106,6 +106,7 @@ def _run_reward(worker, account, device, log) -> bool:
             match_result = observation.get("match")
 
             if state == "summary_screen":
+                log(f"[{account.display_name}] Tìm nút đóng bảng tổng kết Đoàn Chiến.")
                 close_observation = poller.poll(
                     screen,
                     templates,

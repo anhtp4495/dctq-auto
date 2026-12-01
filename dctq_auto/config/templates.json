@@ -1481,7 +1481,7 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "chua_nhan_thuong": {
+        "chua_nhan_thuong1": {
           "description": "[Đoàn Chiến] - Chưa nhận thưởng",
           "rect": { "top": 901, "left": 1100, "right": 1335, "bottom": 1002},
           "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
@@ -1519,8 +1519,9 @@
         "dong_tong_ket_doan_chien": {
           "description": "[Đoàn Chiến] - [Tổng kết] - Đóng",
           "rect": { "top": 221, "left": 1748, "right": 1804, "bottom": 293},
-          "search_rect": { "top": 0, "left": 1802, "right": 1919, "bottom": 117},
+          "search_rect": { "top": 0, "left": 1661, "right": 1918, "bottom": 191},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "da_nhan_thuong_tam_quan": {
