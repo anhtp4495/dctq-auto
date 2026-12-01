@@ -291,30 +291,27 @@ def _run_knb_poller(poller, context):
             )
         elif state in {"donate_10", "donate_20"}:
             count = donation_counts[state]
-            if count < 3:
+            level = 10 if state == "donate_10" else 20
+            if count >= 3:
+                # Mức này đã đủ 3 lần; chuyển sang tìm nút đóng màn hình góp KNB.
+                template_names = (_TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_GOP_KNB,)
+                templates = get_templates(template_names)
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [KNB] "
+                    f"Mức {level} KNB đã đủ 3 lần; chuyển sang tìm nút đóng màn hình."
+                )
+            else:
                 x, y = click_match(context["device"], observation["match"])
                 donation_counts[state] += 1
-                level = 10 if state == "donate_10" else 20
                 count = donation_counts[state]
                 log(
                     f"[{account.display_name}] [Quân đoàn] [KNB] "
                     f"Click mức {level} KNB tại ({x}, {y}); lần {count}/3."
                 )
-
                 if count == 3:
-                    # Ngừng nhận diện riêng mức đã đủ 3 lần; mức còn lại vẫn chạy.
-                    template_names = tuple(
-                        name for name in template_names
-                        if poller.state_by_template.get(name) != state
-                    )
-                    templates = get_templates(template_names)
                     _update_knb_process_info(
                         context,
                         sum(value >= 3 for value in donation_counts.values()),
-                    )
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [KNB] "
-                        f"Mức {level} KNB đã đủ 3 lần; dừng nhận diện mức này."
                     )
 
         elif state == "close_donation_screen":
@@ -323,13 +320,8 @@ def _run_knb_poller(poller, context):
                 f"[{account.display_name}] [Quân đoàn] [KNB] "
                 f"Click trung tâm nút đóng màn hình đóng góp tại ({x}, {y})."
             )
-            if all(count >= 3 for count in donation_counts.values()):
-                _update_knb_process_info(context, 2)
-                log(
-                    f"[{account.display_name}] Đã hoàn tất đóng góp KNB; "
-                    "cả hai mức 10 và 20 KNB đều đạt 3 lần."
-                )
-                return True
+            template_names = _KNB_CLOSE_TEMPLATES
+            templates = get_templates(template_names)
         elif state == "insufficient_conditions":
             log(
                 f"[{account.display_name}] Không đủ điều kiện đóng góp KNB; "
