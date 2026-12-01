@@ -294,7 +294,7 @@ def _run_knb_poller(poller, context):
             level = 10 if state == "donate_10" else 20
             if count >= 3:
                 # Mức này đã đủ 3 lần; chuyển sang tìm nút đóng màn hình góp KNB.
-                template_names = (_TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_GOP_KNB,)
+                template_names = _KNB_CLOSE_TEMPLATES
                 templates = get_templates(template_names)
                 log(
                     f"[{account.display_name}] [Quân đoàn] [KNB] "
