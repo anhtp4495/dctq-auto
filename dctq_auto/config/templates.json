@@ -1473,7 +1473,15 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "da_nhan_thuong": {
+        "da_nhan_thuong1": {
+          "description": "[Đoàn Chiến] - Đã nhận thưởng",
+          "rect": { "top": 937, "left": 1436, "right": 1620, "bottom": 1004},
+          "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_nhan_thuong2": {
           "description": "[Đoàn Chiến] - Đã nhận thưởng",
           "rect": { "top": 937, "left": 1436, "right": 1620, "bottom": 1004},
           "search_rect": { "top": 774, "left": 1088, "right": 1368, "bottom": 1022},
