@@ -291,11 +291,7 @@ def _run_knb_poller(poller, context):
             )
         elif state in {"donate_10", "donate_20"}:
             count = donation_counts[state]
-            if count >= 3:
-                # Phòng trường hợp Poller trả về observation cũ sau khi template
-                # đã đạt giới hạn; không click quá 3 lần cho mỗi mức KNB.
-                pass
-            else:
+            if count < 3:
                 x, y = click_match(context["device"], observation["match"])
                 donation_counts[state] += 1
                 level = 10 if state == "donate_10" else 20
@@ -314,7 +310,7 @@ def _run_knb_poller(poller, context):
                     templates = get_templates(template_names)
                     _update_knb_process_info(
                         context,
-                        sum(count >= 3 for count in donation_counts.values()),
+                        sum(value >= 3 for value in donation_counts.values()),
                     )
                     log(
                         f"[{account.display_name}] [Quân đoàn] [KNB] "
