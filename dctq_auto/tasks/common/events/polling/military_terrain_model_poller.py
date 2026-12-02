@@ -1,12 +1,14 @@
 """Poller nhận diện trạng thái sự kiện Sa Bàn Diễn Võ."""
 
 from dctq_auto.config.constants import (
+    _STEP_SU_KIEN_SA_BAN_DIEN_VO,
     _TEMPLATE_MAIN_SA_BAN_DIEN_VO,
     _TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO,
     _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH,
     _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI,
     _TEMPLATE_SA_BAN_DIEN_VO_THOAT,
 )
+from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
@@ -15,7 +17,7 @@ from dctq_auto.vision.template_store import get_templates
 class MilitaryTerrainModelPoller(BasePoller):
     """Chỉ chụp màn hình và nhận diện template theo trạng thái hiện tại."""
 
-    name = "Sự kiện - Sa bàn diễn võ"
+    name = get_clone_step_registry().get_label(_STEP_SU_KIEN_SA_BAN_DIEN_VO)
 
     templates = (
         _TEMPLATE_MAIN_SA_BAN_DIEN_VO,
