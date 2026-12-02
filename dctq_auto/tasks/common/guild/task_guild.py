@@ -45,7 +45,7 @@ from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.vision.template_store import get_templates
 
 
-_POLL_TIMEOUT_SECONDS = 180
+_POLL_TIMEOUT_SECONDS = 60
 _POLL_INTERVAL_SECONDS = 0.8
 
 _GUILD_STEP_IDS = {

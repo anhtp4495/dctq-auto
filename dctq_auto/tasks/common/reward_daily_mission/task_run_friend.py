@@ -6,7 +6,7 @@ from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.tasks.common.reward_daily_mission.polling.friend_poller import FriendPoller
 
 
-_POLL_TIMEOUT_SECONDS = 180
+_POLL_TIMEOUT_SECONDS = 20
 
 
 def run(worker, account, device, log, process_id: str | None = None) -> bool:

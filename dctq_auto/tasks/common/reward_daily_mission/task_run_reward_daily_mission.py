@@ -8,7 +8,7 @@ from dctq_auto.tasks.common.reward_daily_mission.polling.daily_mission_reward_po
 )
 
 
-_POLL_TIMEOUT_SECONDS = 180
+_POLL_TIMEOUT_SECONDS = 30
 
 
 def run(worker, account, device, log, process_id: str | None = None) -> bool:
