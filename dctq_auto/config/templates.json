@@ -2177,13 +2177,14 @@
           "rect": { "top": 186, "left": 910, "right": 1085, "bottom": 250},
           "search_rect": { "top": 823, "left": 805, "right": 1119, "bottom": 937},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "man_hinh_chinh": {
           "description": "[Màn hình chính] - [Sa bàn diễn võ] - Màn hình chính",
           "rect": { "top": 118, "left": 1476, "right": 1713, "bottom": 159},
           "search_rect": { "top": 93, "left": 1435, "right": 1768, "bottom": 177},
-          "threshold": 0.70,
+          "threshold": 0.85,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
