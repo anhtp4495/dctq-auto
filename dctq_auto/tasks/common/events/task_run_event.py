@@ -15,18 +15,14 @@ def run(worker, account, device, log, poller) -> bool:
         "account": account,
         "device": device,
         "log": log,
+        "label": "Sa bàn diễn võ",
     }
 
     log(f"[{account.display_name}] [Sa bàn diễn võ] Bắt đầu xử lý.")
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
     while time.monotonic() < deadline:
-        if not worker._wait_if_paused():
-            log(f"[{account.display_name}] [Sa bàn diễn võ] Đã dừng khi polling.")
-            return False
-
-        time.sleep(poller.poll_interval)
-        observation = poller.check(context)
+        observation = poller.poll(context)
         if observation is None:
             log(f"[{account.display_name}] [Sa bàn diễn võ] Không lấy được trạng thái màn hình.")
             return False
@@ -82,12 +78,14 @@ def run(worker, account, device, log, poller) -> bool:
         if poller.state == "waiting_return":
             if observation.get("main_sa_ban_dien_vo") is None:
                 continue
+            poller.finish(context, "success", "Hoàn thành")
             log(
                 f"[{account.display_name}] [Sa bàn diễn võ] "
                 "Đã xác nhận quay về màn hình chính. Task thành công."
             )
             return True
 
+    poller.finish(context, "failed", "Quá thời gian polling")
     log(
         f"[{account.display_name}] [Sa bàn diễn võ] "
         "Quá thời gian polling tối đa 3 phút; task thất bại."
