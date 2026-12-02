@@ -3,15 +3,12 @@
 import time
 
 from dctq_auto.tasks.common.battle.battle_utils import click_match
-from dctq_auto.tasks.common.events.polling.military_terrain_model_poller import (
-    MilitaryTerrainModelPoller,
-)
 
 
 _POLL_TIMEOUT_SECONDS = 180
 
 
-def run(worker, account, device, log) -> bool:
+def run(worker, account, device, log, poller) -> bool:
     """Chạy Sa Bàn Diễn Võ và xác nhận thành công khi về màn hình chính."""
     context = {
         "worker": worker,
@@ -19,11 +16,6 @@ def run(worker, account, device, log) -> bool:
         "device": device,
         "log": log,
     }
-    try:
-        poller = MilitaryTerrainModelPoller()
-    except Exception as exc:
-        log(f"[{account.display_name}] [Sa bàn diễn võ] Không khởi tạo được poller: {exc}")
-        return False
 
     log(f"[{account.display_name}] [Sa bàn diễn võ] Bắt đầu xử lý.")
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
