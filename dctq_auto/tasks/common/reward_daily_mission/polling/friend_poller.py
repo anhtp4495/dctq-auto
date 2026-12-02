@@ -35,6 +35,7 @@ class FriendPoller(BaseMaturityPoller):
 
     def __init__(self):
         super().__init__()
+        self.poll_interval = 0.3
         self.xa_giao_clicked = False
         self.entry_clicked = False
         self.waiting_for_exit_button = False
