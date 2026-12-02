@@ -14,6 +14,7 @@ _TEMPLATE_MAIN_THUY_KINH_KY_DUYEN = "main/thuy_kinh_ky_duyen"
 
 # Template dùng trong quy trình Trưởng Thành.
 _TEMPLATE_MAIN_TRUONG_THANH = "main/truong_thanh"
+_TEMPLATE_MAIN_SA_BAN_DIEN_VO = "main/sa_ban_dien_vo"
 _TEMPLATE_MAIN_LOI_VAO_TUONG_AN = "main/loi_vao_tuong_an"
 _TEMPLATE_MAIN_CHUA_NHAN_TRUONG_THANH = "main/chua_nhan_truong_thanh"
 _TEMPLATE_MAIN_TRUONG_THANH_BAO_VAT = "main/bao_vat"
