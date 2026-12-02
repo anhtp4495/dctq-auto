@@ -21,6 +21,7 @@ from dctq_auto.config.constants import (
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_QUAN_DOAN_DONG_GOP_KNB,
     _STEP_QUAN_DOAN_TUI_PHUC,
+    _STEP_SU_KIEN_SA_BAN_DIEN_VO,
 )
 from dctq_auto.progress import ProgressStatus
 
@@ -234,6 +235,7 @@ def run_clone_flow_optimize_account(
         from dctq_auto.tasks.common.activity.task_activity import run as run_activity
         from dctq_auto.tasks.common.three_kingdom.task_three_kingdom import run as run_three_kingdom
         from dctq_auto.tasks.common.maturity.task_maturity import run as run_maturity
+        from dctq_auto.tasks.common.events.task_event import run as run_event
         from dctq_auto.tasks.common.reward_daily_mission.task_reward_daily_mission import (
             run as run_reward_daily_mission,
         )
@@ -309,6 +311,7 @@ def run_clone_flow_optimize_account(
             ("Chiến tranh - Tranh bá", run_ranked_battle, {"quan_su_tranh_ba"}),
             ("Tam Quốc Lệnh", run_three_kingdom, {"hoat_dong_nhan_thuong_tam_quoc_lenh"}),
             ("Trưởng Thành", run_maturity, {"truong_thanh"}),
+            ("Sự kiện - Sa bàn diễn võ", run_event, {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
             ("Nhận Thưởng - Nhiệm vụ hằng ngày", run_reward_daily_mission, {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
         )
         for task_label, task_runner, group_step_ids in common_tasks:
