@@ -15,7 +15,7 @@ from dctq_auto.vision.template_store import get_templates
 class MilitaryTerrainModelPoller(BasePoller):
     """Chỉ chụp màn hình và nhận diện template theo trạng thái hiện tại."""
 
-    category_key = "Sa bàn diễn võ"
+    name = "Sự kiện - Sa bàn diễn võ"
 
     templates = (
         _TEMPLATE_MAIN_SA_BAN_DIEN_VO,
