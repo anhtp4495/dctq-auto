@@ -85,6 +85,7 @@ _TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO = "su_kien.sa_ban_dien_vo/loi_vao"
 _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH = "su_kien.sa_ban_dien_vo/man_hinh_chinh"
 _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI = "su_kien.sa_ban_dien_vo/mien_phi"
 _TEMPLATE_SA_BAN_DIEN_VO_THOAT = "su_kien.sa_ban_dien_vo/thoat"
+_TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH = "su_kien.sa_ban_dien_vo/hoi_thanh"
 
 # Step được chọn từ cấu hình tác vụ.
 _STEP_NHAN_THUONG_TAM_QUOC_LENH = "hoat_dong_nhan_thuong_tam_quoc_lenh"
