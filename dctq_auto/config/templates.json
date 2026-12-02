@@ -2200,6 +2200,7 @@
           "rect": { "top": 27, "left": 1836, "right": 1897, "bottom": 64},
           "search_rect": { "top": 0, "left": 1799, "right": 1918, "bottom": 95},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "hoi_thanh": {

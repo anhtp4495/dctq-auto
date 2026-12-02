@@ -78,7 +78,13 @@ def run(worker, account, device, log, poller) -> bool:
             continue
 
         if poller.state == "waiting_exit_disappear":
-            if observation.get("thoat") is not None:
+            thoat = observation.get("thoat")
+            if thoat is not None:
+                x, y = click_match(device, thoat)
+                log(
+                    f"[{account.display_name}] [Sa bàn diễn võ] "
+                    f"Click Thoát tại ({x}, {y}); chờ xác nhận quay về màn hình chính."
+                )
                 continue
             poller.state = "waiting_hoi_thanh"
             continue
