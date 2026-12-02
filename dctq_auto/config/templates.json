@@ -2201,6 +2201,13 @@
           "search_rect": { "top": 0, "left": 1799, "right": 1918, "bottom": 95},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Hồi thành",
+          "rect": { "top": 0, "left": 0, "right": 100, "bottom": 64},
+          "search_rect": { "top": 0, "left": 1799, "right": 1918, "bottom": 95},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
         }
       }
     }
