@@ -1442,6 +1442,18 @@ class MainWindow(QMainWindow):
             self.task_progress_labels[row_name] = item
         self._update_standalone_progress_item(progress_info)
 
+    @staticmethod
+    def _format_progress_duration(started_at, finished_at) -> str | None:
+        if started_at is None or finished_at is None:
+            return None
+        elapsed = max(0, int((finished_at - started_at).total_seconds()))
+        if elapsed < 3600:
+            minutes, seconds = divmod(elapsed, 60)
+            return f"{minutes:02d}:{seconds:02d}"
+        hours, remainder = divmod(elapsed, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
     def _update_standalone_progress_item(self, progress_info) -> None:
         if progress_info.category != "standalone":
             return
@@ -1482,13 +1494,11 @@ class MainWindow(QMainWindow):
                 details.append(f"Lỗi: {progress_info.error}")
             if progress_info.started_at:
                 details.append(f"Bắt đầu: {progress_info.started_at:%H:%M:%S}")
-            if progress_info.finished_at:
-                details.append(f"Kết thúc: {progress_info.finished_at:%H:%M:%S}")
-                if progress_info.started_at:
-                    elapsed = max(0, int((progress_info.finished_at - progress_info.started_at).total_seconds()))
-                    minutes, seconds = divmod(elapsed, 60)
-                    hours, minutes = divmod(minutes, 60)
-                    details.append(f"Thời lượng: {hours:02d}:{minutes:02d}:{seconds:02d}")
+            duration = self._format_progress_duration(
+                progress_info.started_at, progress_info.finished_at
+            )
+            if duration is not None:
+                details.append(f"Thời lượng: {duration}")
             item.setToolTip("\n".join(details))
 
     def _add_clone_progress_item(self, progress_info) -> None:
@@ -1583,13 +1593,11 @@ class MainWindow(QMainWindow):
             details.append(f"Lỗi: {progress_info.error}")
         if progress_info.started_at:
             details.append(f"Bắt đầu: {progress_info.started_at:%H:%M:%S}")
-        if progress_info.finished_at:
-            details.append(f"Kết thúc: {progress_info.finished_at:%H:%M:%S}")
-            if progress_info.started_at:
-                elapsed = max(0, int((progress_info.finished_at - progress_info.started_at).total_seconds()))
-                minutes, seconds = divmod(elapsed, 60)
-                hours, minutes = divmod(minutes, 60)
-                details.append(f"Thời lượng: {hours:02d}:{minutes:02d}:{seconds:02d}")
+        duration = self._format_progress_duration(
+            progress_info.started_at, progress_info.finished_at
+        )
+        if duration is not None:
+            details.append(f"Thời lượng: {duration}")
         item.setToolTip("\n".join(details))
 
     def _set_clone_progress_metadata(self, username: str, progress_info) -> None:
@@ -1606,13 +1614,11 @@ class MainWindow(QMainWindow):
                     details.append(f"Lỗi: {progress_info.error}")
                 if progress_info.started_at:
                     details.append(f"Bắt đầu: {progress_info.started_at:%H:%M:%S}")
-                if progress_info.finished_at:
-                    details.append(f"Kết thúc: {progress_info.finished_at:%H:%M:%S}")
-                    if progress_info.started_at:
-                        elapsed = max(0, int((progress_info.finished_at - progress_info.started_at).total_seconds()))
-                        minutes, seconds = divmod(elapsed, 60)
-                        hours, minutes = divmod(minutes, 60)
-                        details.append(f"Thời lượng: {hours:02d}:{minutes:02d}:{seconds:02d}")
+                duration = self._format_progress_duration(
+                    progress_info.started_at, progress_info.finished_at
+                )
+                if duration is not None:
+                    details.append(f"Thời lượng: {duration}")
                 item.setToolTip("\n".join(details))
                 return
 
