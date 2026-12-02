@@ -3,6 +3,7 @@
 from dctq_auto.config.constants import (
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
     _TEMPLATE_MAIN_SA_BAN_DIEN_VO,
+    _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH,
     _TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO,
     _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH,
     _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI,
@@ -25,6 +26,7 @@ class MilitaryTerrainModelPoller(BasePoller):
         _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH,
         _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI,
         _TEMPLATE_SA_BAN_DIEN_VO_THOAT,
+        _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH,
     )
 
     def __init__(self):
@@ -94,6 +96,24 @@ class MilitaryTerrainModelPoller(BasePoller):
                 log=context["log"],
             )
             return observation
+
+        if self.state == "waiting_exit_disappear":
+            found = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_THOAT],
+                account=account,
+                log=context["log"],
+            )
+            return {"thoat": found}
+
+        if self.state == "waiting_hoi_thanh":
+            found = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH],
+                account=account,
+                log=context["log"],
+            )
+            return {"hoi_thanh": found}
 
         if self.state == "waiting_return":
             found = match(
