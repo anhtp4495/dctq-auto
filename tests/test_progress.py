@@ -38,6 +38,20 @@ def test_progress_manager_supports_parent_child_tree():
     assert manager.get_children(account.id) == []
 
 
+def test_progress_manager_sets_started_at_when_adding_running_item():
+    manager = ProgressManager()
+    item = manager.add(
+        ProgressInfo(
+            name="Tài khoản A",
+            category="account",
+            status=ProgressStatus.RUNNING,
+        )
+    )
+
+    assert isinstance(item.started_at, datetime)
+    assert item.finished_at is None
+
+
 def test_progress_manager_updates_status_and_timestamps():
     manager = ProgressManager()
     item = manager.add(ProgressInfo(name="Đăng nhập", category="standalone"))
