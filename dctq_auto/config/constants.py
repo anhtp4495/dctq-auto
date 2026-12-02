@@ -83,6 +83,7 @@ _TEMPLATE_MAIN_SU_KIEN_THOAT = "main.su_kien/dong_tang_qua_hang_ngay"
 
 _TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO = "su_kien.sa_ban_dien_vo/loi_vao"
 _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH = "su_kien.sa_ban_dien_vo/man_hinh_chinh"
+_TEMPLATE_SA_BAN_DIEN_VO_TRO_VE = "su_kien.sa_ban_dien_vo/tro_ve"
 _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI = "su_kien.sa_ban_dien_vo/mien_phi"
 _TEMPLATE_SA_BAN_DIEN_VO_THOAT = "su_kien.sa_ban_dien_vo/thoat"
 _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH = "su_kien.sa_ban_dien_vo/hoi_thanh"

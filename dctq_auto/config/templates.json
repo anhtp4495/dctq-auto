@@ -2182,9 +2182,17 @@
         },
         "man_hinh_chinh": {
           "description": "[Màn hình chính] - [Sa bàn diễn võ] - Màn hình chính",
-          "rect": { "top": 118, "left": 1476, "right": 1713, "bottom": 159},
-          "search_rect": { "top": 93, "left": 1435, "right": 1768, "bottom": 177},
+          "rect": { "top": 23, "left": 1358, "right": 1540, "bottom": 66},
+          "search_rect": { "top": 0, "left": 1249, "right": 1918, "bottom": 202},
           "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Trở về",
+          "rect": { "top": 846, "left": 1388, "right": 1501, "bottom": 896},
+          "search_rect": { "top": 923, "left": 1322, "right": 1572, "bottom": 1050},
+          "threshold": 0.90,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
@@ -2192,7 +2200,7 @@
           "description": "[Màn hình chính] - [Sa bàn diễn võ] - Miễn phí",
           "rect": { "top": 971, "left": 1661, "right": 1820, "bottom": 1012},
           "search_rect": { "top": 934, "left": 1592, "right": 1918, "bottom": 1078},
-          "threshold": 0.70,
+          "threshold": 0.95,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },

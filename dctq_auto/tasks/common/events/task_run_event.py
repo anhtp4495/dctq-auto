@@ -28,6 +28,14 @@ def run(worker, account, device, log, poller) -> bool:
             return False
 
         if poller.state == "waiting_main_entry":
+            if observation.get("man_hinh_chinh") is not None:
+                poller.state = "waiting_main"
+                continue
+
+            if observation.get("loi_vao") is not None:
+                poller.state = "waiting_entry"
+                continue
+
             found = observation.get("main_sa_ban_dien_vo")
             if found is None:
                 continue
@@ -57,6 +65,16 @@ def run(worker, account, device, log, poller) -> bool:
             if observation.get("man_hinh_chinh") is None:
                 continue
 
+            tro_ve = observation.get("tro_ve")
+            if tro_ve is not None:
+                x, y = click_match(device, tro_ve)
+                log(
+                    f"[{account.display_name}] [Sa bàn diễn võ] "
+                    f"Click Trở về tại ({x}, {y})."
+                )
+                poller.tro_ve_clicked = True
+                continue
+
             mien_phi = observation.get("mien_phi")
             if mien_phi is not None:
                 x, y = click_match(device, mien_phi)
@@ -64,7 +82,6 @@ def run(worker, account, device, log, poller) -> bool:
                     f"[{account.display_name}] [Sa bàn diễn võ] "
                     f"Click Miễn phí tại ({x}, {y})."
                 )
-                poller.mien_phi_clicked = True
                 continue
 
             thoat = observation.get("thoat")

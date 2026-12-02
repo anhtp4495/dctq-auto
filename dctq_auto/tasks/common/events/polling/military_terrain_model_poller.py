@@ -6,6 +6,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH,
     _TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO,
     _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH,
+    _TEMPLATE_SA_BAN_DIEN_VO_TRO_VE,
     _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI,
     _TEMPLATE_SA_BAN_DIEN_VO_THOAT,
 )
@@ -24,6 +25,7 @@ class MilitaryTerrainModelPoller(BasePoller):
         _TEMPLATE_MAIN_SA_BAN_DIEN_VO,
         _TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO,
         _TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH,
+        _TEMPLATE_SA_BAN_DIEN_VO_TRO_VE,
         _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI,
         _TEMPLATE_SA_BAN_DIEN_VO_THOAT,
         _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH,
@@ -32,7 +34,7 @@ class MilitaryTerrainModelPoller(BasePoller):
     def __init__(self):
         super().__init__()
         self.state = "waiting_main_entry"
-        self.mien_phi_clicked = False
+        self.tro_ve_clicked = False
         self.loaded_templates = get_templates(self.templates)
         missing = [
             template_id for template_id in self.templates
@@ -60,7 +62,23 @@ class MilitaryTerrainModelPoller(BasePoller):
                 account=account,
                 log=context["log"],
             )
-            return {"main_sa_ban_dien_vo": found}
+            main = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH],
+                account=account,
+                log=context["log"],
+            )
+            loi_vao = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO],
+                account=account,
+                log=context["log"],
+            )
+            return {
+                "main_sa_ban_dien_vo": found,
+                "man_hinh_chinh": main,
+                "loi_vao": loi_vao,
+            }
 
         if self.state == "waiting_entry":
             main = match(
@@ -91,13 +109,19 @@ class MilitaryTerrainModelPoller(BasePoller):
                 return {"man_hinh_chinh": None}
 
             observation = {"man_hinh_chinh": main}
-            if not self.mien_phi_clicked:
-                observation["mien_phi"] = match(
+            if not self.tro_ve_clicked:
+                observation["tro_ve"] =  match(
                     screen,
-                    self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI],
+                    self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_TRO_VE],
                     account=account,
                     log=context["log"],
                 )
+            observation["mien_phi"] = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI],
+                account=account,
+                log=context["log"],
+            )
             observation["thoat"] = match(
                 screen,
                 self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_THOAT],
