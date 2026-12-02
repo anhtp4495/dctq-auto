@@ -130,7 +130,7 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
 
     log(
         f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-        f"Quá thời gian polling tối đa ${_POLL_TIMEOUT_SECONDS} s."
+        f"Quá thời gian polling tối đa {_POLL_TIMEOUT_SECONDS} s."
     )
-    poller.finish(context, "failed", f"Quá thời gian polling tối đa ${_POLL_TIMEOUT_SECONDS} s")
+    poller.finish(context, "failed", f"Quá thời gian polling tối đa {_POLL_TIMEOUT_SECONDS} s")
     return False
