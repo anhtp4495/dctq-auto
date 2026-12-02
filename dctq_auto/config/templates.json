@@ -1793,14 +1793,15 @@
           "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Thực hiện",
           "rect": { "top": 732, "left": 1497, "right": 1617, "bottom": 767},
           "search_rect": { "top": 317, "left": 1144, "right": 1695, "bottom": 967},
-          "threshold": 0.70,
+          "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "thoat": {
           "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Thoát",
           "rect": { "top": 146, "left": 1791, "right": 1818, "bottom": 181},
           "search_rect": { "top": 58, "left": 1672, "right": 1903, "bottom": 239},
-          "threshold": 0.70,
+          "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
