@@ -6,7 +6,7 @@ import time
 class BasePoller:
     """Định nghĩa polling và cập nhật tiến trình dùng chung."""
 
-    poll_interval = 1.0
+    poll_interval = 0.3
     name = ""
     category_key = ""
     progress_steps = ()
