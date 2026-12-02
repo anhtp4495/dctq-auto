@@ -72,7 +72,25 @@ def run(worker, account, device, log, poller) -> bool:
                     f"[{account.display_name}] [Sa bàn diễn võ] "
                     f"Click Thoát tại ({x}, {y}); chờ xác nhận quay về màn hình chính."
                 )
-                poller.state = "waiting_return"
+                poller.state = "waiting_exit_disappear"
+            continue
+
+        if poller.state == "waiting_exit_disappear":
+            if observation.get("thoat") is not None:
+                continue
+            poller.state = "waiting_hoi_thanh"
+            continue
+
+        if poller.state == "waiting_hoi_thanh":
+            hoi_thanh = observation.get("hoi_thanh")
+            if hoi_thanh is None:
+                continue
+            x, y = click_match(device, hoi_thanh)
+            log(
+                f"[{account.display_name}] [Sa bàn diễn võ] "
+                f"Click Hồi thành tại ({x}, {y}); chờ xác nhận quay về màn hình chính."
+            )
+            poller.state = "waiting_return"
             continue
 
         if poller.state == "waiting_return":
