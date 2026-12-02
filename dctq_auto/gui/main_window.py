@@ -1494,6 +1494,8 @@ class MainWindow(QMainWindow):
                 details.append(f"Lỗi: {progress_info.error}")
             if progress_info.started_at:
                 details.append(f"Bắt đầu: {progress_info.started_at:%H:%M:%S}")
+            if progress_info.finished_at:
+                details.append(f"Kết thúc: {progress_info.finished_at:%H:%M:%S}")
             duration = self._format_progress_duration(
                 progress_info.started_at, progress_info.finished_at
             )
@@ -1593,6 +1595,8 @@ class MainWindow(QMainWindow):
             details.append(f"Lỗi: {progress_info.error}")
         if progress_info.started_at:
             details.append(f"Bắt đầu: {progress_info.started_at:%H:%M:%S}")
+        if progress_info.finished_at:
+            details.append(f"Kết thúc: {progress_info.finished_at:%H:%M:%S}")
         duration = self._format_progress_duration(
             progress_info.started_at, progress_info.finished_at
         )
@@ -1614,6 +1618,8 @@ class MainWindow(QMainWindow):
                     details.append(f"Lỗi: {progress_info.error}")
                 if progress_info.started_at:
                     details.append(f"Bắt đầu: {progress_info.started_at:%H:%M:%S}")
+                if progress_info.finished_at:
+                    details.append(f"Kết thúc: {progress_info.finished_at:%H:%M:%S}")
                 duration = self._format_progress_duration(
                     progress_info.started_at, progress_info.finished_at
                 )
