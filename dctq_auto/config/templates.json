@@ -68,6 +68,14 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "sa_ban_dien_vo": {
+          "description": "[Màn hình chính] - Lối vào [Sa bàn diễn võ]",
+          "rect": { "top": 371, "left": 1308, "right": 1349, "bottom": 432},
+          "search_rect": { "top": 100, "left": 800, "right": 1500, "bottom": 350},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "quan_doan_mo_chat": {
           "description": "Màn hình chính - Mở trò chuyện.",
           "rect": { "top": 499, "left": 1877, "right": 1919, "bottom": 587},
@@ -199,14 +207,6 @@
         },
         "trai_ngua": {
           "description": "[Màn hình chính] - [Trưởng thành] - [Trại ngựa]",
-          "rect": { "top": 510, "left": 177, "right": 289, "bottom": 601},
-          "search_rect": { "top": 511, "left": 412, "right": 516, "bottom": 595},
-          "threshold": 0.70,
-          "grayscale": false,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "sa_ban_dien_vo": {
-          "description": "[Màn hình chính] - Lối vào [Sa bàn diễn võ]",
           "rect": { "top": 510, "left": 177, "right": 289, "bottom": 601},
           "search_rect": { "top": 511, "left": 412, "right": 516, "bottom": 595},
           "threshold": 0.70,
