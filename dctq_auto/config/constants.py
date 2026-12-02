@@ -81,6 +81,11 @@ _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY = "main.su_kien/tang_qua_hang_ngay"
 _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT = "main.su_kien/an_cho_trong_de_thoat"
 _TEMPLATE_MAIN_SU_KIEN_THOAT = "main.su_kien/dong_tang_qua_hang_ngay"
 
+_TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO = "su_kien.sa_ban_dien_vo/loi_vao"
+_TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH = "su_kien.sa_ban_dien_vo/man_hinh_chinh"
+_TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI = "su_kien.sa_ban_dien_vo/mien_phi"
+_TEMPLATE_SA_BAN_DIEN_VO_THOAT = "su_kien.sa_ban_dien_vo/thoat"
+
 # Step được chọn từ cấu hình tác vụ.
 _STEP_NHAN_THUONG_TAM_QUOC_LENH = "hoat_dong_nhan_thuong_tam_quoc_lenh"
 _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY = "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay"
