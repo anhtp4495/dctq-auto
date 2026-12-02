@@ -82,6 +82,8 @@ class ProgressManager:
                 raise ValueError(f"Progress id đã tồn tại: {item.id}")
             if item.parent_id is not None and item.parent_id not in self._items:
                 raise KeyError(f"Không tìm thấy progress cha: {item.parent_id}")
+            if item.status == ProgressStatus.RUNNING and item.started_at is None:
+                item.started_at = datetime.now()
             self._items[item.id] = item
             return item
 
