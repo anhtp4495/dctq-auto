@@ -7,6 +7,7 @@ class BasePoller:
     """Định nghĩa polling và cập nhật tiến trình dùng chung."""
 
     poll_interval = 1.0
+    name = ""
     category_key = ""
     progress_steps = ()
 
@@ -27,13 +28,12 @@ class BasePoller:
             return
 
         worker = context["worker"]
-        label = context.get("label", self.category_key)
         self._progress_id = worker.UpdateOrCreateProcessProgress(
-            name=f"Nhiệm vụ hằng ngày - {label}",
+            name=self.name,
             status="running",
             current=0,
             total=1,
-            message=f"Đang xử lý {label}",
+            message=f"Đang xử lý {self.name}",
         )
 
     def has_completed_action(self, key: str) -> bool:
