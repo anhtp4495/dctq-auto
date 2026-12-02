@@ -40,15 +40,17 @@ def run(worker, account, device, log, poller) -> bool:
             continue
 
         if poller.state == "waiting_entry":
-            found = observation.get("loi_vao")
-            if found is None:
+            if observation.get("man_hinh_chinh") is not None:
+                poller.state = "waiting_main"
                 continue
-            x, y = click_match(device, found)
-            log(
-                f"[{account.display_name}] [Sa bàn diễn võ] "
-                f"Click Lối vào tại ({x}, {y})."
-            )
-            poller.state = "waiting_main"
+
+            found = observation.get("loi_vao")
+            if found is not None:
+                x, y = click_match(device, found)
+                log(
+                    f"[{account.display_name}] [Sa bàn diễn võ] "
+                    f"Click Lối vào tại ({x}, {y})."
+                )
             continue
 
         if poller.state == "waiting_main":
