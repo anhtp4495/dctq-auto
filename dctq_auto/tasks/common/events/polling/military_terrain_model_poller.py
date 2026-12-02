@@ -63,13 +63,22 @@ class MilitaryTerrainModelPoller(BasePoller):
             return {"main_sa_ban_dien_vo": found}
 
         if self.state == "waiting_entry":
-            found = match(
+            main = match(
+                screen,
+                self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_MAN_HINH_CHINH],
+                account=account,
+                log=context["log"],
+            )
+            loi_vao = match(
                 screen,
                 self.loaded_templates[_TEMPLATE_SA_BAN_DIEN_VO_LOI_VAO],
                 account=account,
                 log=context["log"],
             )
-            return {"loi_vao": found}
+            return {
+                "man_hinh_chinh": main,
+                "loi_vao": loi_vao,
+            }
 
         if self.state == "waiting_main":
             main = match(
