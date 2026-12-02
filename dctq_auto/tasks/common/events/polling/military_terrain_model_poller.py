@@ -8,13 +8,14 @@ from dctq_auto.config.constants import (
     _TEMPLATE_SA_BAN_DIEN_VO_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
+from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
-class MilitaryTerrainModelPoller:
+class MilitaryTerrainModelPoller(BasePoller):
     """Chỉ chụp màn hình và nhận diện template theo trạng thái hiện tại."""
 
-    poll_interval = 1.0
+    category_key = "Sa bàn diễn võ"
 
     templates = (
         _TEMPLATE_MAIN_SA_BAN_DIEN_VO,
@@ -25,6 +26,7 @@ class MilitaryTerrainModelPoller:
     )
 
     def __init__(self):
+        super().__init__()
         self.state = "waiting_main_entry"
         self.mien_phi_clicked = False
         self.loaded_templates = get_templates(self.templates)
