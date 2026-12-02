@@ -2204,9 +2204,10 @@
         },
         "hoi_thanh": {
           "description": "[Màn hình chính] - [Sa bàn diễn võ] - Hồi thành",
-          "rect": { "top": 0, "left": 0, "right": 100, "bottom": 64},
-          "search_rect": { "top": 0, "left": 1799, "right": 1918, "bottom": 95},
+          "rect": { "top": 205, "left": 621, "right": 667, "bottom": 243},
+          "search_rect": { "top": 111, "left": 1652, "right": 1802, "bottom": 271},
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
