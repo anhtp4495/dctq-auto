@@ -31,7 +31,10 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
         return False
 
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
-    while time.monotonic() < deadline:
+    while True:
+        if (time.monotonic() >= deadline and poller.stage not in ("wait_exit", "wait_main")):
+            poller.stage = "wait_exit"
+
         observation = poller.poll(context)
         if observation is None:
             return False
@@ -125,6 +128,11 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
                 f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
                 "Đã xác nhận quay về màn hình chính."
             )
+
+            if time.monotonic() >= deadline:
+                poller.finish(context, "failed", f"Quá thời gian polling tối đa {_POLL_TIMEOUT_SECONDS} s")
+                return False
+
             poller.finish(context, "success", "Đã hoàn thành")
             return True
 
