@@ -199,7 +199,7 @@ def _run_defense_reinforcement(worker, account, device, log) -> bool:
                 _update_defense_reinforcement_process_info(
                     worker, contribution_count
                 )
-                if contribution_count >= _MAX_CONTRIBUTIONS:
+                if contribution_count > _MAX_CONTRIBUTIONS:
                     phase = "close"
                     template_names = (_MAIN_QUAN_SU, _EXIT)
                     templates = get_templates(template_names)
