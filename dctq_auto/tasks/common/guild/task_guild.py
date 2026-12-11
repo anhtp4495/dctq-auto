@@ -705,14 +705,6 @@ def _run_remaining_poller(poller, context):
                     boss_guild_main_swipes,
                 )
             )
-            if state == "reward_available_entry":
-                # Chỉ click lối vào nhận thưởng một lần. Sau click, ngừng dò
-                # template này để tránh click lặp khi màn hình chuyển chậm.
-                template_names = tuple(
-                    name for name in template_names
-                    if name != observation["template_name"]
-                )
-                templates = get_templates(template_names)
             if phase == "verify_guild_main":
                 # Sau 2 lần vuốt không thấy lối vào Boss, chỉ dò lại màn hình chính
                 # để xác nhận kết thúc ở observation kế tiếp.
