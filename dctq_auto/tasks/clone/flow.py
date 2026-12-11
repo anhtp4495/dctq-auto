@@ -206,7 +206,7 @@ def run_clone_flow_optimize_account(
         for step_id in steps:
             self._current_process_ids[step_id] = self.UpdateOrCreateProcessProgress(
                 name=step_registry.get_label(step_id),
-                status="running",
+                status="pending",
                 current=0,
                 total=(
                     30 if step_id == "chien_tranh_quan_doan_bo_sung_phong_thu"
