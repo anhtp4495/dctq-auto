@@ -510,17 +510,24 @@ def _handle_boss_reward_observation(
         x, y = click_match(device, match)
         log(f"[{account.display_name}] Mở màn hình nhận thưởng Boss tại ({x}, {y}).")
     elif state == "reward_screen":
+        # Poller ưu tiên claim_button; vì vậy chỉ vào nhánh này khi hiện tại
+        # không còn nhận diện được nút nhận thưởng. Mỗi lần vuốt không thấy
+        # nút nhận thưởng được tính là một lần tìm kiếm trống liên tiếp.
         try:
             start = ButtonPositions().get("quan_doan", "boss_item_2")
             end = ButtonPositions().get("quan_doan", "boss_item_1")
             swipe(device, start, end, account=account, log=log, duration_ms=500)
             boss_empty_swipes += 1
             log(
-                f"[{account.display_name}] Vuốt danh sách thưởng Boss "
-                f"({boss_empty_swipes}/2)."
+                f"[{account.display_name}] Không thấy nút nhận thưởng; "
+                f"vuốt danh sách thưởng Boss ({boss_empty_swipes}/2)."
             )
             if boss_empty_swipes >= 2:
                 phase = "close_boss"
+                log(
+                    f"[{account.display_name}] Đã vuốt 2 lần liên tiếp không thấy "
+                    "nút nhận thưởng; chuyển sang đóng màn hình nhận thưởng."
+                )
         except Exception as exc:
             log(f"[{account.display_name}] Không vuốt được danh sách thưởng Boss: {exc}")
             return "failed", phase, boss_reward_clicked, boss_empty_swipes, boss_guild_main_swipes
@@ -709,6 +716,27 @@ def _run_remaining_poller(poller, context):
                 # Sau 2 lần vuốt không thấy lối vào Boss, chỉ dò lại màn hình chính
                 # để xác nhận kết thúc ở observation kế tiếp.
                 template_names = (_TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,)
+                templates = get_templates(template_names)
+            elif phase == "close_boss":
+                # Khi đã tìm kiếm trống 2 lần, không dò reward_screen nữa để
+                # tránh tiếp tục vuốt vô hạn; chỉ tìm nút thoát màn hình thưởng.
+                if state == "reward_screen":
+                    template_names = tuple(
+                        name for name in state_by_template
+                        if state_by_template[name] == "exit_reward_screen"
+                    )
+                elif state == "exit_reward_screen":
+                    # Đã đóng màn hình thưởng; tiếp tục tìm nút thoát Boss
+                    # hoặc xác nhận đã về màn hình chính Quân đoàn.
+                    template_names = tuple(
+                        name for name in state_by_template
+                        if state_by_template[name] in {"exit_boss_screen", "guild_main"}
+                    )
+                elif state == "exit_boss_screen":
+                    template_names = tuple(
+                        name for name in state_by_template
+                        if state_by_template[name] == "guild_main"
+                    )
                 templates = get_templates(template_names)
             if result == "completed":
                 return True
