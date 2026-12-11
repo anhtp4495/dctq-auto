@@ -14,7 +14,6 @@ from pathlib import Path
 from PIL import ImageOps
 
 from dctq_auto.adb.client import AdbClient
-from dctq_auto.automation.battle_testkit import BattleSnapshot, run_mock_battle
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_accounts
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
