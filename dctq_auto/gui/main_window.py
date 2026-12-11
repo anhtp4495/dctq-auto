@@ -93,7 +93,6 @@ class MainWindow(QMainWindow):
         self._run_started_at: float | None = None
         self._pause_started_at: float | None = None
         self._active_clone_mode = False
-        self._active_mock_mode = False
         self._clone_total_accounts = 0
         self._paused_duration = 0.0
         self._screenshot_worker = None
@@ -131,7 +130,6 @@ class MainWindow(QMainWindow):
         # The visible QListWidget provides a compact, scrollable device list.
         self.device_combo = QComboBox(self)
         self.device_combo.hide()
-        self.device_combo.addItem("Mock-Adb", "mock")
         self.device_combo.currentIndexChanged.connect(self._on_device_changed)
         self.device_list.currentItemChanged.connect(self._on_device_list_selection_changed)
         self._sync_device_list_from_combo()
@@ -407,7 +405,7 @@ class MainWindow(QMainWindow):
         self.clone_tab.account_file_combo.currentIndexChanged.connect(self._save_settings)
         self._on_device_changed()
         self._log(
-            "Ứng dụng đã khởi động. Chọn Chạy thử hoặc một thiết bị ADB."
+            "Ứng dụng đã khởi động. Quét thiết bị ADB và chọn thiết bị cần chạy."
         )
 
 
@@ -794,9 +792,7 @@ class MainWindow(QMainWindow):
         self._worker = self._workers.get(self._selected_serial)
         self._refresh_selected_worker_view()
         self.scan_button.setEnabled(True)
-        if serial == "mock":
-            self._log("Đã chọn chế độ chạy thử, không kết nối ADB.")
-        elif serial:
+        if serial:
             self._log(f"Đã chọn thiết bị ADB: {serial}")
 
     def _refresh_selected_worker_view(self) -> None:
@@ -804,7 +800,6 @@ class MainWindow(QMainWindow):
         running = worker is not None and worker.isRunning()
         clone = bool(getattr(worker, "_gui_clone_mode", False))
         self._active_clone_mode = clone
-        self._active_mock_mode = bool(getattr(worker, "_gui_mock_mode", False))
         self._clone_total_accounts = int(getattr(worker, "_gui_clone_total_accounts", 0))
         self._paused = bool(getattr(worker, "_gui_paused", False))
         self._run_started_at = getattr(worker, "_gui_started_at", None)
@@ -904,7 +899,7 @@ class MainWindow(QMainWindow):
         from pathlib import Path
 
         serial = self.device_combo.currentData()
-        serial = None if serial == "mock" else str(serial)
+        serial = str(serial) if serial is not None else None
         desktop_image = None
         if serial is None:
             screen = QGuiApplication.primaryScreen()
@@ -960,7 +955,7 @@ class MainWindow(QMainWindow):
 
         serial = self.device_combo.currentData()
         self._open_screenshot_annotator(
-            None if serial == "mock" else str(serial),
+            str(serial) if serial is not None else None,
             initial_image=latest,
         )
 
@@ -1064,7 +1059,6 @@ class MainWindow(QMainWindow):
         try:
             devices = AdbClient.list_devices()
             self.device_combo.clear()
-            self.device_combo.addItem("Mock-Adb", "mock")
             online_count = 0
             for device in devices:
                 serial = device.serial
@@ -1078,17 +1072,15 @@ class MainWindow(QMainWindow):
                 if online:
                     online_count += 1
 
-            preferred = current_serial or self._settings.adb_serial or "mock"
-            index = self.device_combo.findData(preferred)
+            preferred = current_serial or self._settings.adb_serial
+            index = self.device_combo.findData(preferred) if preferred else -1
             self.device_combo.setCurrentIndex(index if index >= 0 else 0)
             self._sync_device_list_from_combo()
             self._log(f"Quét thiết bị: tìm thấy {online_count} thiết bị online.")
         except Exception as exc:
             self.device_combo.clear()
-            self.device_combo.addItem("Mock-Adb", "mock")
-            self.device_combo.setCurrentIndex(0)
             self._sync_device_list_from_combo()
-            self._log(f"Lỗi quét ADB: {exc}. Vẫn có thể chạy thử.")
+            self._log(f"Lỗi quét ADB: {exc}.")
         finally:
             self.scan_button.setEnabled(True)
             self.device_list.setEnabled(True)
@@ -1202,15 +1194,16 @@ class MainWindow(QMainWindow):
 
     def start_bot(self) -> None:
         serial = self.device_combo.currentData()
-        if serial is None:
+        if not serial:
+            QMessageBox.warning(
+                self,
+                "Chưa chọn thiết bị",
+                "Hãy quét ADB và chọn thiết bị cần chạy.",
+            )
             return
         key = str(serial)
         current = self._workers.get(key)
         if current is not None and current.isRunning():
-            return
-        mock_mode = serial == "mock"
-        if not mock_mode and not serial:
-            QMessageBox.warning(self, "Chưa chọn thiết bị", "Hãy quét ADB và chọn thiết bị cần chạy.")
             return
         config = self._current_config()
         if config.get("state_war_mode") and not config.get("state_war_strategy_path"):
@@ -1244,11 +1237,14 @@ class MainWindow(QMainWindow):
             self._log(f"Tab Clone: đã nạp {len(accounts)} tài khoản. Mật khẩu không được ghi vào nhật ký.")
 
         from dctq_auto.gui.workers import BotWorker
-        worker = BotWorker(serial=serial, screenshot_dir=self._settings.screenshot_dir,
-                           config=config, mock_mode=mock_mode, parent=self)
+        worker = BotWorker(
+            serial=serial,
+            screenshot_dir=self._settings.screenshot_dir,
+            config=config,
+            parent=self,
+        )
         worker._gui_clone_mode = clone
         worker._gui_clone_total_accounts = clone_total
-        worker._gui_mock_mode = mock_mode
         worker._gui_show_progress_root = bool(config.get("strategy_mode"))
         worker._gui_paused = False
         worker._gui_stopping = False
@@ -1275,7 +1271,7 @@ class MainWindow(QMainWindow):
                 item.setData(Qt.ItemDataRole.UserRole, account.display_name)
                 item.setData(Qt.ItemDataRole.UserRole + 1, account.enabled)
                 self.clone_result_list.addItem(item)
-        self._log("Đang chạy thử; không gửi lệnh ADB." if mock_mode else f"Đang chạy tác vụ nền trên thiết bị {serial}…")
+        self._log(f"Đang chạy tác vụ nền trên thiết bị {serial}…")
         worker.start()
 
         # Refresh worker state after starting the thread so isRunning() is true
