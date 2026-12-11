@@ -25,18 +25,18 @@
     "priority": 10100
   },
   {
-    "id": "quan_doan_tui_phuc",
-    "display_name": "Nhận túi phúc",
+    "id": "quan_doan_dong_gop_luong_thao",
+    "display_name": "Đóng góp Lương Thảo",
     "priority": 10101
   },
   {
     "id": "quan_doan_dong_gop_knb",
     "display_name": "Đóng góp KNB",
-    "priority": 10103
+    "priority": 10102
   },
   {
-    "id": "quan_doan_dong_gop_luong_thao",
-    "display_name": "Đóng góp Lương Thảo",
+    "id": "quan_doan_tui_phuc",
+    "display_name": "Nhận túi phúc",
     "priority": 10104
   },
   {

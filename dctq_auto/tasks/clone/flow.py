@@ -62,6 +62,41 @@ def _get_clone_optimize_config(self) -> dict:
 
     return config
 
+def sort_tasks_by_priority(common_tasks, step_registry):
+    sorted_tasks = []
+
+    for task_label, task_runner, group_step_ids in common_tasks:
+        sorted_step_ids = sorted(
+            group_step_ids,
+            key=lambda step_id: (
+                step_registry.get_priority(step_id) is None,
+                step_registry.get_priority(step_id)
+                if step_registry.get_priority(step_id) is not None
+                else float("inf"),
+            ),
+        )
+
+        group_priority = next(
+            (
+                step_registry.get_priority(step_id)
+                for step_id in sorted_step_ids
+                if step_registry.get_priority(step_id) is not None
+            ),
+            float("inf"),
+        )
+
+        sorted_tasks.append((
+            group_priority,
+            (
+                task_label,
+                task_runner,
+                sorted_step_ids,
+            ),
+        ))
+
+    sorted_tasks.sort(key=lambda item: item[0])
+
+    return [task for _, task in sorted_tasks]
 
 def run_clone_flow_optimize(self, device) -> None:
     """Điều phối toàn bộ Clone Optimize: đọc config một lần rồi xử lý từng account."""
@@ -314,7 +349,18 @@ def run_clone_flow_optimize_account(
             ("Sự kiện - Sa bàn diễn võ", run_event, {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
             ("Nhận Thưởng - Nhiệm vụ hằng ngày", run_reward_daily_mission, {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
         )
-        for task_label, task_runner, group_step_ids in common_tasks:
+
+        sorted_common_tasks = sort_tasks_by_priority(common_tasks, step_registry)
+        for task_label, task_runner, group_step_ids in sorted_common_tasks:
+            print(f"\n[{task_label}]")
+            for step_id in group_step_ids:
+                print(
+                    f"  {step_id}: "
+                    f"priority={step_registry.get_priority(step_id)}, "
+                    f"enabled={step_id in steps}"
+                )
+
+        for task_label, task_runner, group_step_ids in sorted_common_tasks:
             if not self._wait_if_paused():
                 self.log_message.emit(f"[{account.display_name}] Đã dừng trước task {task_label}.")
                 return None
