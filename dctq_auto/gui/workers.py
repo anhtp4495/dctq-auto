@@ -2,15 +2,12 @@
 
 import shlex
 from dataclasses import replace
-import time
 from pathlib import Path
 from types import SimpleNamespace
 from threading import Event
 from PySide6.QtCore import QThread, Signal
 
 from dctq_auto.adb.client import AdbClient
-from dctq_auto.automation.battle_testkit import BattleSnapshot, run_mock_battle
-from dctq_auto.tasks.common.accounts import load_accounts
 from dctq_auto.tasks.activity.worker import ActivityWorkerMixin
 from dctq_auto.progress import ProgressInfo, ProgressManager, ProgressStatus
 
@@ -19,7 +16,7 @@ class BotWorker(
     ActivityWorkerMixin,
     QThread,
 ):
-    """Run test battle logic or the current ADB preparation flow."""
+    """Run configured tasks through ADB."""
 
     log_message = Signal(str)
     progress_changed = Signal(int, int, str)
@@ -36,14 +33,12 @@ class BotWorker(
         serial: str | None,
         screenshot_dir: Path,
         config: dict,
-        mock_mode: bool = False,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self._serial = serial
         self._screenshot_dir = screenshot_dir
         self._config = config
-        self._mock_mode = mock_mode
         self._resume_event = Event()
         self._resume_event.set()
         self._progress_total = 1
@@ -356,256 +351,6 @@ class BotWorker(
                 return False
         return not self.isInterruptionRequested()
 
-    def _mock_tick(self, message: str) -> bool:
-        """Log one simulated action, respecting pause and stop requests."""
-        if not self._wait_if_paused():
-            self.log_message.emit("Đã dừng theo yêu cầu.")
-            return False
-        time.sleep(0.12)
-        if self.isInterruptionRequested():
-            self.log_message.emit("Đã dừng theo yêu cầu.")
-            return False
-        self.log_message.emit(f"{message}")
-        return True
-
-    @staticmethod
-    def _estimated_task_seconds(task: str, config: dict) -> int:
-        """Ước tính thời lượng để phân bổ tiến trình tổng theo thời gian."""
-        if task == "Giao tranh":
-            return max(1, int(config.get("thoi_gian_giao_tranh") or 180))
-        if task == "Tranh bá":
-            return max(1, int(config.get("thoi_gian_tranh_ba") or 180))
-        return 30
-
-    def _emit_mock_progress(self, partial_units: int, status: str) -> None:
-        value = min(self._progress_total, self._progress_completed + max(0, partial_units))
-        self._emit_overall_progress(value, self._progress_total, status)
-
-    def _simulate_battles(self, task: str, count: int, required_flags: int,
-                          time_limit: int | None) -> bool:
-        for number in range(1, count + 1):
-            elapsed = 0
-            while True:
-                if not self._wait_if_paused():
-                    self.log_message.emit("Đã dừng theo yêu cầu.")
-                    return False
-                time.sleep(0.12)
-                elapsed += 3
-                won = time_limit is None and elapsed >= 9
-                flags = min(max(elapsed // 3 - 1, 0), required_flags)
-                if task == "Giao tranh":
-                    snapshot = BattleSnapshot(elapsed, won, flags)
-                    result = run_mock_battle(self._config, [snapshot])
-                    finished, reason = result.finished, result.reason
-                elif time_limit is not None:
-                    finished = elapsed >= time_limit
-                    reason = "time_limit_reached" if finished else "time_limit_not_reached"
-                elif not won:
-                    finished, reason = False, "battle_not_won"
-                elif flags >= required_flags:
-                    finished, reason = True, f"win_with_{required_flags}_flags"
-                else:
-                    finished, reason = False, "flags_not_reached"
-                if not self._mock_tick(
-                    f"{task} {number}/{count}: t={elapsed}s, "
-                    f"{'thắng' if won else 'chưa thắng'}, {flags} cờ."
-                ):
-                    return False
-                # Overall progress advances only when a battle is completed.
-                self._emit_mock_progress(0, f"{task}: trận {number}/{count}")
-                if finished:
-                    if not self._mock_tick(f"Kết thúc {task} {number}: {reason}."):
-                        return False
-                    self._emit_task_progress(task, "running", number, count)
-                    self._progress_completed += 1
-                    self._emit_mock_progress(0, f"Hoàn thành lượt {self._progress_completed}/{self._progress_total}: {task} {number}/{count}")
-                    break
-        return True
-
-    def _run_mock(self) -> None:
-        """Simulate configured tasks and update progress without connecting to ADB."""
-        if self._config.get("state_war_mode"):
-            from dctq_auto.config.constants import _STEP_CHIEN_TRANH_QUOC_CHIEN
-            from dctq_auto.tasks.common.state_war.task_state_war import pre_state_war
-            from dctq_auto.tasks.common.state_war.task_run_state_war import (
-                get_battle_step_progress_label,
-                load_battle_strategy,
-            )
-            strategy_path = self._config.get("state_war_strategy_path", "")
-            selected_steps = [_STEP_CHIEN_TRANH_QUOC_CHIEN]
-            if not pre_state_war(
-                selected_steps,
-                strategy_path,
-                self.log_message.emit,
-                add_progress_item=self._add_task_progress_item,
-            ):
-                self._emit_task_progress(
-                    "Triển khai chiến thuật Quốc chiến", "ignored", 0, 1
-                )
-                return
-            try:
-                data, steps = load_battle_strategy(strategy_path)
-            except Exception as exc:
-                self.log_message.emit(f"[Chạy thử] Quốc chiến: chiến thuật không hợp lệ: {exc}")
-                self._emit_task_progress(
-                    "Triển khai chiến thuật Quốc chiến", "failed", 0, 1
-                )
-                return
-            name = str(data.get("name") or "Chiến thuật")
-            total = len(steps)
-            self._emit_overall_progress(0, total, f"Chạy thử Quốc chiến: {name}")
-            self._emit_task_progress("Bắt đầu", "running", 0, 1)
-            self._emit_task_progress("Bắt đầu", "done", 1, 1)
-            for index, step in enumerate(steps, start=1):
-                progress_label = get_battle_step_progress_label(step, index)
-                self._emit_task_progress(
-                    progress_label, "running", 0, 1
-                )
-                if not self._mock_tick(
-                    f"[Chạy thử] Quốc chiến {name}: {step['type']} ({index}/{total})."
-                ):
-                    self._emit_task_progress(
-                        progress_label, "stopped", 0, 1
-                    )
-                    return
-                self._emit_task_progress(
-                    progress_label, "done", 1, 1
-                )
-                self._emit_overall_progress(
-                    index, total, f"Chạy thử Quốc chiến: {index}/{total}"
-                )
-            self._emit_task_progress("Kết thúc", "running", 0, 1)
-            self._emit_task_progress("Kết thúc", "done", 1, 1)
-            self.log_message.emit(
-                f"[Chạy thử] Hoàn tất mô phỏng chiến thuật Quốc chiến '{name}'. Không gửi lệnh ADB."
-            )
-            return
-        if self._config.get("strategy_mode"):
-            self._set_progress_root_message("Đã vượt ải 0")
-            self._emit_task_progress("Chiến đấu", "pending", 0, 0)
-            self._emit_task_progress("Nhận thưởng", "pending", 0, 0)
-
-            self._emit_task_progress("Chiến đấu", "running", 0, 0)
-            if not self._mock_tick("[Chạy thử] Mưu Binh: chiến đấu."):
-                self._emit_task_progress("Chiến đấu", "stopped", 0, 0)
-                return
-
-            self._emit_task_progress("Nhận thưởng", "running", 0, 0)
-            if not self._mock_tick("[Chạy thử] Mưu Binh: nhận thưởng."):
-                self._emit_task_progress("Nhận thưởng", "stopped", 0, 0)
-                return
-
-            self._set_progress_root_message("Đã vượt ải 1")
-            self._emit_task_progress("Chiến đấu", "success", 0, 0)
-            self._emit_task_progress("Nhận thưởng", "success", 0, 0)
-            self.log_message.emit(
-                "[Chạy thử] Hoàn tất mô phỏng Mưu Binh: đã vượt 1 ải. "
-                "Không gửi lệnh ADB."
-            )
-            return
-        if self._config.get("clone_mode"):
-            self._run_clone_mock()
-            return
-
-    def _run_clone_mock(self) -> None:
-        """Chạy thử thứ tự tài khoản/nhiệm vụ, tuyệt đối không kết nối game."""
-        accounts = load_accounts(self._config.get("clone_account_file", ""))
-        task_specs = (
-            ("clone_login", "Đăng nhập"),
-            ("clone_receive_quoc_van", "Hoạt động -> Phúc lợi -> Nhận lễ bao quốc vận"),
-            ("clone_daily_check_in", "Hoạt động -> Phúc lợi -> Điểm danh"),
-            ("clone_logout", "Đăng xuất"),
-        )
-        selected = [
-            (key, label) for key, label in task_specs
-            if key != "clone_logout" and self._config.get(key)
-        ]
-        guild_mock_tasks = (
-            ("clone_guild_check_in", "Báo danh quân đoàn"),
-            ("clone_receive_lucky_bag", "Nhận túi phúc"),
-            ("clone_guild_fortune", "Cầu vận quân đoàn (5 lần)"),
-        )
-        selected_guild = [
-            (key, label) for key, label in guild_mock_tasks
-            if self._config.get(key)
-        ]
-        if selected_guild:
-            selected.extend([
-                ("clone_enter_guild", "Vào màn hình Quân đoàn"),
-                *selected_guild,
-                ("clone_close_guild", "Thoát màn hình Quân đoàn"),
-            ])
-        if self._config.get("clone_logout", True):
-            selected.append(("clone_logout", "Đăng xuất"))
-        enabled_accounts = [account for account in accounts if account.enabled]
-        total = len(enabled_accounts)
-        if total == 0:
-            self.log_message.emit("Tab Clone: không có tài khoản hoặc nhiệm vụ để chạy.")
-            self._emit_overall_progress(0, 0, "Không có nhiệm vụ được chọn")
-            return
-
-        self._progress_total = total
-        self._progress_completed = 0
-        self._emit_overall_progress(0, total, "Bắt đầu chạy thử Clone")
-        self.log_message.emit(
-            f"Chạy thử Clone: {len(enabled_accounts)} tài khoản được bật, {len(accounts) - len(enabled_accounts)} tài khoản vô hiệu hóa, "
-            f"{len(selected)} nhiệm vụ/tài khoản. Chế độ mô phỏng, không điều khiển game."
-        )
-        enabled_index = 0
-        for account in accounts:
-            if not account.enabled:
-                self._emit_clone_account_status(account.display_name, "disabled")
-                self.log_message.emit(f"Tài khoản {account.display_name}: đã vô hiệu hóa, bỏ qua.")
-                continue
-            enabled_index += 1
-            account_index = enabled_index
-            if not self._wait_if_paused():
-                self.log_message.emit("Đã dừng theo yêu cầu.")
-                return
-            self._emit_overall_progress(
-                self._progress_completed, self._progress_total,
-                f"Tài khoản {account_index}/{len(accounts)}: {account.display_name}",
-            )
-            self._emit_clone_account_status(account.display_name, "running")
-            self.log_message.emit(
-                f"Đang xử lý tài khoản: {account.display_name}"
-            )
-            for task_index, (_key, label) in enumerate(selected, start=1):
-                self._emit_overall_progress(
-                    self._progress_completed, self._progress_total,
-                    f"{account.display_name} — {label} ({task_index}/{len(selected)})",
-                )
-                flow_step = {
-                    "clone_receive_quoc_van": 2,
-                    "clone_daily_check_in": 3,
-                }.get(_key, task_index)
-                flow_total = 6 if _key in (
-                    "clone_receive_quoc_van", "clone_daily_check_in"
-                ) else len(selected)
-                if not self._mock_tick(
-                    f"[{account.display_name}] {label}: chạy thử bước "
-                    f"{flow_step}/{flow_total}."
-                ):
-                    return
-                self._emit_task_progress(
-                    f"{account.display_name} - {label}", "done", 1, 1
-                )
-            # Record the account only after its selected mock steps finish.
-            self._emit_clone_account_result(account.display_name, True)
-            self._progress_completed += 1
-            progress_text = (
-                f"Tiến trình tài khoản [{self._progress_completed}/{len(accounts)}]"
-            )
-            self.log_message.emit(progress_text)
-            self._emit_overall_progress(
-                self._progress_completed,
-                self._progress_total,
-                progress_text,
-            )
-        self.log_message.emit(
-            "Hoàn tất chạy thử Clone. Đây chỉ là mô phỏng; chưa có thao tác trong game."
-        )
-
     @staticmethod
     def _clear_focused_text(device) -> None:
         """Select and delete all text in the currently focused input field."""
@@ -672,16 +417,6 @@ class BotWorker(
                 self._set_root_status(status, message)
 
     def _run_impl(self) -> None:
-        if self._mock_mode:
-            self._emit_overall_progress(0, 1, "Đang chuẩn bị chạy thử")
-            self.log_message.emit("Bắt đầu với cấu hình đã chọn.")
-            try:
-                self._run_mock()
-            except Exception as exc:
-                self._progress_failed = True
-                self.log_message.emit(f"Lỗi chạy thử: {exc}")
-            return
-
         self._emit_overall_progress(0, 2, "Đang kết nối ADB")
         if not self._wait_if_paused():
             self.log_message.emit("Đã yêu cầu dừng trước khi kết nối ADB.")
