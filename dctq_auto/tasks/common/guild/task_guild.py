@@ -557,10 +557,11 @@ def _run_remaining_poller(poller, context):
         if state_by_template[name] not in {"guild_main", "boss_main"}
     )
     if isinstance(poller, BossRewardPoller):
-        # Chưa bật template màn hình chính cho đến khi đã click lối vào Boss.
+        # guild_main cần được bật ngay từ đầu để nhận diện màn hình Quân đoàn
+        # và kích hoạt vuốt tìm lối vào Boss khi template lối vào chưa xuất hiện.
         template_names += tuple(
             name for name in state_by_template
-            if state_by_template[name] == "boss_main"
+            if state_by_template[name] in {"boss_main", "guild_main"}
         )
     else:
         template_names += tuple(
@@ -705,10 +706,9 @@ def _run_remaining_poller(poller, context):
                 )
             )
             if state == "guild_boss_entry" and phase == "boss_entered":
-                # Chỉ sau cú click trung điểm lối vào Boss mới bật điều kiện kết thúc.
-                if _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH not in template_names:
-                    template_names = (*template_names, _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH)
-                    templates = get_templates(template_names)
+                # Giữ guild_main trong danh sách template để xác nhận quay về
+                # sau khi đóng màn hình Boss; boss_main vẫn được ưu tiên nhận diện.
+                pass
             elif phase == "verify_guild_main":
                 # Sau 2 lần vuốt không thấy lối vào Boss, chỉ dò lại màn hình chính
                 # để xác nhận kết thúc ở observation kế tiếp.
