@@ -17,10 +17,22 @@ from dctq_auto.adb.client import AdbClient
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_accounts
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
+    _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
+    _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
+    _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
+    _STEP_DIEM_DANH,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
+    _STEP_NHAN_THUONG_TAM_QUOC_LENH,
+    _STEP_QUAN_DOAN_BAO_DANH,
+    _STEP_QUAN_DOAN_CAU_VAN,
     _STEP_QUAN_DOAN_DONG_GOP_KNB,
+    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
     _STEP_QUAN_DOAN_TUI_PHUC,
+    _STEP_QUAN_SU_GIAO_TRANH,
+    _STEP_QUAN_SU_TRANH_BA,
+    _STEP_QUOC_VAN,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+    _STEP_TRUONG_THANH,
 )
 from dctq_auto.progress import ProgressStatus
 
@@ -332,19 +344,22 @@ def run_clone_flow_optimize_account(
 
         common_tasks = (
             ("Chiến tranh - Nhận thưởng Đoàn Chiến", run_guild_war_reward, {
-                "chien_tranh_quan_doan_nhan_thuong",
-                "chien_tranh_quan_doan_bo_sung_phong_thu",
+                _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
+                _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
             }),
-            ("Hoạt động", run_activity, {"hoat_dong_phuc_loi_le_bao_quoc_van", "hoat_dong_phuc_loi_diem_danh"}),
+            ("Hoạt động", run_activity, {_STEP_QUOC_VAN, _STEP_DIEM_DANH}),
             ("Quân đoàn", run_guild, {
-                "quan_doan_bao_danh", "quan_doan_tui_phuc", "quan_doan_cau_van",
-                "quan_doan_dong_gop_knb", "quan_doan_dong_gop_luong_thao",
+                _STEP_QUAN_DOAN_BAO_DANH,
+                _STEP_QUAN_DOAN_TUI_PHUC,
+                _STEP_QUAN_DOAN_CAU_VAN,
+                _STEP_QUAN_DOAN_DONG_GOP_KNB,
+                _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
             }),
-            ("Cửa hàng", run_shop, {"cua_hang_danh_vong_mua_que_lanh"}),
-            ("Chiến tranh - Giao tranh", run_raid_battle, {"quan_su_giao_tranh"}),
-            ("Chiến tranh - Tranh bá", run_ranked_battle, {"quan_su_tranh_ba"}),
-            ("Tam Quốc Lệnh", run_three_kingdom, {"hoat_dong_nhan_thuong_tam_quoc_lenh"}),
-            ("Trưởng Thành", run_maturity, {"truong_thanh"}),
+            ("Cửa hàng", run_shop, {_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH}),
+            ("Chiến tranh - Giao tranh", run_raid_battle, {_STEP_QUAN_SU_GIAO_TRANH}),
+            ("Chiến tranh - Tranh bá", run_ranked_battle, {_STEP_QUAN_SU_TRANH_BA}),
+            ("Tam Quốc Lệnh", run_three_kingdom, {_STEP_NHAN_THUONG_TAM_QUOC_LENH}),
+            ("Trưởng Thành", run_maturity, {_STEP_TRUONG_THANH}),
             ("Sự kiện - Sa bàn diễn võ", run_event, {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
             ("Nhận Thưởng - Nhiệm vụ hằng ngày", run_reward_daily_mission, {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
         )
