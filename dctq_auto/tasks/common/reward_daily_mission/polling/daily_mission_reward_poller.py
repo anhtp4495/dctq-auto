@@ -42,7 +42,7 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
 
     def __init__(self):
         super().__init__()
-        self.poll_interval = 0.3
+        self.poll_interval = 0.1
         self.stage = "entry"
         self.loaded_templates = get_templates(self.templates)
         missing = [
@@ -62,6 +62,7 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
 
     def check(self, context) -> dict | None:
         account = context["account"]
+        context["log"](f"[{account.display_name}] [Nhiệm vụ hằng ngày] stage={self.stage} Check ")
         try:
             screen = screen_bgr(context["device"])
         except Exception as exc:
