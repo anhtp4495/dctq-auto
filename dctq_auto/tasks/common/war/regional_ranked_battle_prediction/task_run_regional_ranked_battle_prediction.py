@@ -264,9 +264,10 @@ def run(worker, account, device, log) -> bool:
     missing_entry_scans = 0
     prediction_started_at = None
     last_prediction_positions = None
-    top_positions = cache.setdefault("top_positions", _load_top_positions())
+    if "top_positions" not in cache:
+        cache["top_positions"] = _load_top_positions()
+    top_positions = cache["top_positions"]
     top_positions_logged = cache.get("top_positions_logged", False)
-    target_prediction_logged = cache.get("prediction_logged", False)
     prediction_config = getattr(worker, "_config", {}) or {}
     target_mode = prediction_config.get("regional_ranked_battle_prediction_target")
     target_table = prediction_config.get("regional_ranked_battle_prediction_table")
@@ -530,12 +531,11 @@ def run(worker, account, device, log) -> bool:
                         prediction_matches,
                         prediction_config,
                     )
-                    if target_rect is not None:
+                    if target_rect is not None and len(prediction_rects) >= 4:
                         context["target_prediction_rect"] = target_rect
-                    cache["prediction_rects"] = prediction_rects
-                    cache["prediction_positions"] = positions
-                    cache["prediction_logged"] = True
-                    target_prediction_logged = True
+                        cache["prediction_rects"] = prediction_rects
+                        cache["prediction_positions"] = positions
+                        cache["prediction_logged"] = True
                 last_prediction_positions = positions
             continue
 
