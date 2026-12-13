@@ -316,3 +316,8 @@ _TEMPLATE_NHAN_LE_BAO_MIEN_PHI = "hoat_dong.phuc_loi.le_bao_quoc_van/chua_nhan_l
 _TEMPLATE_DA_NHAN_LE_BAO_MIEN_PHI = "hoat_dong.phuc_loi.le_bao_quoc_van/da_nhan_le_bao_mien_phi"
 _TEMPLATE_TAT_THONG_BAO_NHAN_LE_BAO_MIEN_PHI1 = "hoat_dong.phuc_loi.le_bao_quoc_van/tat_thong_bao_nhan_le_bao1"
 _TEMPLATE_TAT_THONG_BAO_NHAN_LE_BAO_MIEN_PHI2 = "hoat_dong.phuc_loi.le_bao_quoc_van/tat_thong_bao_nhan_le_bao2"
+
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1 = "tranh_ba_the_gioi.du_doan/chon_du_doan1"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2 = "tranh_ba_the_gioi.du_doan/chon_du_doan2"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY = "tranh_ba_the_gioi.du_doan/tro_uy"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY = "tranh_ba_the_gioi.du_doan/da_tro_uy"
