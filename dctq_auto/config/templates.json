@@ -2198,6 +2198,46 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "bang_thanh_long": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Thanh Long",
+          "rect": { "top": 170, "left": 126, "right": 331, "bottom": 215},
+          "search_rect": { "top": 228, "left": 728, "right": 1188, "bottom": 402},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_bach_ho": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Bạch Hổ",
+          "rect": { "top": 242, "left": 161, "right": 302, "bottom": 288},
+          "search_rect": { "top": 228, "left": 728, "right": 1188, "bottom": 402},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_chu_tuoc": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Chu Tước",
+          "rect": { "top": 323, "left": 149, "right": 319, "bottom": 368},
+          "search_rect": { "top": 228, "left": 728, "right": 1188, "bottom": 402},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_huyen_vu": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Huyền Vũ",
+          "rect": { "top": 420, "left": 144, "right": 312, "bottom": 458},
+          "search_rect": { "top": 228, "left": 728, "right": 1188, "bottom": 402},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_ke_tiep": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng kế tiếp",
+          "rect": { "top": 576, "left": 1861, "right": 1886, "bottom": 604},
+          "search_rect": { "top": 541, "left": 1846, "right": 1891, "bottom": 638},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "du_doan": {
           "description": "[Màn hình chính] - [Tranh bá thế giới] - Dự đoán",
           "rect": { "top": 45, "left": 38, "right": 90, "bottom": 93},
