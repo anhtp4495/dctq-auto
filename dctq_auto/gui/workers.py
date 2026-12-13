@@ -46,6 +46,7 @@ class BotWorker(
         self.progress_manager = ProgressManager()
         self._progress_root_id: str | None = None
         self._current_process_ids: dict[str, str] = {}
+        self._regional_ranked_prediction_cache: dict = {}
         self._progress_items_by_key: dict[tuple[str, str], str] = {}
         self._progress_accounts: dict[str, str] = {}
         self._active_progress_account_id: str | None = None
@@ -415,8 +416,11 @@ class BotWorker(
                     ProgressStatus.SUCCESS: "Hoàn tất",
                 }[status]
                 self._set_root_status(status, message)
+            self._regional_ranked_prediction_cache.clear()
 
     def _run_impl(self) -> None:
+        # Cache tọa độ dự đoán chỉ tồn tại trong một lượt chạy worker.
+        self._regional_ranked_prediction_cache = {}
         self._emit_overall_progress(0, 2, "Đang kết nối ADB")
         if not self._wait_if_paused():
             self.log_message.emit("Đã yêu cầu dừng trước khi kết nối ADB.")
