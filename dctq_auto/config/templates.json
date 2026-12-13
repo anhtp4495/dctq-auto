@@ -2232,7 +2232,7 @@
         },
         "bang_ke_tiep": {
           "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng kế tiếp",
-          "rect": { "top": 576, "left": 1861, "right": 1886, "bottom": 604},
+          "rect": { "top": 201, "left": 499, "right": 524, "bottom": 230},
           "search_rect": { "top": 541, "left": 1846, "right": 1891, "bottom": 638},
           "threshold": 0.85,
           "grayscale": false,
