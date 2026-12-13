@@ -2201,7 +2201,7 @@
         "du_doan": {
           "description": "[Màn hình chính] - [Tranh bá thế giới] - Dự đoán",
           "rect": { "top": 45, "left": 38, "right": 90, "bottom": 93},
-          "search_rect": { "top": 194, "left": 81, "right": 1839, "bottom": 967},
+          "search_rect": { "top": 200, "left": 80, "right": 1800, "bottom": 960},
           "threshold": 0.90,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
