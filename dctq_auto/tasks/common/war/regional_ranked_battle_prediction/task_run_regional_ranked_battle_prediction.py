@@ -8,6 +8,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from .polling import RegionalRankedBattlePredictionPoller
@@ -382,7 +385,12 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Đã nhận diện ô dự đoán "
                     f"trong rect mục tiêu và click trung điểm tại ({x}, {y})."
                 )
-                state = "exiting"
+                state = "prediction_result"
+                context["choice_clicked"] = False
+                log(
+                    f"[{account.display_name}] Chuyển nhãn "
+                    "prediction_seen -> prediction_result."
+                )
                 continue
 
             positions = _prediction_positions(
@@ -406,6 +414,36 @@ def run(worker, account, device, log) -> bool:
                         context["target_prediction_rect"] = target_rect
                     target_prediction_logged = True
                 last_prediction_positions = positions
+            continue
+
+        if state == "prediction_result":
+            choice_match = observation["choice_match"]
+            if choice_match is not None:
+                x, y = click_match(device, choice_match)
+                context["choice_clicked"] = True
+                log(
+                    f"[{account.display_name}] Đã nhận diện chon_du_doan2 "
+                    f"(nhóm B) và click trung điểm tại ({x}, {y})."
+                )
+                continue
+
+            tro_uy_match = observation["tro_uy_match"]
+            if tro_uy_match is not None:
+                x, y = click_match(device, tro_uy_match)
+                log(
+                    f"[{account.display_name}] Đã click tro_uy "
+                    f"tại ({x}, {y}); chuyển sang exiting."
+                )
+                state = "exiting"
+                continue
+
+            if observation["da_tro_uy_match"] is not None:
+                log(
+                    f"[{account.display_name}] Đã nhận diện da_tro_uy; "
+                    "chuyển sang exiting."
+                )
+                state = "exiting"
+                continue
             continue
 
         # Nhãn exiting chỉ nhận diện _EXIT_TEMPLATE_LABELS.
