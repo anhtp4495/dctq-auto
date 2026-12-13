@@ -155,7 +155,7 @@ def _log_target_prediction(account, log, matches, config):
             f"[{account.display_name}] Chưa tìm thấy rect của "
             f"Dự đoán {prediction_index} (hiện nhận diện {len(matches)} ô)."
         )
-        return
+        return None
 
     matched = matches[prediction_index - 1]
     rect = (matched.top, matched.left, matched.right, matched.bottom)
@@ -163,6 +163,7 @@ def _log_target_prediction(account, log, matches, config):
         f"[{account.display_name}] Rect cần dự đoán "
         f"(top, left, right, bottom) = {rect}."
     )
+    return rect
 
 
 def run(worker, account, device, log) -> bool:
@@ -374,8 +375,18 @@ def run(worker, account, device, log) -> bool:
                 )
                 continue
 
+            target_match = observation.get("target_match")
+            if target_match is not None:
+                x, y = click_match(device, target_match)
+                log(
+                    f"[{account.display_name}] Đã nhận diện ô dự đoán "
+                    f"trong rect mục tiêu và click trung điểm tại ({x}, {y})."
+                )
+                state = "exiting"
+                continue
+
             positions = _prediction_positions(
-                observation["prediction_matches"]
+                observation.get("prediction_matches", [])
             )
             if positions and positions != last_prediction_positions:
                 if not top_positions_logged:
@@ -385,12 +396,14 @@ def run(worker, account, device, log) -> bool:
                     account, log, positions, top_positions
                 )
                 if not target_prediction_logged:
-                    _log_target_prediction(
+                    target_rect = _log_target_prediction(
                         account,
                         log,
                         observation["prediction_matches"],
                         prediction_config,
                     )
+                    if target_rect is not None:
+                        context["target_prediction_rect"] = target_rect
                     target_prediction_logged = True
                 last_prediction_positions = positions
             continue
