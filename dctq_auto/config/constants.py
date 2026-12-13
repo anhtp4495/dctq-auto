@@ -321,3 +321,4 @@ _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1 = "tranh_ba_the_gioi.du_doan/c
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2 = "tranh_ba_the_gioi.du_doan/chon_du_doan2"
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY = "tranh_ba_the_gioi.du_doan/tro_uy"
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY = "tranh_ba_the_gioi.du_doan/da_tro_uy"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_XAC_NHAN_TRO_UY = "tranh_ba_the_gioi.du_doan/xac_nhan_tro_uy"
