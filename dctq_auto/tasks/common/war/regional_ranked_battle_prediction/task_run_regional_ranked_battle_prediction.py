@@ -70,7 +70,7 @@ def _prediction_groups(x, y, top_positions):
             for rank, position in top_positions.items()
             if rank in ranks and position[1] < y
         ),
-        key=lambda item: y - item[1],
+        key=lambda item: y - item[1][1],
     )[:2]
     below = sorted(
         (
@@ -78,7 +78,7 @@ def _prediction_groups(x, y, top_positions):
             for rank, position in top_positions.items()
             if rank in ranks and position[1] >= y
         ),
-        key=lambda item: item[1] - y,
+        key=lambda item: item[1][1] - y,
     )[:2]
 
     if len(above) != 2 or len(below) != 2:
