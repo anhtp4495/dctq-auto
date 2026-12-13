@@ -1,33 +1,6 @@
 {
   "version": 1,
   "screens": {
-    "login_form": {
-      "source_image": "resources/screens/main/login_form.png",
-      "templates": {
-        "username": {
-          "description": "[Đăng nhập] - Tài khoản",
-          "rect": { "top": 389, "left": 564, "right": 686, "bottom": 413},
-          "search_rect": { "top": 389, "left": 564, "right": 686, "bottom": 413},
-          "threshold": 0.95,
-          "grayscale": false,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "password": {
-          "description": "[Đăng nhập] - Mật khẩu",
-          "rect": { "top": 469, "left": 518, "right": 619, "bottom": 495},
-          "search_rect": { "top": 469, "left": 518, "right": 619, "bottom": 495},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "login": {
-          "description": "[Đăng nhập] - Đăng nhập",
-          "rect": { "top": 586, "left": 889, "right": 1032, "bottom": 613},
-          "search_rect": { "top": 586, "left": 889, "right": 1032, "bottom": 613},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        }
-      }
-    },
     "main": {
       "source_image": "resources/screens/main/man_hinh_chinh.png",
       "templates": {
@@ -1047,6 +1020,25 @@
         "doan_chien": {
           "description": "[Chiến tranh] - Lối vào [Đoàn chiến]",
           "rect": { "top": 447, "left": 449, "right": 596, "bottom": 593},
+          "search_rect": { "top": 269, "left": 305, "right": 1613, "bottom": 887},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh3": {
+      "source_image": "resources/screens/chien_tranh/man_hinh_chinh3.png",
+      "templates": {
+        "quoc_chien": {
+          "description": "[Chiến tranh] - Lối vào [Tranh bá thế giới]",
+          "rect": { "top": 457, "left": 460, "right": 669, "bottom": 632},
+          "search_rect": { "top": 269, "left": 305, "right": 1613, "bottom": 887},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tranh_ba_the_gioi": {
+          "description": "[Chiến tranh] - Lối vào [Tranh bá thế giới]",
+          "rect": { "top": 454, "left": 1335, "right": 1504, "bottom": 626},
           "search_rect": { "top": 269, "left": 305, "right": 1613, "bottom": 887},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
@@ -2189,6 +2181,75 @@
           "description": "[Màn hình chính] - [Sa bàn diễn võ] - Hồi thành",
           "rect": { "top": 205, "left": 621, "right": 667, "bottom": 243},
           "search_rect": { "top": 111, "left": 1652, "right": 1802, "bottom": 271},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "tranh_ba_the_gioi.du_doan": {
+      "source_image": "resources/screens/tranh_ba_the_gioi/main_hinh_chinh.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Lối vào",
+          "rect": { "top": 861, "left": 1383, "right": 1609, "bottom": 924},
+          "search_rect": { "top": 798, "left": 1275, "right": 1701, "bottom": 991},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "du_doan": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Dự đoán",
+          "rect": { "top": 45, "left": 38, "right": 90, "bottom": 93},
+          "search_rect": { "top": 923, "left": 1322, "right": 1572, "bottom": 1050},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_du_doan1": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Dự đoán 1",
+          "rect": { "top": 131, "left": 744, "right": 791, "bottom": 178},
+          "search_rect": { "top": 554, "left": 641, "right": 838, "bottom": 617},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_du_doan2": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Dự đoán 2",
+          "rect": { "top": 131, "left": 744, "right": 791, "bottom": 178},
+          "search_rect": { "top": 551, "left": 1170, "right": 1363, "bottom": 614},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Trợ uy",
+          "rect": { "top": 441, "left": 994, "right": 1173, "bottom": 520},
+          "search_rect": { "top": 826, "left": 822, "right": 1176, "bottom": 970},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Thoát",
+          "rect": { "top": 748, "left": 1060, "right": 1154, "bottom": 795},
+          "search_rect": { "top": 0, "left": 1388, "right": 1639, "bottom": 178},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Trở về",
+          "rect": { "top": 748, "left": 1060, "right": 1154, "bottom": 795},
+          "search_rect": { "top": 0, "left": 0, "right": 441, "bottom": 241},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Hồi thành",
+          "rect": { "top": 34, "left": 1820, "right": 1892, "bottom": 91},
+          "search_rect": { "top": 0, "left": 1626, "right": 1917, "bottom": 244},
           "threshold": 0.85,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
