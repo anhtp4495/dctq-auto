@@ -322,10 +322,8 @@ class CloneTab(QWidget):
         self.clone_regional_ranked_battle_prediction = self._create_step_checkbox(
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN
         )
-        reward_layout.addWidget(self.clone_regional_ranked_battle_prediction)
-
         regional_prediction_row = QHBoxLayout()
-        regional_prediction_row.addSpacing(47)
+        regional_prediction_row.addWidget(self.clone_regional_ranked_battle_prediction)
         regional_prediction_row.addWidget(QLabel("Bảng đấu:"))
         self.clone_regional_ranked_battle_table = QComboBox()
         for table_name in ("Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ"):
