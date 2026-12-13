@@ -83,6 +83,19 @@ class BotWorker(
         self._emit_progress_item(item)
         return True
 
+    def UpdateProcessName(self, process_id: str, name: str, message: str | None = None) -> bool:
+        """Update an existing progress item's visible name and notify the GUI."""
+        item = self.SearchProcessInfo(process_id)
+        if item is None:
+            return False
+
+        changes = {"name": name}
+        if message is not None:
+            changes["message"] = message
+        item = self.progress_manager.update(item.id, **changes)
+        self._emit_progress_item(item)
+        return True
+
     def UpdateProcessStatus(
         self, process_id: str, status: ProgressStatus | str
     ) -> bool:
