@@ -1,5 +1,7 @@
 """Poller nhận diện theo từng nhãn của Tranh Bá Khu Vực - Dự đoán."""
 
+from dataclasses import replace
+
 from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO,
@@ -51,10 +53,10 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
         super().__init__()
         self.templates = get_templates(_ALL_TEMPLATES)
 
-    def _match(self, screen, template_name, context):
+    def _match(self, screen, template_name, context, *, template=None):
         return match(
             screen,
-            self.templates.get(template_name),
+            template if template is not None else self.templates.get(template_name),
             account=context["account"],
             log=context["log"],
         )
@@ -102,6 +104,20 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
             }
 
         if state == "prediction_seen":
+            target_rect = context.get("target_prediction_rect")
+            if target_rect is not None:
+                targeted_template = replace(
+                    self.templates.get(_PREDICTION_TEMPLATE),
+                    search_rect=target_rect,
+                )
+                target_match = self._match(
+                    screen,
+                    _PREDICTION_TEMPLATE,
+                    context,
+                    template=targeted_template,
+                )
+                return {"target_match": target_match}
+
             prediction_matches = match_all(
                 screen,
                 self.templates.get(_PREDICTION_TEMPLATE),
