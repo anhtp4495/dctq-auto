@@ -543,18 +543,18 @@ class MainWindow(QMainWindow):
             table_combo = self.clone_tab.clone_regional_ranked_battle_table
             rank_combo = self.clone_tab.clone_regional_ranked_battle_rank
             mode = self.clone_tab._regional_prediction_mode[0]
-            if mode == "tables":
-                saved_table = self._ui_settings.value("clone/regional_prediction_table")
+            if mode in {"tables", "regional_champion", "world_champion"}:
                 saved_rank = self._ui_settings.value("clone/regional_prediction_rank")
-                table_index = table_combo.findData(saved_table)
                 rank_index = rank_combo.findData(
                     int(saved_rank) if str(saved_rank).isdigit() else saved_rank
                 )
-                table_combo.setCurrentIndex(table_index if table_index >= 0 else 0)
-                # Hạng cũ không còn hợp lệ (Top 16 -> Top 4) thì quay về Top 1.
+                if mode == "tables":
+                    saved_table = self._ui_settings.value("clone/regional_prediction_table")
+                    table_index = table_combo.findData(saved_table)
+                    table_combo.setCurrentIndex(table_index if table_index >= 0 else 0)
+                # Giữ Top đã lưu nếu còn hợp lệ; Top 16 sang giai đoạn Top 4
+                # sẽ tự trở về Top 1 vì rank_index không còn tồn tại.
                 rank_combo.setCurrentIndex(rank_index if rank_index >= 0 else 0)
-            elif mode in {"regional_champion", "world_champion"}:
-                rank_combo.setCurrentIndex(0)
 
     def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
         """Return Clone task toggles keyed by their steps.json IDs."""
