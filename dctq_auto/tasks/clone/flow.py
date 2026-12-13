@@ -21,6 +21,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
+    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_DIEM_DANH,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
@@ -348,6 +349,14 @@ def run_clone_flow_optimize_account(
             finally:
                 self._config = original_config
 
+        def run_state_war(self, account, steps, device, ocr_client, log):
+            """Chạy Quốc chiến bằng polling riêng trong tasks/war/state_war."""
+            from dctq_auto.tasks.war.state_war.task_state_war import (
+                run as run_state_war_task,
+            )
+
+            return run_state_war_task(self, account, steps, device, log)
+
         common_tasks = (
             ("Chiến tranh - Nhận thưởng Đoàn Chiến", run_guild_war_reward, {
                 _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
@@ -365,6 +374,7 @@ def run_clone_flow_optimize_account(
             ("Cửa hàng", run_shop, {_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH}),
             ("Chiến tranh - Giao tranh", run_raid_battle, {_STEP_QUAN_SU_GIAO_TRANH}),
             ("Chiến tranh - Tranh bá", run_ranked_battle, {_STEP_QUAN_SU_TRANH_BA}),
+            ("Quốc chiến", run_state_war, {_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN}),
             ("Tam Quốc Lệnh", run_three_kingdom, {_STEP_NHAN_THUONG_TAM_QUOC_LENH}),
             ("Trưởng Thành", run_maturity, {_STEP_TRUONG_THANH}),
             ("Sự kiện - Sa bàn diễn võ", run_event, {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
