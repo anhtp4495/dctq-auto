@@ -8,6 +8,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY,
@@ -64,8 +65,8 @@ def _log_top_positions(account, log, top_positions):
         )
 
 
-def _prediction_groups(x, y, top_positions):
-    """Chia bốn Top gần ô dự đoán thành hai nhóm trên và dưới."""
+def _prediction_group_ranks(x, y, top_positions):
+    """Trả về Top thuộc du_doan1 (phía trên) và du_doan2 (phía dưới)."""
     ranks = _LEFT_TOPS if x < _RIGHT_COLUMN_THRESHOLD else _RIGHT_TOPS
     above = sorted(
         (
@@ -87,10 +88,64 @@ def _prediction_groups(x, y, top_positions):
     if len(above) != 2 or len(below) != 2:
         return None
 
-    group_a = ", ".join(f"top{rank}" for rank, _ in above)
-    group_b = ", ".join(f"top{rank}" for rank, _ in below)
-    return f"du_doan1: {group_a} | du_doan2: {group_b}"
+    return (
+        tuple(rank for rank, _ in above),
+        tuple(rank for rank, _ in below),
+    )
 
+
+def _prediction_groups(x, y, top_positions):
+    """Tạo nội dung log hai nhóm dự đoán từ tọa độ Top."""
+    groups = _prediction_group_ranks(x, y, top_positions)
+    if groups is None:
+        return None
+
+    group_a, group_b = groups
+    first = ", ".join(f"top{rank}" for rank in group_a)
+    second = ", ".join(f"top{rank}" for rank in group_b)
+    return f"du_doan1: {first} | du_doan2: {second}"
+
+
+def _resolve_target_choice(config, positions, top_positions):
+    """Chọn template dựa trên nhóm chứa Top mục tiêu theo đúng dữ liệu log."""
+    target = _resolve_target_prediction(config)
+    if target is None:
+        return None
+
+    prediction_index, _ = target
+    if len(positions) < prediction_index:
+        return None
+
+    target_rank = None
+    mode = config.get("regional_ranked_battle_prediction_target")
+    if mode == "top64":
+        try:
+            global_rank = int(config.get("regional_ranked_battle_prediction_global_rank"))
+        except (TypeError, ValueError):
+            return None
+        if not 1 <= global_rank <= 64:
+            return None
+        target_rank = (global_rank - 1) % 16 + 1
+    elif mode == "top4":
+        try:
+            target_rank = int(config.get("regional_ranked_battle_prediction_rank"))
+        except (TypeError, ValueError):
+            return None
+
+    if target_rank is None:
+        return None
+
+    x, y = positions[prediction_index - 1]
+    groups = _prediction_group_ranks(x, y, top_positions)
+    if groups is None:
+        return None
+
+    group_a, group_b = groups
+    if target_rank in group_a:
+        return _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1, "du_doan1"
+    if target_rank in group_b:
+        return _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2, "du_doan2"
+    return None
 
 def _log_prediction_positions(account, log, positions, top_positions):
     log(f"[{account.display_name}] Nhận diện {len(positions)} ô dự đoán:")
@@ -397,6 +452,22 @@ def run(worker, account, device, log) -> bool:
                 observation.get("prediction_matches", [])
             )
             if positions and positions != last_prediction_positions:
+                if "choice_template" not in context:
+                    target_choice = _resolve_target_choice(
+                        prediction_config, positions, top_positions
+                    )
+                    if target_choice is not None:
+                        context["choice_template"], choice_label = target_choice
+                        log(
+                            f"[{account.display_name}] Top mục tiêu thuộc "
+                            f"{choice_label}; sẽ chọn {choice_label}."
+                        )
+                    else:
+                        log(
+                            f"[{account.display_name}] Không xác định được "
+                            "du_doan1/du_doan2 chứa Top mục tiêu từ dữ liệu "
+                            "tọa độ; sẽ không click lựa chọn dự đoán."
+                        )
                 if not top_positions_logged:
                     _log_top_positions(account, log, top_positions)
                     top_positions_logged = True
@@ -421,9 +492,14 @@ def run(worker, account, device, log) -> bool:
             if choice_match is not None:
                 x, y = click_match(device, choice_match)
                 context["choice_clicked"] = True
+                choice_label = (
+                    "chon_du_doan1 (du_doan1)"
+                    if context["choice_template"] == _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1
+                    else "chon_du_doan2 (du_doan2)"
+                )
                 log(
-                    f"[{account.display_name}] Đã nhận diện chon_du_doan2 "
-                    f"(du_doan2) và click trung điểm tại ({x}, {y})."
+                    f"[{account.display_name}] Đã nhận diện {choice_label} "
+                    f"và click trung điểm tại ({x}, {y})."
                 )
                 continue
 
