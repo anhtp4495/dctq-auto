@@ -2206,6 +2206,38 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "thanh_phai_chien_dau1": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu",
+          "rect": { "top": 179, "left": 1830, "right": 1881, "bottom": 229},
+          "search_rect": { "top": 41, "left": 1656, "right": 1886, "bottom": 155},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thanh_phai_chien_dau2": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu",
+          "rect": { "top": 171, "left": 1626, "right": 1660, "bottom": 205},
+          "search_rect": { "top": 41, "left": 1656, "right": 1886, "bottom": 155},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hanh_quan_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu - Hành quân",
+          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "search_rect": { "top": 160, "left": 1218, "right": 1842, "bottom": 493},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu - Hành quân",
+          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat": {
           "description": "[Quốc chiến] - Thoát",
           "rect": { "top": 41, "left": 1791, "right": 1841, "bottom": 81},
