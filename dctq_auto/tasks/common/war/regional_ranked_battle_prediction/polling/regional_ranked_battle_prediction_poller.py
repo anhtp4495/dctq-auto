@@ -4,6 +4,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MAIN_TRUONG_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
 )
@@ -18,8 +19,9 @@ _EXIT_TEMPLATES = (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
 )
 _PREDICTION_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN
+_ENTRY_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO
 _MAIN_TEMPLATE = _TEMPLATE_MAIN_TRUONG_THANH
-_ALL_TEMPLATES = (*_EXIT_TEMPLATES, _PREDICTION_TEMPLATE, _MAIN_TEMPLATE)
+_ALL_TEMPLATES = (*_EXIT_TEMPLATES, _ENTRY_TEMPLATE, _PREDICTION_TEMPLATE, _MAIN_TEMPLATE)
 
 
 class RegionalRankedBattlePredictionPoller(BasePoller):
@@ -51,6 +53,13 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
             max_matches=8,
         )
 
+        entry_match = match(
+            screen,
+            self.templates.get(_ENTRY_TEMPLATE),
+            account=context["account"],
+            log=context["log"],
+        )
+
         exit_matches = {}
         for template_name in _EXIT_TEMPLATES:
             result = match(
@@ -75,6 +84,7 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
         return {
             "started": self.started,
             "prediction_matches": prediction_matches,
+            "entry_match": entry_match,
             "exit_matches": exit_matches,
             "main_detected": main_match is not None,
         }
