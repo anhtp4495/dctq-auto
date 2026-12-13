@@ -121,6 +121,9 @@ _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE = "quan_doan_lanh_dia_chien_muu_ke"
 _TEMPLATE_MAIN_CHIEN_TRANH = "main/chien_tranh"
 _TEMPLATE_CHIEN_TRANH_MAN_HINH_CHINH = "chien_tranh/man_hinh_chinh"
 _TEMPLATE_CHIEN_TRANH_MUU_BINH = "chien_tranh/muu_binh"
+_TEMPLATE_CHIEN_TRANH3_TRANH_BA_THE_GIOI = "chien_tranh3/tranh_ba_the_gioi"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO = "tranh_ba_the_gioi.du_doan/loi_vao"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH = "tranh_ba_the_gioi.du_doan/hoi_thanh"
 
 # Template dùng trong quy trình nhận thưởng Đoàn Chiến.
 _TEMPLATE_CHIEN_TRANH2_DOAN_CHIEN = "chien_tranh2/doan_chien"
