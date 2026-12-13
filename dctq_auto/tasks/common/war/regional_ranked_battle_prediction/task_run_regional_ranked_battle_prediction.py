@@ -3,6 +3,7 @@
 from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
 )
@@ -35,6 +36,14 @@ def run(worker, account, device, log) -> bool:
         observation = poller.poll(context)
         if observation is None:
             return False
+
+        entry_match = observation["entry_match"]
+        if entry_match is not None:
+            x, y = click_match(device, entry_match)
+            log(
+                f"[{account.display_name}] Đã click Lối vào dự đoán tại ({x}, {y})."
+            )
+            continue
 
         if observation["started"]:
             positions = tuple(
