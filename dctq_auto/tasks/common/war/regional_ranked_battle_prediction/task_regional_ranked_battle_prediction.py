@@ -171,10 +171,56 @@ def post_regional_ranked_battle_prediction(
     return steps
 
 
+def _update_prediction_progress_message(worker) -> None:
+    """Hiển thị bảng và Top mục tiêu trên dòng tiến trình."""
+    process_id = getattr(worker, "_current_process_ids", {}).get(
+        _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN
+    )
+    if not process_id:
+        return
+
+    config = getattr(worker, "_config", {}) or {}
+    table = config.get("regional_ranked_battle_prediction_table")
+    target_mode = config.get("regional_ranked_battle_prediction_target")
+
+    if target_mode == "top64":
+        try:
+            global_rank = int(
+                config.get("regional_ranked_battle_prediction_global_rank")
+            )
+        except (TypeError, ValueError):
+            global_rank = None
+
+        if global_rank is not None and 1 <= global_rank <= 64:
+            table = table or (
+                "Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ"
+            )[(global_rank - 1) // 16]
+            rank = (global_rank - 1) % 16 + 1
+        else:
+            rank = None
+    else:
+        try:
+            rank = int(
+                config.get("regional_ranked_battle_prediction_rank")
+            )
+        except (TypeError, ValueError):
+            rank = None
+
+    message = "Tranh Bá Khu Vực - Dự đoán"
+    if table and rank is not None:
+        message += f" Bảng {table} Top {rank}"
+    elif rank is not None:
+        message += f" Top {rank}"
+
+    worker.UpdateProcessMessage(process_id, message)
+
+
 def run(worker, account, steps: list[str], device, log) -> list[str]:
     """Điều phối pre, open, run và post của tác vụ dự đoán."""
     if _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN not in steps:
         return steps
+
+    _update_prediction_progress_message(worker)
 
     if not pre_regional_ranked_battle_prediction(steps, log):
         return post_regional_ranked_battle_prediction(steps, log, success=False)
