@@ -1,41 +1,53 @@
-"""Poller nhận diện dự đoán và trạng thái thoát Tranh Bá Khu Vực."""
+"""Poller nhận diện theo từng nhãn của Tranh Bá Khu Vực - Dự đoán."""
 
 from dctq_auto.config.constants import (
-    _TEMPLATE_MAIN_TRUONG_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN,
-    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, match_all, screen_bgr
 from dctq_auto.tasks.common.poller.base_poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
+_ENTRY_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO
+_ENTRY_EXIT_TRIGGER_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT
+_PREDICTION_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN
 _EXIT_TEMPLATES = (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
 )
-_PREDICTION_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN
-_ENTRY_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO
-_MAIN_TEMPLATE = _TEMPLATE_MAIN_TRUONG_THANH
-_ALL_TEMPLATES = (*_EXIT_TEMPLATES, _ENTRY_TEMPLATE, _PREDICTION_TEMPLATE, _MAIN_TEMPLATE)
+_ALL_TEMPLATES = (
+    _ENTRY_TEMPLATE,
+    _ENTRY_EXIT_TRIGGER_TEMPLATE,
+    _PREDICTION_TEMPLATE,
+    *_EXIT_TEMPLATES,
+)
 
 
 class RegionalRankedBattlePredictionPoller(BasePoller):
-    """Chỉ nhận diện; mọi thao tác click do task runner thực hiện."""
+    """Chỉ nhận diện template thuộc nhãn hiện tại; không thực hiện thao tác."""
 
     name = "Tranh Bá Khu Vực - Dự đoán"
 
     def __init__(self):
         super().__init__()
         self.templates = get_templates(_ALL_TEMPLATES)
-        self.started = False
+
+    def _match(self, screen, template_name, context):
+        return match(
+            screen,
+            self.templates.get(template_name),
+            account=context["account"],
+            log=context["log"],
+        )
 
     def check(self, context) -> dict | None:
-        """Quét Dự đoán và các nút thoát, không thực hiện thao tác trên màn hình."""
+        """Chỉ quét nhóm template được quy định cho nhãn hiện tại."""
+        state = context["state"]
         try:
             screen = screen_bgr(context["device"])
         except Exception as exc:
@@ -45,46 +57,40 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
             )
             return None
 
-        prediction_matches = match_all(
-            screen,
-            self.templates.get(_PREDICTION_TEMPLATE),
-            account=context["account"],
-            log=context["log"],
-            max_matches=8,
-        )
-
-        entry_match = match(
-            screen,
-            self.templates.get(_ENTRY_TEMPLATE),
-            account=context["account"],
-            log=context["log"],
-        )
-
-        exit_matches = {}
-        for template_name in _EXIT_TEMPLATES:
-            result = match(
+        if state == "entry":
+            entry_match = self._match(screen, _ENTRY_TEMPLATE, context)
+            prediction_matches = match_all(
                 screen,
-                self.templates.get(template_name),
+                self.templates.get(_PREDICTION_TEMPLATE),
                 account=context["account"],
                 log=context["log"],
+                max_matches=8,
             )
-            if result is not None:
-                exit_matches[template_name] = result
+            exit_trigger_match = self._match(
+                screen, _ENTRY_EXIT_TRIGGER_TEMPLATE, context
+            )
+            return {
+                "entry_match": entry_match,
+                "prediction_matches": prediction_matches,
+                "exit_trigger_match": exit_trigger_match,
+            }
 
-        if prediction_matches or exit_matches:
-            self.started = True
+        if state == "prediction_seen":
+            prediction_matches = match_all(
+                screen,
+                self.templates.get(_PREDICTION_TEMPLATE),
+                account=context["account"],
+                log=context["log"],
+                max_matches=8,
+            )
+            return {"prediction_matches": prediction_matches}
 
-        main_match = match(
-            screen,
-            self.templates.get(_MAIN_TEMPLATE),
-            account=context["account"],
-            log=context["log"],
-        )
+        if state == "exiting":
+            exit_matches = {}
+            for template_name in _EXIT_TEMPLATES:
+                result = self._match(screen, template_name, context)
+                if result is not None:
+                    exit_matches[template_name] = result
+            return {"exit_matches": exit_matches}
 
-        return {
-            "started": self.started,
-            "prediction_matches": prediction_matches,
-            "entry_match": entry_match,
-            "exit_matches": exit_matches,
-            "main_detected": main_match is not None,
-        }
+        raise ValueError(f"Nhãn polling không hợp lệ: {state}")
