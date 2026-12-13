@@ -124,6 +124,8 @@ _TEMPLATE_CHIEN_TRANH_MUU_BINH = "chien_tranh/muu_binh"
 _TEMPLATE_CHIEN_TRANH3_TRANH_BA_THE_GIOI = "chien_tranh3/tranh_ba_the_gioi"
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO = "tranh_ba_the_gioi.du_doan/loi_vao"
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH = "tranh_ba_the_gioi.du_doan/hoi_thanh"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY = "tranh_ba_the_gioi.du_doan/thoat_tro_uy"
+_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT = "tranh_ba_the_gioi.du_doan/thoat"
 
 # Template dùng trong quy trình nhận thưởng Đoàn Chiến.
 _TEMPLATE_CHIEN_TRANH2_DOAN_CHIEN = "chien_tranh2/doan_chien"
