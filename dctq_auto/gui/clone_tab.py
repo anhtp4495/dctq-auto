@@ -323,6 +323,24 @@ class CloneTab(QWidget):
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN
         )
         reward_layout.addWidget(self.clone_regional_ranked_battle_prediction)
+
+        regional_table_row = QHBoxLayout()
+        regional_table_row.addSpacing(47)
+        regional_table_row.addWidget(QLabel("Bảng đấu:"))
+        self.clone_regional_ranked_battle_table = QComboBox()
+        for table_name in ("Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ"):
+            self.clone_regional_ranked_battle_table.addItem(table_name, table_name)
+        regional_table_row.addWidget(self.clone_regional_ranked_battle_table, 1)
+        reward_layout.addLayout(regional_table_row)
+
+        regional_player_row = QHBoxLayout()
+        regional_player_row.addSpacing(47)
+        regional_player_row.addWidget(QLabel("Người chơi dự đoán:"))
+        self.clone_regional_ranked_battle_rank = QComboBox()
+        for rank in range(1, 17):
+            self.clone_regional_ranked_battle_rank.addItem(f"Top {rank}", rank)
+        regional_player_row.addWidget(self.clone_regional_ranked_battle_rank, 1)
+        reward_layout.addLayout(regional_player_row)
         layout.addWidget(reward_group)
 
         donation_group = QGroupBox("Quyên góp")
@@ -471,6 +489,8 @@ class CloneTab(QWidget):
             _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG: self.clone_reward_guild.isChecked(),
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN: self.clone_regional_ranked_battle_prediction.isChecked(),
+            "regional_ranked_battle_prediction_table": self.clone_regional_ranked_battle_table.currentData(),
+            "regional_ranked_battle_prediction_rank": self.clone_regional_ranked_battle_rank.currentData(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU: self.clone_war_guild_defense_reinforcement.isChecked(),
             _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE: self.clone_guild_territory_war_tactics.isChecked(),
             _STEP_NHAN_THUONG_TAM_QUOC_LENH: self.clone_reward_tam_quoc_lenh.isChecked(),
