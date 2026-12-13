@@ -292,15 +292,12 @@ def run_clone_flow_optimize_account(
 
         def run_guild_war_reward(self, account, steps, device, ocr_client, log):
             """Nhận thưởng Đoàn Chiến bằng Template Matching."""
-            return run_war_guild(self, account, steps, device, log)
-
-        def run_regional_ranked_battle_prediction(self, account, steps, device, ocr_client, log):
-            """Chạy Tranh Bá Khu Vực - Dự đoán."""
+            remaining_steps = run_war_guild(self, account, steps, device, log)
             from dctq_auto.tasks.common.war.regional_ranked_battle_prediction.task_regional_ranked_battle_prediction import (
                 run as run_regional_prediction,
             )
 
-            return run_regional_prediction(self, account, steps, device, log)
+            return run_regional_prediction(self, account, remaining_steps, device, log)
 
         def run_raid_battle(self, account, steps, device, ocr_client, log):
             """Chạy Giao Tranh bằng cấu hình BattleConfig của Clone Optimize."""
