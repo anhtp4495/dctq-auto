@@ -2188,7 +2188,7 @@
       }
     },
     "chien_tranh.quoc_chien": {
-      "source_image": "resources/screens/quoc_chien/main_hinh_chinh.png",
+      "source_image": "resources/screens/quoc_chien/man_hinh_chinh.png",
       "templates": {
         "loi_vao": {
           "description": "[Quốc chiến] - Lối vào",
