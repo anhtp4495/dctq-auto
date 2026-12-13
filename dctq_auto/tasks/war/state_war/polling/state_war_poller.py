@@ -1,0 +1,96 @@
+"""Poller chỉ nhận diện trạng thái của luồng Quốc chiến."""
+
+from dctq_auto.config.constants import (
+    _TEMPLATE_MAIN_TRUONG_THANH,
+    _TEMPLATE_QUOC_CHIEN_LOI_VAO,
+    _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
+    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
+    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
+    _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_THOAT,
+    _TEMPLATE_QUOC_CHIEN_HOI_THANH,
+)
+from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
+from dctq_auto.tasks.common.poller.base_poller import BasePoller
+from dctq_auto.vision.template_store import get_templates
+
+
+_BATTLE_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
+    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
+    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
+    _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
+)
+_EXIT_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_THOAT,
+    _TEMPLATE_QUOC_CHIEN_HOI_THANH,
+)
+_ALL_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_LOI_VAO,
+    *_BATTLE_TEMPLATES,
+    *_EXIT_TEMPLATES,
+    _TEMPLATE_MAIN_TRUONG_THANH,
+)
+
+
+class StateWarPoller(BasePoller):
+    """Chỉ quét template thuộc state hiện tại; không click hay điều phối."""
+
+    name = "Quốc chiến"
+
+    def __init__(self):
+        super().__init__()
+        self.templates = get_templates(_ALL_TEMPLATES)
+
+    def _match(self, screen, template_name, context):
+        return match(
+            screen,
+            self.templates.get(template_name),
+            account=context["account"],
+            log=context["log"],
+        )
+
+    def check(self, context) -> dict | None:
+        state = context["state"]
+        try:
+            screen = screen_bgr(context["device"])
+        except Exception as exc:
+            context["log"](
+                f"[{context['account'].display_name}] "
+                f"Không chụp được màn hình Quốc chiến: {exc}"
+            )
+            return None
+
+        if state == "entry":
+            # Thoát cùng màn hình nhưng chỉ xử lý trong state exiting.
+            return {
+                "entry_match": self._match(
+                    screen, _TEMPLATE_QUOC_CHIEN_LOI_VAO, context
+                )
+            }
+
+        if state == "battle":
+            battle_matches = {}
+            for template_name in _BATTLE_TEMPLATES:
+                found = self._match(screen, template_name, context)
+                if found is not None:
+                    battle_matches[template_name] = found
+            return {"battle_matches": battle_matches}
+
+        if state == "exiting":
+            exit_matches = {}
+            for template_name in _EXIT_TEMPLATES:
+                found = self._match(screen, template_name, context)
+                if found is not None:
+                    exit_matches[template_name] = found
+            main_match = self._match(
+                screen, _TEMPLATE_MAIN_TRUONG_THANH, context
+            )
+            return {
+                "exit_matches": exit_matches,
+                "main_match": main_match,
+            }
+
+        raise ValueError(f"Nhãn polling Quốc chiến không hợp lệ: {state}")
