@@ -2,6 +2,7 @@
 
 import time
 
+from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
@@ -14,6 +15,10 @@ from .polling import RegionalRankedBattlePredictionPoller
 
 _ENTRY_MISSING_LIMIT = 3
 _PREDICTION_TIMEOUT = 120
+_TOP_COORDINATE_SCREEN = "tranh_ba_the_gioi.du_doan"
+_LEFT_TOPS = tuple(range(1, 9))
+_RIGHT_TOPS = tuple(range(9, 17))
+_RIGHT_COLUMN_THRESHOLD = (391 + 1520) / 2
 
 _EXIT_TEMPLATE_LABELS = {
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY: "Thoát Trợ Uy",
@@ -32,12 +37,66 @@ def _prediction_positions(matches):
     )
 
 
-def _log_prediction_positions(account, log, positions):
-    log(
-        f"[{account.display_name}] Nhận diện {len(positions)} ô dự đoán:"
-    )
+def _load_top_positions():
+    """Đọc tọa độ tâm của Top 1–16 từ button_positions.json."""
+    positions = ButtonPositions()
+    return {
+        rank: positions.get(_TOP_COORDINATE_SCREEN, f"top_{rank}")
+        for rank in range(1, 17)
+    }
+
+
+def _log_top_positions(account, log, top_positions):
+    """Ghi tọa độ Top theo hai cột trái/phải."""
+    log(f"[{account.display_name}] Nhận diện 16 top dự đoán:")
+    for left_rank, right_rank in zip(_LEFT_TOPS, _RIGHT_TOPS):
+        left_x, left_y = top_positions[left_rank]
+        right_x, right_y = top_positions[right_rank]
+        log(
+            f"[{account.display_name}] "
+            f"top{left_rank} ({left_x}; {left_y})"
+            f"                 "
+            f"top{right_rank} ({right_x}; {right_y})"
+        )
+
+
+def _prediction_groups(x, y, top_positions):
+    """Chia bốn Top gần ô dự đoán thành hai nhóm trên và dưới."""
+    ranks = _LEFT_TOPS if x < _RIGHT_COLUMN_THRESHOLD else _RIGHT_TOPS
+    above = sorted(
+        (
+            (rank, position)
+            for rank, position in top_positions.items()
+            if rank in ranks and position[1] < y
+        ),
+        key=lambda item: y - item[1],
+    )[:2]
+    below = sorted(
+        (
+            (rank, position)
+            for rank, position in top_positions.items()
+            if rank in ranks and position[1] >= y
+        ),
+        key=lambda item: item[1] - y,
+    )[:2]
+
+    if len(above) != 2 or len(below) != 2:
+        return None
+
+    group_a = ", ".join(f"top{rank}" for rank, _ in above)
+    group_b = ", ".join(f"top{rank}" for rank, _ in below)
+    return f"nhóm A: {group_a} | nhóm B: {group_b}"
+
+
+def _log_prediction_positions(account, log, positions, top_positions):
+    log(f"[{account.display_name}] Nhận diện {len(positions)} ô dự đoán:")
     for index, (x, y) in enumerate(positions, start=1):
-        log(f"[{account.display_name}] Dự đoán {index} ({x}; {y})")
+        groups = _prediction_groups(x, y, top_positions)
+        suffix = f" {groups}" if groups else ""
+        log(
+            f"[{account.display_name}] "
+            f"Dự đoán {index} ({x}; {y}){suffix}"
+        )
 
 
 def run(worker, account, device, log) -> bool:
@@ -58,6 +117,8 @@ def run(worker, account, device, log) -> bool:
     missing_entry_scans = 0
     prediction_started_at = None
     last_prediction_positions = None
+    top_positions = _load_top_positions()
+    top_positions_logged = False
 
     while True:
         if state != context["state"]:
@@ -116,7 +177,12 @@ def run(worker, account, device, log) -> bool:
                 observation["prediction_matches"]
             )
             if positions and positions != last_prediction_positions:
-                _log_prediction_positions(account, log, positions)
+                if not top_positions_logged:
+                    _log_top_positions(account, log, top_positions)
+                    top_positions_logged = True
+                _log_prediction_positions(
+                    account, log, positions, top_positions
+                )
                 last_prediction_positions = positions
             continue
 
