@@ -539,6 +539,23 @@ class MainWindow(QMainWindow):
                     value = self._ui_settings.value(key)
                     widget.setChecked(str(value).lower() in {"true", "1", "yes"})
 
+            # Xác định giai đoạn theo ngày hiện tại trước khi khôi phục lựa chọn.
+            table_combo = self.clone_tab.clone_regional_ranked_battle_table
+            rank_combo = self.clone_tab.clone_regional_ranked_battle_rank
+            mode = self.clone_tab._regional_prediction_mode[0]
+            if mode == "tables":
+                saved_table = self._ui_settings.value("clone/regional_prediction_table")
+                saved_rank = self._ui_settings.value("clone/regional_prediction_rank")
+                table_index = table_combo.findData(saved_table)
+                rank_index = rank_combo.findData(
+                    int(saved_rank) if str(saved_rank).isdigit() else saved_rank
+                )
+                table_combo.setCurrentIndex(table_index if table_index >= 0 else 0)
+                # Hạng cũ không còn hợp lệ (Top 16 -> Top 4) thì quay về Top 1.
+                rank_combo.setCurrentIndex(rank_index if rank_index >= 0 else 0)
+            elif mode in {"regional_champion", "world_champion"}:
+                rank_combo.setCurrentIndex(0)
+
     def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
         """Return Clone task toggles keyed by their steps.json IDs."""
         if not hasattr(self, "clone_tab"):
@@ -561,6 +578,13 @@ class MainWindow(QMainWindow):
                 widget.editingFinished.connect(self._save_settings)
         for widget in self._clone_settings_widgets().values():
             widget.toggled.connect(self._save_settings)
+        if hasattr(self, "clone_tab"):
+            self.clone_tab.clone_regional_ranked_battle_table.currentIndexChanged.connect(
+                self._save_settings
+            )
+            self.clone_tab.clone_regional_ranked_battle_rank.currentIndexChanged.connect(
+                self._save_settings
+            )
 
     def _save_settings(self, *_args) -> None:
         for name, widget in self._settings_widgets().items():
@@ -588,6 +612,14 @@ class MainWindow(QMainWindow):
             )
             for step_id, widget in self._clone_settings_widgets().items():
                 self._ui_settings.setValue(f"clone/controls/{step_id}", widget.isChecked())
+            self._ui_settings.setValue(
+                "clone/regional_prediction_table",
+                self.clone_tab.clone_regional_ranked_battle_table.currentData()
+            )
+            self._ui_settings.setValue(
+                "clone/regional_prediction_rank",
+                self.clone_tab.clone_regional_ranked_battle_rank.currentData()
+            )
         self._ui_settings.sync()
 
     def closeEvent(self, event) -> None:
