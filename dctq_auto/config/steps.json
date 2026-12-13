@@ -70,6 +70,11 @@
     "priority": 10401
   },
   {
+    "id": "chien_tranh_tranh_ba_khu_vuc_du_doan",
+    "display_name": "Tranh Bá Khu Vực - Dự đoán",
+    "priority": 10450
+  },
+  {
     "id": "su_kien_dong_ngo_mat_kho",
     "display_name": "Sự kiện - Đông Ngô mật khố",
     "priority": 10450
