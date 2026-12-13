@@ -31,6 +31,7 @@ def run(worker, account, device, log) -> bool:
         ),
     }
     last_prediction_positions = None
+    prediction_seen = False
 
     while True:
         observation = poller.poll(context)
@@ -53,6 +54,9 @@ def run(worker, account, device, log) -> bool:
                 )
                 for item in observation["prediction_matches"]
             )
+            if positions:
+                prediction_seen = True
+
             if positions and positions != last_prediction_positions:
                 log(
                     f"[{account.display_name}] Nhận diện "
@@ -66,7 +70,7 @@ def run(worker, account, device, log) -> bool:
                 last_prediction_positions = positions
 
         exit_matches = observation["exit_matches"]
-        if exit_matches:
+        if prediction_seen and exit_matches:
             for template_name in (
                 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
                 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
