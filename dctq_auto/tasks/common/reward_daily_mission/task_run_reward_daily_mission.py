@@ -122,6 +122,12 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
             continue
 
         if poller.stage == "wait_main":
+            found_exit_other = observation.get("exit_other")
+            if found_exit_other is not None:
+                x, y = click_match(device, found_exit_other)
+                log(f"[{account.display_name}] [Nhiệm vụ hằng ngày] Click Thoát màn hình khác tại ({x}, {y}).")
+                continue
+
             if observation.get("main_entry") is None:
                 continue
             log(
