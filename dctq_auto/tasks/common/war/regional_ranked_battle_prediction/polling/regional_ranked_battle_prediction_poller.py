@@ -85,13 +85,29 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
 
         if state == "entry":
             entry_match = self._match(screen, _ENTRY_TEMPLATE, context)
-            prediction_matches = match_all(
-                screen,
-                self.templates.get(_PREDICTION_TEMPLATE),
-                account=context["account"],
-                log=context["log"],
-                max_matches=8,
-            )
+            cached_target_rect = context.get("target_prediction_rect")
+            if cached_target_rect is not None:
+                targeted_template = replace(
+                    self.templates.get(_PREDICTION_TEMPLATE),
+                    search_rect=cached_target_rect,
+                )
+                cached_target_match = self._match(
+                    screen,
+                    _PREDICTION_TEMPLATE,
+                    context,
+                    template=targeted_template,
+                )
+                prediction_matches = (
+                    [cached_target_match] if cached_target_match is not None else []
+                )
+            else:
+                prediction_matches = match_all(
+                    screen,
+                    self.templates.get(_PREDICTION_TEMPLATE),
+                    account=context["account"],
+                    log=context["log"],
+                    max_matches=8,
+                )
             exit_trigger_match = self._match(
                 screen, _ENTRY_EXIT_TRIGGER_TEMPLATE, context
             )
