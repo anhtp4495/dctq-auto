@@ -29,6 +29,7 @@ from .polling import StateWarPoller
 _POLL_INTERVAL = 0.3
 _OPEN_MAX_TRIES = 60
 _STATE_TIMEOUT = 120
+_MARCHING_TIMEOUT = 60
 _ENTRY_TEMPLATE_NAMES = (
     _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,
     _TEMPLATE_QUOC_CHIEN_LOI_VAO,
@@ -112,7 +113,7 @@ def open_state_war(worker, account, device, log) -> bool:
 
 
 def run(worker, account, device, log) -> bool:
-    """Chạy state machine entry -> battle -> exiting."""
+    """Chạy state machine entry -> marching -> exiting."""
     poller = StateWarPoller()
     context = {
         "worker": worker,
@@ -126,11 +127,20 @@ def run(worker, account, device, log) -> bool:
     }
     state = "entry"
     state_started_at = time.monotonic()
-    empty_battle_scans = 0
-    clicked_battle_actions = set()
+    clicked_marching_actions = set()
 
     while True:
-        if time.monotonic() - state_started_at >= _STATE_TIMEOUT:
+        state_timeout = _MARCHING_TIMEOUT if state == "marching" else _STATE_TIMEOUT
+        if time.monotonic() - state_started_at >= state_timeout:
+            if state == "marching":
+                state = "exiting"
+                state_started_at = time.monotonic()
+                context["state"] = state
+                log(
+                    f"[{account.display_name}] State marching hết thời gian chờ "
+                    f"{_MARCHING_TIMEOUT}s; chuyển sang exiting."
+                )
+                continue
             log(f"[{account.display_name}] State Quốc chiến '{state}' hết thời gian chờ.")
             return False
 
@@ -144,43 +154,33 @@ def run(worker, account, device, log) -> bool:
                 continue
             x, y = click_match(device, entry_match)
             log(f"[{account.display_name}] Đã click Lối vào Quốc chiến tại ({x}, {y}).")
-            state = "battle"
+            state = "marching"
             state_started_at = time.monotonic()
             context["state"] = state
             continue
 
-        if state == "battle":
-            battle_matches = observation["battle_matches"]
+        if state == "marching":
+            marching_matches = observation["marching_matches"]
             selected = next(
                 (
                     (template_name, found)
-                    for template_name, found in battle_matches.items()
-                    if template_name not in clicked_battle_actions
+                    for template_name, found in marching_matches.items()
+                    if template_name not in clicked_marching_actions
                 ),
                 None,
             )
             if selected is not None:
                 template_name, found = selected
                 x, y = click_match(device, found)
-                clicked_battle_actions.add(template_name)
-                empty_battle_scans = 0
+                clicked_marching_actions.add(template_name)
                 log(
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[template_name]}; "
                     f"đã click trung điểm ({x}, {y})."
                 )
                 continue
 
-            if battle_matches:
-                # Template đã click vẫn còn trên màn hình: không click lặp vô hạn.
-                empty_battle_scans += 1
-            else:
-                empty_battle_scans += 1
-
-            if empty_battle_scans >= 3:
-                state = "exiting"
-                state_started_at = time.monotonic()
-                context["state"] = state
-                log(f"[{account.display_name}] Không còn thao tác Quốc chiến; chuyển sang exiting.")
+            # Tiếp tục chờ trong suốt timeout 60 giây, kể cả khi chưa thấy
+            # template hoặc các template đã xử lý vẫn còn trên màn hình.
             continue
 
         if state == "exiting":
