@@ -2270,6 +2270,14 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "da_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Đã trợ uy",
+          "rect": { "top": 273, "left": 1196, "right": 1297, "bottom": 306},
+          "search_rect": { "top": 880, "left": 750, "right": 1238, "bottom": 937},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat_tro_uy": {
           "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Thoát",
           "rect": { "top": 748, "left": 1060, "right": 1154, "bottom": 795},
