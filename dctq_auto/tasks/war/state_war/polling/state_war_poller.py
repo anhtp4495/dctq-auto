@@ -71,13 +71,13 @@ class StateWarPoller(BasePoller):
                 )
             }
 
-        if state == "battle":
-            battle_matches = {}
+        if state == "marching":
+            marching_matches = {}
             for template_name in _BATTLE_TEMPLATES:
                 found = self._match(screen, template_name, context)
                 if found is not None:
-                    battle_matches[template_name] = found
-            return {"battle_matches": battle_matches}
+                    marching_matches[template_name] = found
+            return {"marching_matches": marching_matches}
 
         if state == "exiting":
             exit_matches = {}
