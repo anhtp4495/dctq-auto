@@ -554,8 +554,13 @@ class CloneTab(QWidget):
             _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG: self.clone_reward_guild.isChecked(),
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN: self.clone_regional_ranked_battle_prediction.isChecked(),
-            "regional_ranked_battle_prediction_table": self.clone_regional_ranked_battle_table.currentData(),
-            "regional_ranked_battle_prediction_rank": self.clone_regional_ranked_battle_rank.currentData(),
+            "regional_ranked_battle_prediction_target": (
+                "top64" if self._regional_prediction_mode[0] == "tables"
+                else "top4" if self._regional_prediction_mode[0] in {
+                    "regional_champion", "world_champion"
+                }
+                else None
+            ),
             _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU: self.clone_war_guild_defense_reinforcement.isChecked(),
             _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE: self.clone_guild_territory_war_tactics.isChecked(),
             _STEP_NHAN_THUONG_TAM_QUOC_LENH: self.clone_reward_tam_quoc_lenh.isChecked(),
