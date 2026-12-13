@@ -324,23 +324,20 @@ class CloneTab(QWidget):
         )
         reward_layout.addWidget(self.clone_regional_ranked_battle_prediction)
 
-        regional_table_row = QHBoxLayout()
-        regional_table_row.addSpacing(47)
-        regional_table_row.addWidget(QLabel("Bảng đấu:"))
+        regional_prediction_row = QHBoxLayout()
+        regional_prediction_row.addSpacing(47)
+        regional_prediction_row.addWidget(QLabel("Bảng đấu:"))
         self.clone_regional_ranked_battle_table = QComboBox()
         for table_name in ("Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ"):
             self.clone_regional_ranked_battle_table.addItem(table_name, table_name)
-        regional_table_row.addWidget(self.clone_regional_ranked_battle_table, 1)
-        reward_layout.addLayout(regional_table_row)
-
-        regional_player_row = QHBoxLayout()
-        regional_player_row.addSpacing(47)
-        regional_player_row.addWidget(QLabel("Người chơi dự đoán:"))
+        regional_prediction_row.addWidget(self.clone_regional_ranked_battle_table)
+        regional_prediction_row.addWidget(QLabel("Người chơi:"))
         self.clone_regional_ranked_battle_rank = QComboBox()
         for rank in range(1, 17):
             self.clone_regional_ranked_battle_rank.addItem(f"Top {rank}", rank)
-        regional_player_row.addWidget(self.clone_regional_ranked_battle_rank, 1)
-        reward_layout.addLayout(regional_player_row)
+        regional_prediction_row.addWidget(self.clone_regional_ranked_battle_rank)
+        regional_prediction_row.addStretch(1)
+        reward_layout.addLayout(regional_prediction_row)
         layout.addWidget(reward_group)
 
         donation_group = QGroupBox("Quyên góp")
