@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QDate, Qt, QTimer
 from PySide6.QtWidgets import (
     QFileDialog,
     QCheckBox,
@@ -338,6 +338,15 @@ class CloneTab(QWidget):
         reward_layout.addLayout(regional_prediction_row)
         layout.addWidget(reward_group)
 
+        self._regional_prediction_mode = None
+        self._update_regional_prediction_options()
+        self._regional_prediction_timer = QTimer(self)
+        self._regional_prediction_timer.setInterval(60_000)
+        self._regional_prediction_timer.timeout.connect(
+            self._update_regional_prediction_options
+        )
+        self._regional_prediction_timer.start()
+
         donation_group = QGroupBox("Quyên góp")
         donation_layout = QVBoxLayout(donation_group)
         self.clone_war_guild_defense_reinforcement = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU)
@@ -352,6 +361,67 @@ class CloneTab(QWidget):
         page.setMinimumWidth(layout.minimumSize().width())
         scroll_area.setWidget(page)
         outer_layout.addWidget(scroll_area)
+
+    def _update_regional_prediction_options(self) -> None:
+        """Update prediction choices based on the current month and day."""
+        today = QDate.currentDate()
+        month = today.month()
+        day = today.day()
+
+        if month % 2 == 0:
+            if 11 <= day <= 18:
+                mode = ("tables", 16)
+            elif 19 <= day <= 21:
+                mode = ("regional_champion", 4)
+            else:
+                mode = ("disabled", 0)
+        else:
+            if 4 <= day <= 11:
+                mode = ("tables", 16)
+            elif 12 <= day <= 15:
+                mode = ("world_champion", 4)
+            else:
+                mode = ("disabled", 0)
+
+        if mode == self._regional_prediction_mode:
+            return
+        self._regional_prediction_mode = mode
+
+        table_combo = self.clone_regional_ranked_battle_table
+        rank_combo = self.clone_regional_ranked_battle_rank
+        table_combo.blockSignals(True)
+        rank_combo.blockSignals(True)
+        table_combo.clear()
+        rank_combo.clear()
+
+        mode_name, rank_count = mode
+        if mode_name == "tables":
+            for table_name in ("Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ"):
+                table_combo.addItem(table_name, table_name)
+            table_combo.setEnabled(True)
+            table_combo.setToolTip("Chọn một trong bốn bảng đấu.")
+        elif mode_name == "regional_champion":
+            table_combo.addItem("Quán quân khu vực", "regional_champion")
+            table_combo.setEnabled(False)
+            table_combo.setToolTip("Tự động chọn Quán quân khu vực trong tháng chẵn.")
+        elif mode_name == "world_champion":
+            table_combo.addItem("Quán quân thế giới", "world_champion")
+            table_combo.setEnabled(False)
+            table_combo.setToolTip("Tự động chọn Quán quân thế giới trong tháng lẻ.")
+        else:
+            table_combo.addItem("Không trong thời gian dự đoán", "")
+            table_combo.setEnabled(False)
+            table_combo.setToolTip("Chỉ mở lựa chọn trong thời gian diễn ra dự đoán.")
+
+        for rank in range(1, rank_count + 1):
+            rank_combo.addItem(f"Top {rank}", rank)
+        rank_combo.setEnabled(rank_count > 0)
+        rank_combo.setToolTip(
+            f"Chọn thứ hạng cần dự đoán (Top 1–{rank_count})."
+            if rank_count else "Ngoài thời gian dự đoán."
+        )
+        table_combo.blockSignals(False)
+        rank_combo.blockSignals(False)
 
     def _create_step_checkbox(self, step_id: str) -> QCheckBox:
         """Create a Clone task checkbox using metadata from steps.json."""
