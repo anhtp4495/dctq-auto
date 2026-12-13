@@ -212,7 +212,7 @@ def _update_prediction_progress_message(worker) -> None:
     elif rank is not None:
         message += f" Top {rank}"
 
-    worker.UpdateProcessName(process_id, message, message)
+    worker.UpdateProcessMessage(process_id, message)
 
 
 def run(worker, account, steps: list[str], device, log) -> list[str]:
