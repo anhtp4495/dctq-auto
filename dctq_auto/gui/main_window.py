@@ -544,16 +544,26 @@ class MainWindow(QMainWindow):
             rank_combo = self.clone_tab.clone_regional_ranked_battle_rank
             mode = self.clone_tab._regional_prediction_mode[0]
             if mode in {"tables", "regional_champion", "world_champion"}:
-                saved_rank = self._ui_settings.value("clone/regional_prediction_rank")
-                rank_index = rank_combo.findData(
-                    int(saved_rank) if str(saved_rank).isdigit() else saved_rank
+                saved_global_rank = self._ui_settings.value(
+                    "clone/regional_prediction_global_rank"
                 )
-                if mode == "tables":
-                    saved_table = self._ui_settings.value("clone/regional_prediction_table")
-                    table_index = table_combo.findData(saved_table)
-                    table_combo.setCurrentIndex(table_index if table_index >= 0 else 0)
-                # Giữ Top đã lưu nếu còn hợp lệ; Top 16 sang giai đoạn Top 4
-                # sẽ tự trở về Top 1 vì rank_index không còn tồn tại.
+                try:
+                    saved_global_rank = int(saved_global_rank)
+                except (TypeError, ValueError):
+                    saved_global_rank = 1
+
+                if mode == "tables" and 1 <= saved_global_rank <= 64:
+                    table_index = (saved_global_rank - 1) // 16
+                    local_rank = (saved_global_rank - 1) % 16 + 1
+                    table_combo.setCurrentIndex(table_index)
+                    rank_index = rank_combo.findData(local_rank)
+                elif mode in {"regional_champion", "world_champion"} and 1 <= saved_global_rank <= 4:
+                    rank_index = rank_combo.findData(saved_global_rank)
+                else:
+                    rank_index = 0
+
+                # Khôi phục từ thứ hạng tổng; nếu không hợp lệ ở giai đoạn
+                # hiện tại thì mặc định Top 1.
                 rank_combo.setCurrentIndex(rank_index if rank_index >= 0 else 0)
 
     def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
@@ -612,14 +622,23 @@ class MainWindow(QMainWindow):
             )
             for step_id, widget in self._clone_settings_widgets().items():
                 self._ui_settings.setValue(f"clone/controls/{step_id}", widget.isChecked())
-            self._ui_settings.setValue(
-                "clone/regional_prediction_table",
-                self.clone_tab.clone_regional_ranked_battle_table.currentData()
-            )
-            self._ui_settings.setValue(
-                "clone/regional_prediction_rank",
-                self.clone_tab.clone_regional_ranked_battle_rank.currentData()
-            )
+            mode = self.clone_tab._regional_prediction_mode[0]
+            if mode == "tables":
+                global_rank = self.clone_tab.current_config().get(
+                    "regional_ranked_battle_prediction_global_rank"
+                )
+            elif mode in {"regional_champion", "world_champion"}:
+                global_rank = self.clone_tab.clone_regional_ranked_battle_rank.currentData()
+            else:
+                global_rank = None
+
+            if global_rank is not None:
+                self._ui_settings.setValue(
+                    "clone/regional_prediction_global_rank", global_rank
+                )
+            # Xóa các khóa cũ từng lưu riêng bảng và Top.
+            self._ui_settings.remove("clone/regional_prediction_table")
+            self._ui_settings.remove("clone/regional_prediction_rank")
         self._ui_settings.sync()
 
     def closeEvent(self, event) -> None:
