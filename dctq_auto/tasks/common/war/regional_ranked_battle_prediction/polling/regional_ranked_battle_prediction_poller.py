@@ -13,6 +13,8 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_CHU_TUOC,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_HUYEN_VU,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_KE_TIEP,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY,
@@ -135,12 +137,9 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
 
         if state == "prediction_result":
             choice_match = None
-            if not context.get("choice_clicked", False):
-                choice_match = self._match(
-                    screen,
-                    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
-                    context,
-                )
+            choice_template = context.get("choice_template")
+            if not context.get("choice_clicked", False) and choice_template:
+                choice_match = self._match(screen, choice_template, context)
             tro_uy_match = self._match(
                 screen, _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY, context
             )
