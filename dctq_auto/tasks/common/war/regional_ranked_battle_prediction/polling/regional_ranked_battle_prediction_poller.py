@@ -6,6 +6,11 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_THANH_LONG,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_BACH_HO,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_CHU_TUOC,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_HUYEN_VU,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_KE_TIEP,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, match_all, screen_bgr
 from dctq_auto.tasks.common.poller.base_poller import BasePoller
@@ -15,6 +20,13 @@ from dctq_auto.vision.template_store import get_templates
 _ENTRY_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_LOI_VAO
 _ENTRY_EXIT_TRIGGER_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT
 _PREDICTION_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN
+_TABLE_TEMPLATES = {
+    "Thanh Long": _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_THANH_LONG,
+    "Bạch Hổ": _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_BACH_HO,
+    "Chu Tước": _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_CHU_TUOC,
+    "Huyền Vũ": _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_HUYEN_VU,
+}
+_NEXT_TABLE_TEMPLATE = _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_KE_TIEP
 _EXIT_TEMPLATES = (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
@@ -25,6 +37,8 @@ _ALL_TEMPLATES = (
     _ENTRY_EXIT_TRIGGER_TEMPLATE,
     _PREDICTION_TEMPLATE,
     *_EXIT_TEMPLATES,
+    *_TABLE_TEMPLATES.values(),
+    _NEXT_TABLE_TEMPLATE,
 )
 
 
@@ -73,6 +87,18 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
                 "entry_match": entry_match,
                 "prediction_matches": prediction_matches,
                 "exit_trigger_match": exit_trigger_match,
+            }
+
+        if state == "table_selection":
+            table_matches = {}
+            for table_name, template_name in _TABLE_TEMPLATES.items():
+                result = self._match(screen, template_name, context)
+                if result is not None:
+                    table_matches[table_name] = result
+            next_match = self._match(screen, _NEXT_TABLE_TEMPLATE, context)
+            return {
+                "table_matches": table_matches,
+                "next_match": next_match,
             }
 
         if state == "prediction_seen":
