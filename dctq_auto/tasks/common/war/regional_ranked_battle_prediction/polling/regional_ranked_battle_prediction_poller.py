@@ -17,6 +17,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_XAC_NHAN_TRO_UY,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, match_all, screen_bgr
 from dctq_auto.tasks.common.poller.base_poller import BasePoller
@@ -49,6 +50,7 @@ _ALL_TEMPLATES = (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_XAC_NHAN_TRO_UY,
 )
 
 
@@ -146,10 +148,16 @@ class RegionalRankedBattlePredictionPoller(BasePoller):
             da_tro_uy_match = self._match(
                 screen, _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY, context
             )
+            xac_nhan_tro_uy_match = self._match(
+                screen,
+                _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_XAC_NHAN_TRO_UY,
+                context,
+            )
             return {
                 "choice_match": choice_match,
                 "tro_uy_match": tro_uy_match,
                 "da_tro_uy_match": da_tro_uy_match,
+                "xac_nhan_tro_uy_match": xac_nhan_tro_uy_match,
             }
 
         if state == "exiting":
