@@ -198,6 +198,8 @@ def run(worker, account, device, log) -> bool:
         if 1 <= global_rank <= 64:
             target_table = ("Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ")[(global_rank - 1) // 16]
     table_next_clicks = 0
+    pending_table_name = None
+    unchanged_table_scans = 0
     table_selection_started_at = None
 
     while True:
@@ -290,6 +292,39 @@ def run(worker, account, device, log) -> bool:
                 continue
 
             table_matches = observation["table_matches"]
+            current_table = next(iter(table_matches), None)
+
+            # Chỉ tính một lần chuyển bảng sau khi xác nhận bảng đã đổi,
+            # hoặc sau 3 lần quét liên tiếp vẫn ở bảng cũ.
+            if pending_table_name is not None and current_table is not None:
+                if current_table != pending_table_name:
+                    table_next_clicks += 1
+                    log(
+                        f"[{account.display_name}] Đã chuyển bảng "
+                        f"({table_next_clicks}/4): {pending_table_name} -> "
+                        f"{current_table}."
+                    )
+                    pending_table_name = None
+                    unchanged_table_scans = 0
+                else:
+                    unchanged_table_scans += 1
+                    if unchanged_table_scans >= 3:
+                        table_next_clicks += 1
+                        log(
+                            f"[{account.display_name}] Sau 3 lần kiểm tra vẫn ở "
+                            f"bảng {current_table}; tính là một lần chuyển bảng "
+                            f"({table_next_clicks}/4)."
+                        )
+                        pending_table_name = None
+                        unchanged_table_scans = 0
+
+            if table_matches:
+                visible_tables = ", ".join(table_matches)
+                log(
+                    f"[{account.display_name}] Bảng hiện tại: {visible_tables}; "
+                    f"cần bảng {target_table or 'chưa xác định'}."
+                )
+
             if target_table and target_table in table_matches:
                 matched_table = table_matches[target_table]
                 log(
@@ -306,28 +341,27 @@ def run(worker, account, device, log) -> bool:
                 )
                 continue
 
-            if table_matches:
-                visible_tables = ", ".join(table_matches)
+            if table_next_clicks >= 4:
                 log(
-                    f"[{account.display_name}] Bảng hiện tại: {visible_tables}; "
-                    f"cần bảng {target_table or 'chưa xác định'}."
+                    f"[{account.display_name}] Đã ghi nhận "
+                    f"{table_next_clicks} lần chuyển bảng nhưng chưa tới "
+                    f"{target_table}; chuyển sang exiting."
                 )
+                state = "exiting"
+                continue
+
+            # Đang chờ xác nhận lần click trước: không click dồn liên tục.
+            if pending_table_name is not None:
+                continue
 
             next_match = observation["next_match"]
-            if next_match is not None:
-                if table_next_clicks >= 4:
-                    log(
-                        f"[{account.display_name}] Đã chuyển bảng "
-                        f"{table_next_clicks} lần nhưng chưa tới {target_table}; "
-                        "chuyển sang exiting."
-                    )
-                    state = "exiting"
-                    continue
+            if next_match is not None and current_table is not None:
                 x, y = click_match(device, next_match)
-                table_next_clicks += 1
+                pending_table_name = current_table
+                unchanged_table_scans = 0
                 log(
                     f"[{account.display_name}] Đã click Bảng kế tiếp "
-                    f"({table_next_clicks}/4) tại ({x}, {y})."
+                    f"tại ({x}, {y}); chờ xác nhận bảng thay đổi."
                 )
             continue
 
