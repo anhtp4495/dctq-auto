@@ -43,6 +43,22 @@ def _prediction_positions(matches):
     )
 
 
+def _prediction_rects(matches):
+    """Lưu rect các ô dự đoán để tái sử dụng giữa các tài khoản."""
+    return tuple(
+        (item.top, item.left, item.right, item.bottom)
+        for item in matches
+    )
+
+
+def _prediction_positions_from_rects(rects):
+    """Tính tâm các ô dự đoán từ rect đã cache."""
+    return tuple(
+        (round((left + right) / 2), round((top + bottom) / 2))
+        for top, left, right, bottom in rects
+    )
+
+
 def _load_top_positions():
     """Đọc tọa độ tâm của Top 1–16 từ button_positions.json."""
     positions = ButtonPositions()
@@ -228,6 +244,11 @@ def _log_target_prediction(account, log, matches, config):
 def run(worker, account, device, log) -> bool:
     """Điều phối ba nhãn entry, prediction_seen và exiting."""
     poller = RegionalRankedBattlePredictionPoller()
+    cache = getattr(worker, "_regional_ranked_prediction_cache", None)
+    if not isinstance(cache, dict):
+        cache = {}
+        worker._regional_ranked_prediction_cache = cache
+
     context = {
         "worker": worker,
         "account": account,
@@ -243,9 +264,9 @@ def run(worker, account, device, log) -> bool:
     missing_entry_scans = 0
     prediction_started_at = None
     last_prediction_positions = None
-    top_positions = _load_top_positions()
-    top_positions_logged = False
-    target_prediction_logged = False
+    top_positions = cache.setdefault("top_positions", _load_top_positions())
+    top_positions_logged = cache.get("top_positions_logged", False)
+    target_prediction_logged = cache.get("prediction_logged", False)
     prediction_config = getattr(worker, "_config", {}) or {}
     target_mode = prediction_config.get("regional_ranked_battle_prediction_target")
     target_table = prediction_config.get("regional_ranked_battle_prediction_table")
@@ -261,6 +282,30 @@ def run(worker, account, device, log) -> bool:
     pending_table_name = None
     unchanged_table_scans = 0
     table_selection_started_at = None
+
+    # Nếu tài khoản trước đã nhận diện các ô dự đoán, dùng lại rect và
+    # chỉ kiểm tra template tại ô mục tiêu; không quét lại cả bốn ô.
+    cached_rects = cache.get("prediction_rects")
+    if cached_rects:
+        cached_positions = cache.get("prediction_positions")
+        if cached_positions is None:
+            cached_positions = _prediction_positions_from_rects(cached_rects)
+            cache["prediction_positions"] = cached_positions
+
+        target = _resolve_target_prediction(prediction_config)
+        if target is not None:
+            prediction_index, _ = target
+            if len(cached_rects) >= prediction_index:
+                context["target_prediction_rect"] = cached_rects[prediction_index - 1]
+                target_choice = _resolve_target_choice(
+                    prediction_config, cached_positions, top_positions
+                )
+                if target_choice is not None:
+                    context["choice_template"], choice_label = target_choice
+                    log(
+                        f"[{account.display_name}] Top mục tiêu thuộc "
+                        f"{choice_label}; sẽ chọn {choice_label} (dùng cache)."
+                    )
 
     while True:
         if state != context["state"]:
@@ -453,6 +498,10 @@ def run(worker, account, device, log) -> bool:
                 observation.get("prediction_matches", [])
             )
             if positions and positions != last_prediction_positions:
+                if not top_positions_logged:
+                    _log_top_positions(account, log, top_positions)
+                    top_positions_logged = True
+                    cache["top_positions_logged"] = True
                 if "choice_template" not in context:
                     target_choice = _resolve_target_choice(
                         prediction_config, positions, top_positions
@@ -469,21 +518,23 @@ def run(worker, account, device, log) -> bool:
                             "du_doan1/du_doan2 chứa Top mục tiêu từ dữ liệu "
                             "tọa độ; sẽ không click lựa chọn dự đoán."
                         )
-                if not top_positions_logged:
-                    _log_top_positions(account, log, top_positions)
-                    top_positions_logged = True
-                _log_prediction_positions(
-                    account, log, positions, top_positions
-                )
-                if not target_prediction_logged:
+                prediction_matches = observation["prediction_matches"]
+                prediction_rects = _prediction_rects(prediction_matches)
+                if not cache.get("prediction_logged", False):
+                    _log_prediction_positions(
+                        account, log, positions, top_positions
+                    )
                     target_rect = _log_target_prediction(
                         account,
                         log,
-                        observation["prediction_matches"],
+                        prediction_matches,
                         prediction_config,
                     )
                     if target_rect is not None:
                         context["target_prediction_rect"] = target_rect
+                    cache["prediction_rects"] = prediction_rects
+                    cache["prediction_positions"] = positions
+                    cache["prediction_logged"] = True
                     target_prediction_logged = True
                 last_prediction_positions = positions
             continue
