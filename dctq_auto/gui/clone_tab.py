@@ -561,6 +561,26 @@ class CloneTab(QWidget):
                 }
                 else None
             ),
+            "regional_ranked_battle_prediction_table": (
+                self.clone_regional_ranked_battle_table.currentData()
+                if self._regional_prediction_mode[0] != "disabled"
+                else None
+            ),
+            "regional_ranked_battle_prediction_rank": (
+                self.clone_regional_ranked_battle_rank.currentData()
+                if self._regional_prediction_mode[0] != "disabled"
+                else None
+            ),
+            "regional_ranked_battle_prediction_global_rank": (
+                (
+                    {"Thanh Long": 0, "Bạch Hổ": 16, "Chu Tước": 32, "Huyền Vũ": 48}.get(
+                        self.clone_regional_ranked_battle_table.currentData(), 0
+                    )
+                    + self.clone_regional_ranked_battle_rank.currentData()
+                )
+                if self._regional_prediction_mode[0] == "tables"
+                else None
+            ),
             _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU: self.clone_war_guild_defense_reinforcement.isChecked(),
             _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE: self.clone_guild_territory_war_tactics.isChecked(),
             _STEP_NHAN_THUONG_TAM_QUOC_LENH: self.clone_reward_tam_quoc_lenh.isChecked(),
