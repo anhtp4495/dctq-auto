@@ -6,7 +6,6 @@ from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
-    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_KE_TIEP,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
 )
@@ -214,12 +213,27 @@ def run(worker, account, device, log) -> bool:
                 observation["prediction_matches"]
                 or observation["exit_trigger_match"] is not None
             ):
-                state = "prediction_seen"
-                prediction_started_at = time.monotonic()
-                log(
-                    f"[{account.display_name}] Chuyển nhãn entry -> "
-                    "prediction_seen."
-                )
+                if target_mode == "top64":
+                    if not target_table:
+                        log(
+                            f"[{account.display_name}] Không xác định được bảng "
+                            "đích từ cấu hình Top 64; chuyển sang exiting."
+                        )
+                        state = "exiting"
+                    else:
+                        state = "table_selection"
+                        table_selection_started_at = time.monotonic()
+                        log(
+                            f"[{account.display_name}] Chuyển nhãn entry -> "
+                            f"table_selection; cần bảng {target_table}."
+                        )
+                else:
+                    state = "prediction_seen"
+                    prediction_started_at = time.monotonic()
+                    log(
+                        f"[{account.display_name}] Chuyển nhãn entry -> "
+                        "prediction_seen."
+                    )
                 continue
 
             entry_match = observation["entry_match"]
@@ -231,12 +245,19 @@ def run(worker, account, device, log) -> bool:
                     f"tại ({x}, {y})."
                 )
                 if target_mode == "top64":
-                    state = "table_selection"
-                    table_selection_started_at = time.monotonic()
-                    log(
-                        f"[{account.display_name}] Chuyển nhãn entry -> "
-                        f"table_selection; cần bảng {target_table or 'chưa xác định'}."
-                    )
+                    if not target_table:
+                        log(
+                            f"[{account.display_name}] Không xác định được bảng "
+                            "đích từ cấu hình Top 64; chuyển sang exiting."
+                        )
+                        state = "exiting"
+                    else:
+                        state = "table_selection"
+                        table_selection_started_at = time.monotonic()
+                        log(
+                            f"[{account.display_name}] Chuyển nhãn entry -> "
+                            f"table_selection; cần bảng {target_table}."
+                        )
                 else:
                     state = "prediction_seen"
                     prediction_started_at = time.monotonic()
