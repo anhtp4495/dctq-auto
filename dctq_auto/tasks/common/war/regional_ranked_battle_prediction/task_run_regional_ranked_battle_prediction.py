@@ -6,6 +6,7 @@ from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_BANG_KE_TIEP,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
 )
@@ -187,6 +188,18 @@ def run(worker, account, device, log) -> bool:
     top_positions_logged = False
     target_prediction_logged = False
     prediction_config = getattr(worker, "_config", {}) or {}
+    target_mode = prediction_config.get("regional_ranked_battle_prediction_target")
+    target_table = prediction_config.get("regional_ranked_battle_prediction_table")
+    if target_mode == "top64" and not target_table:
+        global_rank = prediction_config.get("regional_ranked_battle_prediction_global_rank")
+        try:
+            global_rank = int(global_rank)
+        except (TypeError, ValueError):
+            global_rank = 0
+        if 1 <= global_rank <= 64:
+            target_table = ("Thanh Long", "Bạch Hổ", "Chu Tước", "Huyền Vũ")[(global_rank - 1) // 16]
+    table_next_clicks = 0
+    table_selection_started_at = None
 
     while True:
         if state != context["state"]:
@@ -217,6 +230,20 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Đã click Lối vào dự đoán "
                     f"tại ({x}, {y})."
                 )
+                if target_mode == "top64":
+                    state = "table_selection"
+                    table_selection_started_at = time.monotonic()
+                    log(
+                        f"[{account.display_name}] Chuyển nhãn entry -> "
+                        f"table_selection; cần bảng {target_table or 'chưa xác định'}."
+                    )
+                else:
+                    state = "prediction_seen"
+                    prediction_started_at = time.monotonic()
+                    log(
+                        f"[{account.display_name}] Chuyển nhãn entry -> "
+                        "prediction_seen."
+                    )
                 continue
 
             missing_entry_scans += 1
@@ -229,6 +256,57 @@ def run(worker, account, device, log) -> bool:
                 log(
                     f"[{account.display_name}] Entry không thấy loi_vao "
                     f"{_ENTRY_MISSING_LIMIT} lần; chuyển sang exiting."
+                )
+            continue
+
+        if state == "table_selection":
+            if time.monotonic() - table_selection_started_at >= _PREDICTION_TIMEOUT:
+                log(
+                    f"[{account.display_name}] Hết thời gian chờ chọn bảng "
+                    f"{target_table}; chuyển sang exiting."
+                )
+                state = "exiting"
+                continue
+
+            table_matches = observation["table_matches"]
+            if target_table and target_table in table_matches:
+                matched_table = table_matches[target_table]
+                log(
+                    f"[{account.display_name}] Đã nhận diện đúng bảng "
+                    f"{target_table}; rect bảng = "
+                    f"({matched_table.top}, {matched_table.left}, "
+                    f"{matched_table.right}, {matched_table.bottom})."
+                )
+                state = "prediction_seen"
+                prediction_started_at = time.monotonic()
+                log(
+                    f"[{account.display_name}] Chuyển nhãn "
+                    "table_selection -> prediction_seen."
+                )
+                continue
+
+            if table_matches:
+                visible_tables = ", ".join(table_matches)
+                log(
+                    f"[{account.display_name}] Bảng hiện tại: {visible_tables}; "
+                    f"cần bảng {target_table or 'chưa xác định'}."
+                )
+
+            next_match = observation["next_match"]
+            if next_match is not None:
+                if table_next_clicks >= 4:
+                    log(
+                        f"[{account.display_name}] Đã chuyển bảng "
+                        f"{table_next_clicks} lần nhưng chưa tới {target_table}; "
+                        "chuyển sang exiting."
+                    )
+                    state = "exiting"
+                    continue
+                x, y = click_match(device, next_match)
+                table_next_clicks += 1
+                log(
+                    f"[{account.display_name}] Đã click Bảng kế tiếp "
+                    f"({table_next_clicks}/4) tại ({x}, {y})."
                 )
             continue
 
