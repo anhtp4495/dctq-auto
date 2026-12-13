@@ -12,6 +12,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_TRO_UY,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_DA_TRO_UY,
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_XAC_NHAN_TRO_UY,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from .polling import RegionalRankedBattlePredictionPoller
@@ -504,10 +505,20 @@ def run(worker, account, device, log) -> bool:
                 continue
 
             tro_uy_match = observation["tro_uy_match"]
-            if tro_uy_match is not None:
+            if tro_uy_match is not None and not context.get("tro_uy_clicked", False):
                 x, y = click_match(device, tro_uy_match)
+                context["tro_uy_clicked"] = True
                 log(
                     f"[{account.display_name}] Đã click tro_uy "
+                    f"tại ({x}, {y}); tiếp tục polling để chờ xac_nhan_tro_uy."
+                )
+                continue
+
+            xac_nhan_tro_uy_match = observation["xac_nhan_tro_uy_match"]
+            if xac_nhan_tro_uy_match is not None:
+                x, y = click_match(device, xac_nhan_tro_uy_match)
+                log(
+                    f"[{account.display_name}] Đã click xac_nhan_tro_uy "
                     f"tại ({x}, {y}); chuyển sang exiting."
                 )
                 state = "exiting"
@@ -516,7 +527,7 @@ def run(worker, account, device, log) -> bool:
             if observation["da_tro_uy_match"] is not None:
                 log(
                     f"[{account.display_name}] Đã nhận diện da_tro_uy; "
-                    "chuyển sang exiting."
+                    "đã trợ uy từ trước, chuyển sang exiting."
                 )
                 state = "exiting"
                 continue
