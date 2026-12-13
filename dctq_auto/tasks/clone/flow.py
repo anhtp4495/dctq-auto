@@ -20,6 +20,7 @@ from dctq_auto.config.constants import (
     _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
+    _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _STEP_DIEM_DANH,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
@@ -293,6 +294,14 @@ def run_clone_flow_optimize_account(
             """Nhận thưởng Đoàn Chiến bằng Template Matching."""
             return run_war_guild(self, account, steps, device, log)
 
+        def run_regional_ranked_battle_prediction(self, account, steps, device, ocr_client, log):
+            """Chạy Tranh Bá Khu Vực - Dự đoán."""
+            from dctq_auto.tasks.common.war.regional_ranked_battle_prediction.task_regional_ranked_battle_prediction import (
+                run as run_regional_prediction,
+            )
+
+            return run_regional_prediction(self, account, steps, device, log)
+
         def run_raid_battle(self, account, steps, device, ocr_client, log):
             """Chạy Giao Tranh bằng cấu hình BattleConfig của Clone Optimize."""
             from dctq_auto.tasks.common.battle.task_battle import (
@@ -343,6 +352,9 @@ def run_clone_flow_optimize_account(
                 self._config = original_config
 
         common_tasks = (
+            ("Tranh Bá Khu Vực - Dự đoán", run_regional_ranked_battle_prediction, {
+                _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
+            }),
             ("Chiến tranh - Nhận thưởng Đoàn Chiến", run_guild_war_reward, {
                 _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
                 _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
