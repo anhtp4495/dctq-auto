@@ -38,6 +38,7 @@ from dctq_auto.config.constants import (
     _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
+    _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE,
 )
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, load_accounts
@@ -318,6 +319,10 @@ class CloneTab(QWidget):
         reward_layout.addWidget(self.clone_reward_daily_missions)
         self.clone_reward_guild = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG)
         reward_layout.addWidget(self.clone_reward_guild)
+        self.clone_regional_ranked_battle_prediction = self._create_step_checkbox(
+            _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN
+        )
+        reward_layout.addWidget(self.clone_regional_ranked_battle_prediction)
         layout.addWidget(reward_group)
 
         donation_group = QGroupBox("Quyên góp")
@@ -465,6 +470,7 @@ class CloneTab(QWidget):
             ),
             _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG: self.clone_reward_guild.isChecked(),
+            _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN: self.clone_regional_ranked_battle_prediction.isChecked(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU: self.clone_war_guild_defense_reinforcement.isChecked(),
             _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE: self.clone_guild_territory_war_tactics.isChecked(),
             _STEP_NHAN_THUONG_TAM_QUOC_LENH: self.clone_reward_tam_quoc_lenh.isChecked(),
