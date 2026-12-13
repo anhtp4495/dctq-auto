@@ -5,7 +5,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO,
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG,
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT,
-    _TEMPLATE_MATURITY_BAN_BE_THOAT,
+    _TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_THOAT,
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_120,
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_90,
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_70,
@@ -38,7 +38,7 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
         _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_LOI_VAO,
         _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_NHAN_THUONG,
         _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT,
-        _TEMPLATE_MATURITY_BAN_BE_THOAT,
+        _TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_THOAT,
         *_TEMPLATE_MOC_REWARDS,
     )
 
@@ -128,7 +128,7 @@ class DailyMissionRewardPoller(BaseMaturityPoller):
             return {
                 "screen": screen,
                 "main_entry": self._match(screen, _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY, context),
-                "exit_other": self._match(screen, _TEMPLATE_MATURITY_BAN_BE_THOAT, context),
+                "exit_other": self._match(screen, _TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_THOAT, context),
             }
 
         return {"screen": screen}

@@ -1739,7 +1739,7 @@
         "thoat": {
           "description": "[Màn hình chính] - [Bạn bè] - Thoát",
           "rect": { "top": 68, "left": 1724, "right": 1780, "bottom": 112},
-          "search_rect": { "top": 0, "left": 1588, "right": 1916, "bottom": 176},
+          "search_rect": { "top": 0, "left": 1564, "right": 1916, "bottom": 215},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         }
@@ -2102,33 +2102,6 @@
           "description": "[Màn hình chính] - [Thần tượng] - Hồi thành",
           "rect": { "top": 792, "left": 470, "right": 579, "bottom": 864},
           "search_rect":  { "top": 742, "left": 368, "right": 687, "bottom": 976},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        }
-      }
-    },
-    "nhiem_vu_hang_ngay.ban_be": {
-      "source_image": "resources/screens/nhiem_vu_hang_ngay/ban_be.png",
-      "templates": {
-        "loi_vao": {
-          "description": "[Màn hình chính] - [Bạn bè] - Danh sách bạn",
-          "rect": { "top": 197, "left": 358, "right": 526, "bottom": 257},
-          "search_rect": { "top": 14, "left": 319, "right": 563, "bottom": 107},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "mien_phi": {
-          "description": "[Màn hình chính] - [Bạn bè] - Tặng tim",
-          "rect": { "top": 748, "left": 876, "right": 1038, "bottom": 799},
-          "search_rect": { "top": 696, "left": 818, "right": 1086, "bottom": 832},
-          "threshold": 0.70,
-          "grayscale": false,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "thoat": {
-          "description": "[Màn hình chính] - [Bạn bè] - Thoát",
-          "rect": { "top": 25, "left": 1842, "right": 1904, "bottom": 91},
-          "search_rect": { "top": 0, "left": 1564, "right": 1916, "bottom": 215},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         }
