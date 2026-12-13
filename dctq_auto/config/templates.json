@@ -2278,6 +2278,14 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "xac_nhan_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Xác nhận 100 KNB",
+          "rect": { "top": 790, "left": 671, "right": 798, "bottom": 867},
+          "search_rect": { "top": 531, "left": 679, "right": 1249, "bottom": 805},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat_tro_uy": {
           "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Thoát",
           "rect": { "top": 748, "left": 1060, "right": 1154, "bottom": 795},
