@@ -1,12 +1,12 @@
-"""Chạy vòng polling để thoát Tranh Bá Khu Vực - Dự đoán."""
+"""Chạy nhận diện các ô dự đoán và điều phối luồng thoát."""
 
-from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
 )
+from dctq_auto.tasks.common.battle.battle_utils import click_match
 from .polling import RegionalRankedBattlePredictionPoller
 
 
@@ -18,7 +18,7 @@ _EXIT_TEMPLATE_LABELS = {
 
 
 def run(worker, account, device, log) -> bool:
-    """Click lần lượt các nút thoát cho đến khi xác nhận về màn hình Trưởng Thành."""
+    """Ghi nhận tọa độ dự đoán, click nút thoát và xác nhận về Trưởng Thành."""
     poller = RegionalRankedBattlePredictionPoller()
     context = {
         "worker": worker,
@@ -29,11 +29,32 @@ def run(worker, account, device, log) -> bool:
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN
         ),
     }
+    last_prediction_positions = None
 
     while True:
         observation = poller.poll(context)
         if observation is None:
             return False
+
+        if observation["started"]:
+            positions = tuple(
+                (
+                    round((item.left + item.right) / 2),
+                    round((item.top + item.bottom) / 2),
+                )
+                for item in observation["prediction_matches"]
+            )
+            if positions and positions != last_prediction_positions:
+                log(
+                    f"[{account.display_name}] Nhận diện "
+                    f"{len(positions)} ô dự đoán:"
+                )
+                for index, (x, y) in enumerate(positions, start=1):
+                    log(
+                        f"[{account.display_name}] "
+                        f"Dự đoán {index} ({x}; {y})"
+                    )
+                last_prediction_positions = positions
 
         exit_matches = observation["exit_matches"]
         if exit_matches:
