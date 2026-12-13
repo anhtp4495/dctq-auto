@@ -100,6 +100,71 @@ def _log_prediction_positions(account, log, positions, top_positions):
         )
 
 
+def _resolve_target_prediction(config):
+    """Xác định ô dự đoán từ cấu hình Top đã chọn."""
+    target = config.get("regional_ranked_battle_prediction_target")
+    if target == "top64":
+        global_rank = config.get("regional_ranked_battle_prediction_global_rank")
+        if global_rank is None:
+            return None
+        try:
+            global_rank = int(global_rank)
+        except (TypeError, ValueError):
+            return None
+        if not 1 <= global_rank <= 64:
+            return None
+
+        local_rank = (global_rank - 1) % 16 + 1
+        table = config.get("regional_ranked_battle_prediction_table")
+        prediction_index = {
+            1: 1, 2: 1, 3: 1, 4: 1,
+            5: 3, 6: 3, 7: 3, 8: 3,
+            9: 2, 10: 2, 11: 2, 12: 2,
+            13: 4, 14: 4, 15: 4, 16: 4,
+        }[local_rank]
+        return prediction_index, f"{table} - Top {local_rank} (thứ hạng tổng {global_rank})"
+
+    if target == "top4":
+        rank = config.get("regional_ranked_battle_prediction_rank")
+        try:
+            rank = int(rank)
+        except (TypeError, ValueError):
+            return None
+        if 1 <= rank <= 4:
+            return rank, f"Top {rank}"
+
+    return None
+
+
+def _log_target_prediction(account, log, matches, config):
+    target = _resolve_target_prediction(config)
+    if target is None:
+        log(
+            f"[{account.display_name}] Chưa xác định được ô dự đoán "
+            "từ cấu hình hiện tại."
+        )
+        return
+
+    prediction_index, description = target
+    log(
+        f"[{account.display_name}] Cấu hình chọn {description}; "
+        f"cần Dự đoán {prediction_index}."
+    )
+    if len(matches) < prediction_index:
+        log(
+            f"[{account.display_name}] Chưa tìm thấy rect của "
+            f"Dự đoán {prediction_index} (hiện nhận diện {len(matches)} ô)."
+        )
+        return
+
+    matched = matches[prediction_index - 1]
+    rect = (matched.top, matched.left, matched.right, matched.bottom)
+    log(
+        f"[{account.display_name}] Rect cần dự đoán "
+        f"(top, left, right, bottom) = {rect}."
+    )
+
+
 def run(worker, account, device, log) -> bool:
     """Điều phối ba nhãn entry, prediction_seen và exiting."""
     poller = RegionalRankedBattlePredictionPoller()
@@ -120,6 +185,8 @@ def run(worker, account, device, log) -> bool:
     last_prediction_positions = None
     top_positions = _load_top_positions()
     top_positions_logged = False
+    target_prediction_logged = False
+    prediction_config = getattr(worker, "_config", {}) or {}
 
     while True:
         if state != context["state"]:
@@ -184,6 +251,14 @@ def run(worker, account, device, log) -> bool:
                 _log_prediction_positions(
                     account, log, positions, top_positions
                 )
+                if not target_prediction_logged:
+                    _log_target_prediction(
+                        account,
+                        log,
+                        observation["prediction_matches"],
+                        prediction_config,
+                    )
+                    target_prediction_logged = True
                 last_prediction_positions = positions
             continue
 
