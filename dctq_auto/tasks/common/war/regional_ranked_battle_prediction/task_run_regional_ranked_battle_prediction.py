@@ -2,6 +2,7 @@
 
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.config.constants import (
+    _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_HOI_THANH,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_THOAT_TRO_UY,
@@ -25,7 +26,7 @@ def run(worker, account, device, log) -> bool:
         "device": device,
         "log": log,
         "process_id": getattr(worker, "_current_process_ids", {}).get(
-            "chien_tranh_tranh_ba_khu_vuc_du_doan"
+            _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN
         ),
     }
 
