@@ -1030,7 +1030,7 @@
       "source_image": "resources/screens/chien_tranh/man_hinh_chinh3.png",
       "templates": {
         "quoc_chien": {
-          "description": "[Chiến tranh] - Lối vào [Tranh bá thế giới]",
+          "description": "[Chiến tranh] - Lối vào [Quốc chiến]",
           "rect": { "top": 457, "left": 460, "right": 669, "bottom": 632},
           "search_rect": { "top": 269, "left": 305, "right": 1613, "bottom": 887},
           "threshold": 0.85,
@@ -2181,6 +2181,43 @@
           "description": "[Màn hình chính] - [Sa bàn diễn võ] - Hồi thành",
           "rect": { "top": 205, "left": 621, "right": 667, "bottom": 243},
           "search_rect": { "top": 111, "left": 1652, "right": 1802, "bottom": 271},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh.quoc_chien": {
+      "source_image": "resources/screens/quoc_chien/main_hinh_chinh.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Quốc chiến] - Lối vào",
+          "rect": { "top": 938, "left": 1526, "right": 1660, "bottom": 973},
+          "search_rect": { "top": 890, "left": 1464, "right": 1715, "bottom": 1019},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tat_huong_dan": {
+          "description": "[Quốc chiến] - Tắt hướng dẫn",
+          "rect": { "top": 946, "left": 295, "right": 336, "bottom": 982},
+          "search_rect": { "top": 929, "left": 258, "right": 550, "bottom": 1001},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Quốc chiến] - Thoát",
+          "rect": { "top": 41, "left": 1791, "right": 1841, "bottom": 81},
+          "search_rect": { "top": 0, "left": 1477, "right": 1919, "bottom": 256},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Quốc chiến] - Hồi thành",
+          "rect": { "top": 940, "left": 63, "right": 129, "bottom": 1009},
+          "search_rect": { "top": 887, "left": 0, "right": 208, "bottom": 1079},
           "threshold": 0.85,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
