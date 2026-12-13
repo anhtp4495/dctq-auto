@@ -5,6 +5,7 @@ import time
 from dctq_auto.config.constants import (
     _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
     _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,
+    _TEMPLATE_QUOC_CHIEN_LOI_VAO,
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
@@ -28,7 +29,10 @@ from .polling import StateWarPoller
 _POLL_INTERVAL = 0.3
 _OPEN_MAX_TRIES = 60
 _STATE_TIMEOUT = 120
-_ENTRY_TEMPLATE_NAMES = (_TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,)
+_ENTRY_TEMPLATE_NAMES = (
+    _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,
+    _TEMPLATE_QUOC_CHIEN_LOI_VAO,
+)
 _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN: "Tắt hướng dẫn",
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1: "Thành phái chiến đấu 1",
@@ -91,12 +95,8 @@ def open_state_war(worker, account, device, log) -> bool:
         else:
             # Chỉ xác nhận đã vào bằng template lối vào/thoát cùng màn hình.
             # Không click Thoát ở đây; thao tác thoát thuộc state exiting.
-            from dctq_auto.config.constants import _TEMPLATE_QUOC_CHIEN_LOI_VAO
-            from dctq_auto.tasks.common.battle.battle_utils import match as match_template
-            from dctq_auto.vision.template_store import get_templates as load_templates
-            destination = load_templates((_TEMPLATE_QUOC_CHIEN_LOI_VAO,))
-            if match_template(
-                screen, destination.get(_TEMPLATE_QUOC_CHIEN_LOI_VAO),
+            if match(
+                screen, templates.get(_TEMPLATE_QUOC_CHIEN_LOI_VAO),
                 account=account, log=log,
             ) is not None:
                 log(f"[{account.display_name}] Đã vào giao diện Quốc chiến.")
