@@ -349,12 +349,10 @@ def run_clone_flow_optimize_account(
                 self._config = original_config
 
         common_tasks = (
-            ("Tranh Bá Khu Vực - Dự đoán", run_regional_ranked_battle_prediction, {
-                _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
-            }),
             ("Chiến tranh - Nhận thưởng Đoàn Chiến", run_guild_war_reward, {
                 _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
                 _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
+                _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
             }),
             ("Hoạt động", run_activity, {_STEP_QUOC_VAN, _STEP_DIEM_DANH}),
             ("Quân đoàn", run_guild, {
