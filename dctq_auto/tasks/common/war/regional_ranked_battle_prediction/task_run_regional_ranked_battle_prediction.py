@@ -89,7 +89,7 @@ def _prediction_groups(x, y, top_positions):
 
     group_a = ", ".join(f"top{rank}" for rank, _ in above)
     group_b = ", ".join(f"top{rank}" for rank, _ in below)
-    return f"nhóm A: {group_a} | nhóm B: {group_b}"
+    return f"du_doan1: {group_a} | du_doan2: {group_b}"
 
 
 def _log_prediction_positions(account, log, positions, top_positions):
@@ -423,7 +423,7 @@ def run(worker, account, device, log) -> bool:
                 context["choice_clicked"] = True
                 log(
                     f"[{account.display_name}] Đã nhận diện chon_du_doan2 "
-                    f"(nhóm B) và click trung điểm tại ({x}, {y})."
+                    f"(du_doan2) và click trung điểm tại ({x}, {y})."
                 )
                 continue
 
