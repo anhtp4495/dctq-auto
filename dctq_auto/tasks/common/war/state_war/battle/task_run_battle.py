@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
-
 from dctq_auto.config.constants import (
     _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_QUAN_SU_GIAO_TRANH,
