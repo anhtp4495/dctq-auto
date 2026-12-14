@@ -37,17 +37,17 @@ _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU: "Hành quân thành phái chiến đấu",
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU: "Không có thành phái chiến đấu",
 }
-_PRE_SCOUTING_0_PRIORITY = (
+_PRE_SCOUTING_0_LABELS = (
     (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
     (_TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU, "Đến thành phái chiến đấu"),
     (_TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU, "Hành quân thành phái chiến đấu"),
     (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
 )
-_PRE_SCOUTING_1_PRIORITY = (
+_PRE_SCOUTING_1_LABELS = (
     (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO, "Chiến báo"),
     (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN, "Chiến báo cá nhân"),
 )
-_PRE_SCOUTING_2_PRIORITY = (
+_PRE_SCOUTING_2_LABELS = (
     (
         _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
         "thành 1 sao",
@@ -249,7 +249,7 @@ def run(worker, account, device, log) -> bool:
 
             selected = next(
                 (
-                    name for name, _label in _PRE_SCOUTING_0_PRIORITY[:-1]
+                    name for name, _label in _PRE_SCOUTING_0_LABELS[:-1]
                     if name in matches and name not in clicked_pre_scouting_0
                 ),
                 None,
@@ -281,7 +281,7 @@ def run(worker, account, device, log) -> bool:
             matches = observation["pre_scouting_1_matches"]
             selected = next(
                 (
-                    name for name, _label in _PRE_SCOUTING_1_PRIORITY
+                    name for name, _label in _PRE_SCOUTING_1_LABELS
                     if name in matches and name not in clicked_pre_scouting_1
                 ),
                 None,
@@ -291,7 +291,7 @@ def run(worker, account, device, log) -> bool:
                 clicked_pre_scouting_1.add(selected)
                 log(
                     f"[{account.display_name}] Đã click "
-                    f"{dict(_PRE_SCOUTING_1_PRIORITY)[selected]} tại ({x}, {y})."
+                    f"{dict(_PRE_SCOUTING_1_LABELS)[selected]} tại ({x}, {y})."
                 )
 
             if len(clicked_pre_scouting_1) == 2:
@@ -305,7 +305,7 @@ def run(worker, account, device, log) -> bool:
             city_matches = observation["city_matches"]
             selected_name = None
             selected_matches = []
-            for template_name, label in _PRE_SCOUTING_2_PRIORITY:
+            for template_name, label in _PRE_SCOUTING_2_LABELS:
                 found_matches = city_matches.get(template_name, [])
                 if found_matches:
                     selected_name = template_name
