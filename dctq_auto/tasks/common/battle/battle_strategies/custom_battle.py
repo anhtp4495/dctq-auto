@@ -231,27 +231,9 @@ class CustomBattle(BaseBattle):
                     )
 
                     if should_hold:
-                        # Giữ pointer DOWN liên tục rồi mới MOVE để game nhận
-                        # thao tác nhấn giữ-kéo; các lượt repeat sau không hold.
-                        move_count = max(1, min(60, duration // 16))
-                        commands = [
-                            "sdk=$(getprop ro.build.version.sdk)",
-                            'if [ "$sdk" -le 29 ]; then event=event; else event=motionevent; fi',
-                            f'input "$event" DOWN {x1} {y1}',
-                            f"sleep {hold / 1000:.3f}",
-                        ]
-                        for move_index in range(1, move_count + 1):
-                            ratio = move_index / move_count
-                            move_x = round(x1 + (x2 - x1) * ratio)
-                            move_y = round(y1 + (y2 - y1) * ratio)
-                            commands.append(
-                                f'input "$event" MOVE {move_x} {move_y}'
-                            )
-                            commands.append(
-                                f"sleep {duration / move_count / 1000:.3f}"
-                            )
-                        commands.append(f'input "$event" UP {x2} {y2}')
-                        device.shell("; ".join(commands))
+                        device.shell(
+                            f"input draganddrop {x1} {y1} {x2} {y2} {hold}"
+                        )
                     else:
                         device.shell(
                             f"input swipe {x1} {y1} {x2} {y2} {duration}"
