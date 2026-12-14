@@ -163,10 +163,10 @@ def run(worker, account, device, log) -> bool:
             remaining_turns = context.get("remaining_turns")
             primary_template = context.get("primary_marching_template")
             if remaining_turns is not None and not context.get("marching_branch_handled"):
-                if primary_template == _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU:
-                    next_state = "pre_scouting_0"
-                elif remaining_turns == 0:
+                if remaining_turns == 0:
                     next_state = "exiting"
+                elif primary_template == _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU:
+                    next_state = "pre_scouting_0"
                 elif remaining_turns == 1:
                     next_state = "pre_scouting_1"
                 else:
