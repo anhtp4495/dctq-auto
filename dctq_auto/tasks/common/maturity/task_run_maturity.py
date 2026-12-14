@@ -2,6 +2,7 @@
 
 import time
 
+from dctq_auto.config.constants import _STEP_TRUONG_THANH
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.tasks.common.maturity.polling import create_poller
 
@@ -302,6 +303,9 @@ def run(worker, account, device, rects, log) -> bool:
         "account": account,
         "device": device,
         "log": log,
+        "parent_process_id": getattr(worker, "_current_process_ids", {}).get(
+            _STEP_TRUONG_THANH
+        ),
     }
 
     while pending:
