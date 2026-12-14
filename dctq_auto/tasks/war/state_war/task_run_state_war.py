@@ -16,7 +16,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
 )
@@ -46,10 +48,25 @@ _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2: "Thành phái chiến đấu 2",
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU: "Hành quân thành phái chiến đấu",
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU: "Không có thành phái chiến đấu",
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU: "Chiến đấu",
+}
+_PRE_SCOUTING_1_LABELS = {
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO: "Chiến báo",
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN: "Chiến báo cá nhân",
 }
+_PRE_SCOUTING_2_PRIORITY = (
+    (
+        _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
+        "thành 1 sao",
+    ),
+    (
+        _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
+        "thành 2 sao",
+    ),
+    (
+        _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
+        "thành có thể tấn công",
+    ),
+)
 _EXIT_LABELS = {
     _TEMPLATE_QUOC_CHIEN_THOAT: "Thoát",
     _TEMPLATE_QUOC_CHIEN_HOI_THANH: "Hồi thành",
@@ -80,7 +97,7 @@ def open_state_war(worker, account, device, log) -> bool:
 
     templates = get_templates(_ENTRY_TEMPLATE_NAMES)
     clicked = False
-    for attempt in range(1, _OPEN_MAX_TRIES + 1):
+    for _ in range(_OPEN_MAX_TRIES):
         if not worker._wait_if_paused():
             log(f"[{account.display_name}] Đã dừng khi mở Quốc chiến.")
             return False
@@ -102,27 +119,25 @@ def open_state_war(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Đã click lối vào Quốc chiến "
                     f"tại ({x}, {y}); chờ màn hình Quốc chiến."
                 )
-        else:
-            # Chỉ xác nhận đã vào bằng template lối vào/thoát cùng màn hình.
-            # Không click Thoát ở đây; thao tác thoát thuộc state exiting.
-            if match(
-                screen, templates.get(_TEMPLATE_QUOC_CHIEN_LOI_VAO),
-                account=account, log=log,
-            ) is not None:
-                log(f"[{account.display_name}] Đã vào giao diện Quốc chiến.")
-                return True
+        elif match(
+            screen, templates.get(_TEMPLATE_QUOC_CHIEN_LOI_VAO),
+            account=account, log=log,
+        ) is not None:
+            log(f"[{account.display_name}] Đã vào giao diện Quốc chiến.")
+            return True
         time.sleep(_POLL_INTERVAL)
 
     log(
         f"[{account.display_name}] "
-        + ("Đã click lối vào nhưng không xác nhận được màn hình Quốc chiến." if clicked
-           else f"Không tìm thấy lối vào Quốc chiến sau {_OPEN_MAX_TRIES} lần kiểm tra.")
+        + ("Đã click lối vào nhưng không xác nhận được màn hình Quốc chiến."
+           if clicked else
+           f"Không tìm thấy lối vào Quốc chiến sau {_OPEN_MAX_TRIES} lần kiểm tra.")
     )
     return False
 
 
 def run(worker, account, device, log) -> bool:
-    """Chạy state machine entry -> marching -> exiting."""
+    """Chạy state machine entry -> marching -> pre_scouting -> scouting -> exiting."""
     poller = StateWarPoller()
     context = {
         "worker": worker,
@@ -137,18 +152,53 @@ def run(worker, account, device, log) -> bool:
     state = "entry"
     state_started_at = time.monotonic()
     clicked_marching_actions = set()
+    clicked_pre_scouting_1 = set()
     remaining_turns_scanned = False
 
     while True:
-        state_timeout = _MARCHING_TIMEOUT if state == "marching" else _STATE_TIMEOUT
-        if time.monotonic() - state_started_at >= state_timeout:
+        timeout = _MARCHING_TIMEOUT if state == "marching" else _STATE_TIMEOUT
+        if time.monotonic() - state_started_at >= timeout:
             if state == "marching":
+                log(f"[{account.display_name}] Hết thời gian chờ state marching; chuyển sang exiting.")
+                state = "exiting"
+                context["state"] = state
+                state_started_at = time.monotonic()
+                continue
+            if state in ("pre_scouting_1", "pre_scouting_2"):
+                log(
+                    f"[{account.display_name}] Hết thời gian chờ {state}; "
+                    "chuyển sang scouting."
+                )
+                state = "scouting"
+                context["state"] = state
+                state_started_at = time.monotonic()
+                continue
+            log(f"[{account.display_name}] State {state} quá thời gian chờ.")
+            return False
+
+        observation = poller.poll(context)
+        if observation is None:
+            return False
+
+        if state == "entry":
+            found = observation["entry_match"]
+            if found is not None:
+                x, y = click_match(device, found)
+                log(
+                    f"[{account.display_name}] Đã click lối vào Quốc chiến "
+                    f"tại ({x}, {y}); chuyển sang marching."
+                )
+                state = "marching"
+                context["state"] = state
+                state_started_at = time.monotonic()
+            continue
+
+        if state == "marching":
             marching_matches = observation["marching_matches"]
 
-            # Sau khi click template chủ chốt, chỉ quét số lượt đúng một lần.
             if context.pop("scan_remaining_turns", False) and not remaining_turns_scanned:
                 remaining_turns_scanned = True
-                remaining_turn_matches = observation["remaining_turn_matches"]
+                turn_matches = observation["remaining_turn_matches"]
                 turn_template = next(
                     (
                         name for name in (
@@ -156,7 +206,7 @@ def run(worker, account, device, log) -> bool:
                             _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
                             _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
                         )
-                        if name in remaining_turn_matches
+                        if name in turn_matches
                     ),
                     None,
                 )
@@ -166,7 +216,6 @@ def run(worker, account, device, log) -> bool:
                         _TEMPLATE_QUOC_CHIEN_CON_1_LUOT: 1,
                         _TEMPLATE_QUOC_CHIEN_CON_2_LUOT: 2,
                     }[turn_template]
-                    log(f"[{account.display_name}] Quốc chiến còn {remaining_turns} lượt tấn công.")
                 else:
                     remaining_turns = (
                         2 if context.get("primary_marching_template")
@@ -178,78 +227,34 @@ def run(worker, account, device, log) -> bool:
                         f"mặc định còn {remaining_turns} lượt tấn công."
                     )
                 context["remaining_turns"] = remaining_turns
+                log(
+                    f"[{account.display_name}] Quốc chiến còn "
+                    f"{remaining_turns} lượt tấn công."
+                )
                 continue
 
-            # Xử lý kết quả số lượt theo template chủ chốt đã nhận diện.
-            primary_template = context.get("primary_marching_template")
             remaining_turns = context.get("remaining_turns")
-
+            primary_template = context.get("primary_marching_template")
             if remaining_turns is not None and not context.get("marching_branch_handled"):
                 if remaining_turns == 0:
-                    log(f"[{account.display_name}] Đã hết lượt tấn công; chuyển sang exiting.")
-                    state = "exiting"
-                    state_started_at = time.monotonic()
-                    context["state"] = state
-                    context["marching_branch_handled"] = True
-                    continue
+                    next_state = "exiting"
+                elif primary_template == _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU:
+                    next_state = "scouting"
+                elif remaining_turns == 1:
+                    next_state = "pre_scouting_1"
+                else:
+                    next_state = "pre_scouting_2"
 
-                if primary_template == _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU:
-                    log(
-                        f"[{account.display_name}] Còn {remaining_turns} lượt; "
-                        "chuyển sang state scouting."
-                    )
-                    state = "scouting"
-                    state_started_at = time.monotonic()
-                    context["state"] = state
-                    context["marching_branch_handled"] = True
-                    continue
+                log(
+                    f"[{account.display_name}] Còn {remaining_turns} lượt; "
+                    f"chuyển sang state {next_state}."
+                )
+                state = next_state
+                context["state"] = state
+                context["marching_branch_handled"] = True
+                state_started_at = time.monotonic()
+                continue
 
-                if primary_template == _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU:
-                    if remaining_turns == 1:
-                        report_templates = (
-                            _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
-                            _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
-                        )
-                        selected_report = next(
-                            (
-                                (name, marching_matches[name])
-                                for name in report_templates
-                                if name in marching_matches
-                                and name not in clicked_marching_actions
-                            ),
-                            None,
-                        )
-                        if selected_report is not None:
-                            name, found = selected_report
-                            x, y = click_match(device, found)
-                            clicked_marching_actions.add(name)
-                            log(
-                                f"[{account.display_name}] Đã click {_BATTLE_LABELS[name]} "
-                                f"tại ({x}, {y})."
-                            )
-                            continue
-
-                        if all(name in clicked_marching_actions for name in report_templates):
-                            context["marching_branch_handled"] = True
-                            log(
-                                f"[{account.display_name}] Đã click Chiến báo và "
-                                "Chiến báo cá nhân."
-                            )
-                        continue
-
-                    if remaining_turns == 2:
-                        found = marching_matches.get(_TEMPLATE_QUOC_CHIEN_CHIEN_DAU)
-                        if found is not None and _TEMPLATE_QUOC_CHIEN_CHIEN_DAU not in clicked_marching_actions:
-                            x, y = click_match(device, found)
-                            clicked_marching_actions.add(_TEMPLATE_QUOC_CHIEN_CHIEN_DAU)
-                            context["marching_branch_handled"] = True
-                            log(
-                                f"[{account.display_name}] Còn 2 lượt; đã click Chiến đấu "
-                                f"tại ({x}, {y}) để mở danh sách thành."
-                            )
-                        continue
-
-            # Nhận diện và click hai template chủ chốt tối đa một lần.
             primary_match = next(
                 (
                     (name, marching_matches[name])
@@ -266,14 +271,13 @@ def run(worker, account, device, log) -> bool:
                 x, y = click_match(device, found)
                 clicked_marching_actions.add(name)
                 context["primary_marching_template"] = name
+                context["scan_remaining_turns"] = True
                 log(
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[name]}; "
-                    f"đã click trung điểm ({x}, {y})."
+                    f"đã click trung điểm ({x}, {y}) để kiểm tra số lượt."
                 )
-                context["scan_remaining_turns"] = True
                 continue
 
-            # Giữ các thao tác cũ không thuộc nhánh xử lý số lượt.
             other_templates = (
                 _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
                 _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
@@ -295,20 +299,69 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[name]}; "
                     f"đã click trung điểm ({x}, {y})."
                 )
-                continue
+            continue
 
-            # State scouting đang chờ bổ sung template và quy tắc thăm dò.
+        if state == "pre_scouting_1":
+            matches = observation["pre_scouting_1_matches"]
+            for name in (
+                _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
+                _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
+            ):
+                if name in matches and name not in clicked_pre_scouting_1:
+                    x, y = click_match(device, matches[name])
+                    clicked_pre_scouting_1.add(name)
+                    log(
+                        f"[{account.display_name}] Đã click "
+                        f"{_PRE_SCOUTING_1_LABELS[name]} tại ({x}, {y})."
+                    )
+
+            if len(clicked_pre_scouting_1) == 2:
+                log(f"[{account.display_name}] Đã xử lý hai loại chiến báo; chuyển sang scouting.")
+                state = "scouting"
+                context["state"] = state
+                state_started_at = time.monotonic()
+            continue
+
+        if state == "pre_scouting_2":
+            city_matches = observation["city_matches"]
+            selected_name = None
+            selected_matches = []
+            for template_name, label in _PRE_SCOUTING_2_PRIORITY:
+                found_matches = city_matches.get(template_name, [])
+                if found_matches:
+                    selected_name = template_name
+                    selected_matches = found_matches
+                    log(
+                        f"[{account.display_name}] Tìm thấy {len(found_matches)} "
+                        f"{label}; ưu tiên lựa chọn này."
+                    )
+                    break
+
+            if selected_matches:
+                found = selected_matches[0]
+                x, y = click_match(device, found)
+                log(
+                    f"[{account.display_name}] Đã click trung điểm thành có thể tấn công "
+                    f"tại ({x}, {y}); chuyển sang scouting."
+                )
+            else:
+                log(
+                    f"[{account.display_name}] Không tìm thấy thành có thể tấn công "
+                    "trong danh sách; vẫn chuyển sang scouting."
+                )
+
+            state = "scouting"
+            context["state"] = state
+            state_started_at = time.monotonic()
+            continue
+
+        if state == "scouting":
+            # Phần nhận diện và xử lý scouting sẽ được bổ sung ở bước tiếp theo.
             continue
 
         if state == "exiting":
             exit_matches = observation["exit_matches"]
-            exit_action = next(
-                (
-                    (template_name, found)
-                    for template_name, found in exit_matches.items()
-                ),
-                None,
-            )
+            exit_action = next(iter(exit_matches.items()), None)
             if exit_action is not None:
                 template_name, found = exit_action
                 x, y = click_match(device, found)
@@ -321,4 +374,3 @@ def run(worker, account, device, log) -> bool:
             if observation["main_match"] is not None:
                 log(f"[{account.display_name}] Đã trở về màn hình chính; Quốc chiến hoàn tất.")
                 return True
-
