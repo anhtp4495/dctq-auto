@@ -327,6 +327,7 @@ _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_XAC_NHAN_TRO_UY = "tranh_ba_the_gioi.du_doan
 _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN = "chien_tranh3/quoc_chien"
 _TEMPLATE_QUOC_CHIEN_LOI_VAO = "chien_tranh.quoc_chien/loi_vao"
 _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN = "chien_tranh.quoc_chien/tat_huong_dan"
+_TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN = "chien_tranh.quoc_chien/chon_tat_huong_dan"
 _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1 = "chien_tranh.quoc_chien/thanh_phai_chien_dau1"
 _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2 = "chien_tranh.quoc_chien/thanh_phai_chien_dau2"
 _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU = "chien_tranh.quoc_chien/hanh_quan_thanh_phai_chien_dau"
