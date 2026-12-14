@@ -43,7 +43,7 @@ def open_state_war(worker, account, device, log) -> bool:
 
     templates = get_templates(_ENTRY_TEMPLATE_NAMES)
     clicked = False
-    
+
     for index in range(1, 4):
         if not worker._wait_if_paused():
             log(f"[{account.display_name}] Đã dừng khi swipe mở Quốc chiến.")
@@ -64,6 +64,8 @@ def open_state_war(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Đã click lối vào Quốc chiến "
                     f"tại ({x}, {y}); chờ màn hình Quốc chiến."
                 )
+                break
+                
         except Exception as exc:
             log(f"[{account.display_name}] Không chụp được menu Chiến Tranh: {exc}")
             return False

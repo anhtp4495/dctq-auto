@@ -42,14 +42,14 @@ _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU: "Không có thành phái chiến đấu",
 }
 _PRE_SCOUTING_0_LABELS = (
+    (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
     (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
     (_TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU, "Đến thành phái chiến đấu"),
-    (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
     (_TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU, "Hành quân thành phái chiến đấu"),
 )
 _PRE_SCOUTING_1_LABELS = (
-    (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
     (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
+    (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
     (_TEMPLATE_QUOC_CHIEN_DEN_THANH_DA_CHIEN_DAU, "Đến thành đã chiến đấu"),
     (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN, "Chiến báo cá nhân"),
     (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO, "Chiến báo"),
@@ -91,7 +91,6 @@ def run(worker, account, device, log) -> bool:
     state = "entry"
     state_started_at = time.monotonic()
     clicked_marching_actions = set()
-    clicked_pre_scouting_1 = set()
     remaining_turns_scanned = False
     pre_scouting_0_try_count = 0
     pre_scouting_1_try_count = 0
@@ -316,29 +315,12 @@ def run(worker, account, device, log) -> bool:
             time.sleep(_POLL_INTERVAL)
             continue
 
-        if state == "battle":
-            if not run_battle_task(worker, account, device, None, log):
-                log(
-                    f"[{account.display_name}] Battle Quốc chiến không hoàn thành; "
-                    "dừng state machine."
-                )
-                return False
-
-            log(
-                f"[{account.display_name}] Đã hoàn thành battle Quốc chiến; "
-                "chuyển sang exiting."
-            )
-            state = "exiting"
-            context["state"] = state
-            state_started_at = time.monotonic()
-            continue
-
         if state == "pre_scouting_1":
             matches = observation["pre_scouting_1_matches"]
             selected = next(
                 (
                     name for name, _label in _PRE_SCOUTING_1_LABELS
-                    if name in matches and name not in clicked_pre_scouting_1
+                    if name in matches
                 ),
                 None,
             )
@@ -346,7 +328,6 @@ def run(worker, account, device, log) -> bool:
             if selected == _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN:
                 pre_scouting_1_try_count = 0
                 x, y = click_match(device, matches[selected])
-                clicked_pre_scouting_1.add(selected)
                 log(
                     f"[{account.display_name}] Nhận diện Xuất chiến; "
                     f"đã click trung điểm ({x}, {y}); chuyển sang state battle."
@@ -359,22 +340,11 @@ def run(worker, account, device, log) -> bool:
             if selected is not None:
                 pre_scouting_1_try_count = 0
                 x, y = click_match(device, matches[selected])
-                clicked_pre_scouting_1.add(selected)
                 label = dict(_PRE_SCOUTING_1_LABELS)[selected]
                 log(
                     f"[{account.display_name}] Nhận diện {label}; "
                     f"đã click trung điểm ({x}, {y})."
                 )
-
-                if len(clicked_pre_scouting_1) == len(_PRE_SCOUTING_1_LABELS):
-                    log(
-                        f"[{account.display_name}] Đã xử lý đủ các template "
-                        "pre_scouting_1; chuyển sang scouting."
-                    )
-                    state = "scouting"
-                    context["state"] = state
-                    state_started_at = time.monotonic()
-                continue
 
             pre_scouting_1_try_count += 1
             log(
@@ -420,6 +390,23 @@ def run(worker, account, device, log) -> bool:
                 )
 
             state = "scouting"
+            context["state"] = state
+            state_started_at = time.monotonic()
+            continue
+
+        if state == "battle":
+            if not run_battle_task(worker, account, device, None, log):
+                log(
+                    f"[{account.display_name}] Battle Quốc chiến không hoàn thành; "
+                    "dừng state machine."
+                )
+                return False
+
+            log(
+                f"[{account.display_name}] Đã hoàn thành battle Quốc chiến; "
+                "chuyển sang exiting."
+            )
+            state = "exiting"
             context["state"] = state
             state_started_at = time.monotonic()
             continue

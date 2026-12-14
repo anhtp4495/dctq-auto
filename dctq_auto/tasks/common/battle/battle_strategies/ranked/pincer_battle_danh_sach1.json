@@ -153,7 +153,7 @@
       ],
       "repeat": 3,
       "duration": 500,
-      "hold": 500,
+      "hold": 1500,
       "delay": 500,
       "description": "Thả lính"
     },
