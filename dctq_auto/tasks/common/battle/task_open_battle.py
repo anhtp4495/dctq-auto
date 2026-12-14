@@ -199,12 +199,18 @@ def _handle_template_match(
         time.sleep(1)
         return True
 
-    # Đang trong trận Giao Tranh - run_battble sẽ xử lý tiếp.
+    # Đang trong trận Giao Tranh - nhận diện bộ tọa độ để log và dùng cho trận này.
     if template_name in (
         _TEMPLATE_QUAN_SU_GIAO_TRANH_RUT_LUI,
         _TEMPLATE_QUAN_SU_GIAO_TRANH_THU_QUAN,
         _TEMPLATE_QUAN_SU_GIAO_TRANH_TRAN_SAU,
     ):
+        hero_position_group = detect_group(screen_bgr, account, log)
+        self._battle_hero_position_group = hero_position_group
+        log(
+            f"[{account.display_name}] detect_group trả về: "
+            f"{hero_position_group}."
+        )
         log(f"[{account.display_name}] Đang trong trận Giao Tranh - run_battble sẽ xử lý tiếp.")
         return True
 
