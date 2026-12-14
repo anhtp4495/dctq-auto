@@ -12,6 +12,8 @@ from dctq_auto.config.constants import (
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_QUYEN_GOP_PHONG_THU_LOI_VAO,
     _TEMPLATE_CHIEN_TRANH_MAN_HINH_CHINH,
     _TEMPLATE_MAIN_QUAN_SU,
+    _TEMPLATE_CHIEN_TRANH_TAM_QUAN_DA_NHAN_THUONG,
+    _TEMPLATE_CHIEN_TRANH_TAM_QUAN_CHUA_NHAN_THUONG,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 from dctq_auto.vision.template_store import get_templates
@@ -26,6 +28,8 @@ _OPEN_TEMPLATES = (
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DIEM_THANH,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_QUYEN_GOP_PHONG_THU_LOI_VAO,
     _TEMPLATE_MAIN_QUAN_SU,
+    _TEMPLATE_CHIEN_TRANH_TAM_QUAN_DA_NHAN_THUONG,
+    _TEMPLATE_CHIEN_TRANH_TAM_QUAN_CHUA_NHAN_THUONG,
 )
 
 
@@ -117,6 +121,9 @@ def run(worker, account, device, log, current_try=1, has_swiped_war_menu=False) 
             log(f"[{account.display_name}] Click lối vào Đoàn Chiến tại ({x}, {y}).")
         elif name in (_TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DIEM_THANH, _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_QUYEN_GOP_PHONG_THU_LOI_VAO):
             log(f"[{account.display_name}] Đã mở màn hình chính Đoàn Chiến.")
+            return True
+        elif name in (_TEMPLATE_CHIEN_TRANH_TAM_QUAN_DA_NHAN_THUONG, _TEMPLATE_CHIEN_TRANH_TAM_QUAN_CHUA_NHAN_THUONG):
+            log(f"[{account.display_name}] Đã mở màn hình chính Tam Quân Chi Dịch.")
             return True
 
         time.sleep(1)
