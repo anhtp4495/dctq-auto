@@ -152,6 +152,20 @@ def run(worker, account, device, log) -> bool:
                 )
                 continue
 
+            chon_tat_huong_dan = marching_matches.get(
+                _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN
+            )
+            if chon_tat_huong_dan is not None:
+                width, height = getattr(device, "screen_size", (0, 0))
+                if width > 0 and height > 0:
+                    center = (width // 2, height // 2)
+                    tap(device, center, account=account, log=log)
+                    log(
+                        f"[{account.display_name}] Nhận diện Chọn tắt hướng dẫn; "
+                        f"đã click trung tâm màn hình {center}."
+                    )
+                continue
+
             if context.pop("scan_remaining_turns", False) and not remaining_turns_scanned:
                 remaining_turns_scanned = True
                 turn_matches = observation["remaining_turn_matches"]
@@ -232,20 +246,6 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[name]}; "
                     f"đã click trung điểm ({x}, {y}) để kiểm tra số lượt."
                 )
-                continue
-
-            chon_tat_huong_dan = marching_matches.get(
-                _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN
-            )
-            if chon_tat_huong_dan is not None:
-                width, height = getattr(device, "screen_size", (0, 0))
-                if width > 0 and height > 0:
-                    center = (width // 2, height // 2)
-                    tap(device, center, account=account, log=log)
-                    log(
-                        f"[{account.display_name}] Nhận diện Chọn tắt hướng dẫn; "
-                        f"đã click trung tâm màn hình {center}."
-                    )
                 continue
 
             other_templates = (
