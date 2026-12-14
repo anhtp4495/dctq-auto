@@ -8,8 +8,11 @@ from dctq_auto.vision.template_report import report_template_match
 
 
 def screen_bgr(device) -> np.ndarray:
-    """Chụp màn hình và chuyển ảnh RGB từ ADB sang BGR cho OpenCV."""
-    return cv2.cvtColor(np.asarray(device.screenshot()), cv2.COLOR_RGB2BGR)
+    """Chụp màn hình, lưu kích thước vào device và chuyển ảnh sang BGR."""
+    screen = cv2.cvtColor(np.asarray(device.screenshot()), cv2.COLOR_RGB2BGR)
+    height, width = screen.shape[:2]
+    device.screen_size = (width, height)
+    return screen
 
 
 def match(screen, template, *, account, log):
