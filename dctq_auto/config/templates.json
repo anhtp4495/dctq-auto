@@ -2198,6 +2198,46 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "con_2_luot": {
+          "description": "[Quốc chiến] - Còn 2 lượt tấn công",
+          "rect": { "top": 20, "left": 312, "right": 353, "bottom": 57},
+          "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "con_1_luot": {
+          "description": "[Quốc chiến] - Còn 1 lượt tấn công",
+          "rect": { "top": 95, "left": 305, "right": 355, "bottom": 130},
+          "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "con_0_luot": {
+          "description": "[Quốc chiến] - Còn 0 lượt tấn công",
+          "rect": { "top": 175, "left": 312, "right": 353, "bottom": 209},
+          "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_bao": {
+          "description": "[Quốc chiến] - Chiến báo",
+          "rect": { "top": 175, "left": 312, "right": 353, "bottom": 209},
+          "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_bao_ca_nhan": {
+          "description": "[Quốc chiến] - Chiến báo",
+          "rect": { "top": 175, "left": 312, "right": 353, "bottom": 209},
+          "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "tat_huong_dan": {
           "description": "[Quốc chiến] - Tắt hướng dẫn",
           "rect": { "top": 946, "left": 295, "right": 336, "bottom": 982},
@@ -2224,6 +2264,14 @@
         },
         "hanh_quan_thanh_phai_chien_dau": {
           "description": "[Quốc chiến] - Thành được phái chiến đấu - Hành quân",
+          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "search_rect": { "top": 160, "left": 1218, "right": 1842, "bottom": 493},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "khong_co_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu - Không có thành phái chiến đấu",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
           "search_rect": { "top": 160, "left": 1218, "right": 1842, "bottom": 493},
           "threshold": 0.95,
