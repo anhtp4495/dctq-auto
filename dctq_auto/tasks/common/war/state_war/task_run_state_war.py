@@ -25,6 +25,7 @@ from dctq_auto.config.constants import (
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from .polling import StateWarPoller
+from .battle.task_run_battle import run as run_battle_task
 
 
 _POLL_INTERVAL = 0.3
@@ -283,7 +284,20 @@ def run(worker, account, device, log) -> bool:
             continue
 
         if state == "battle":
-            # Phần xử lý battle sẽ được bổ sung ở bước tiếp theo.
+            if not run_battle_task(worker, account, device, None, log):
+                log(
+                    f"[{account.display_name}] Battle Quốc chiến không hoàn thành; "
+                    "dừng state machine."
+                )
+                return False
+
+            log(
+                f"[{account.display_name}] Đã hoàn thành battle Quốc chiến; "
+                "chuyển sang exiting."
+            )
+            state = "exiting"
+            context["state"] = state
+            state_started_at = time.monotonic()
             continue
 
         if state == "pre_scouting_1":
