@@ -17,6 +17,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
+    _TEMPLATE_QUOC_CHIEN_DEN_THANH_DA_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
@@ -45,8 +46,11 @@ _PRE_SCOUTING_0_LABELS = (
     (_TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU, "Hành quân thành phái chiến đấu"),
 )
 _PRE_SCOUTING_1_LABELS = (
-    (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO, "Chiến báo"),
+    (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
+    (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
+    (_TEMPLATE_QUOC_CHIEN_DEN_THANH_DA_CHIEN_DAU, "Đến thành đã chiến đấu"),
     (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN, "Chiến báo cá nhân"),
+    (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO, "Chiến báo"),
 )
 _PRE_SCOUTING_2_LABELS = (
     (
@@ -89,6 +93,7 @@ def run(worker, account, device, log) -> bool:
     clicked_pre_scouting_0 = set()
     remaining_turns_scanned = False
     pre_scouting_0_try_count = 0
+    pre_scouting_1_try_count = 0
 
     while True:
         timeout = _MARCHING_TIMEOUT if state == "marching" else _STATE_TIMEOUT
@@ -310,17 +315,51 @@ def run(worker, account, device, log) -> bool:
                 ),
                 None,
             )
-            if selected is not None:
+
+            if selected == _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN:
+                pre_scouting_1_try_count = 0
                 x, y = click_match(device, matches[selected])
                 clicked_pre_scouting_1.add(selected)
                 log(
-                    f"[{account.display_name}] Đã click "
-                    f"{dict(_PRE_SCOUTING_1_LABELS)[selected]} tại ({x}, {y})."
+                    f"[{account.display_name}] Nhận diện Xuất chiến; "
+                    f"đã click trung điểm ({x}, {y}); chuyển sang state battle."
+                )
+                state = "battle"
+                context["state"] = state
+                state_started_at = time.monotonic()
+                continue
+
+            if selected is not None:
+                pre_scouting_1_try_count = 0
+                x, y = click_match(device, matches[selected])
+                clicked_pre_scouting_1.add(selected)
+                label = dict(_PRE_SCOUTING_1_LABELS)[selected]
+                log(
+                    f"[{account.display_name}] Nhận diện {label}; "
+                    f"đã click trung điểm ({x}, {y})."
                 )
 
-            if len(clicked_pre_scouting_1) == 2:
-                log(f"[{account.display_name}] Đã xử lý hai loại chiến báo; chuyển sang scouting.")
-                state = "scouting"
+                if len(clicked_pre_scouting_1) == len(_PRE_SCOUTING_1_LABELS):
+                    log(
+                        f"[{account.display_name}] Đã xử lý đủ các template "
+                        "pre_scouting_1; chuyển sang scouting."
+                    )
+                    state = "scouting"
+                    context["state"] = state
+                    state_started_at = time.monotonic()
+                continue
+
+            pre_scouting_1_try_count += 1
+            log(
+                f"[{account.display_name}] Không nhận diện được thao tác "
+                f"trong pre_scouting_1 ({pre_scouting_1_try_count}/3 lần)."
+            )
+            if pre_scouting_1_try_count >= 3:
+                log(
+                    f"[{account.display_name}] Đã thử 3 lần không nhận diện được "
+                    "thao tác trong pre_scouting_1; chuyển sang exiting."
+                )
+                state = "exiting"
                 context["state"] = state
                 state_started_at = time.monotonic()
             continue
