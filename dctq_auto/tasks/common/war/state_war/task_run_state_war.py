@@ -90,7 +90,6 @@ def run(worker, account, device, log) -> bool:
     }
     state = "entry"
     state_started_at = time.monotonic()
-    clicked_marching_actions = set()
     remaining_turns_scanned = False
     pre_scouting_0_try_count = 0
     pre_scouting_1_try_count = 0
@@ -138,12 +137,8 @@ def run(worker, account, device, log) -> bool:
 
             # Ưu tiên đóng hướng dẫn trước khi xử lý các template hành quân.
             tat_huong_dan = marching_matches.get(_TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN)
-            if (
-                tat_huong_dan is not None
-                and _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN not in clicked_marching_actions
-            ):
+            if tat_huong_dan is not None:
                 x, y = click_match(device, tat_huong_dan)
-                clicked_marching_actions.add(_TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN)
                 log(
                     f"[{account.display_name}] Nhận diện Tắt hướng dẫn; "
                     f"đã click trung điểm ({x}, {y})."
@@ -228,14 +223,13 @@ def run(worker, account, device, log) -> bool:
                         _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
                         _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
                     )
-                    if name in marching_matches and name not in clicked_marching_actions
+                    if name in marching_matches
                 ),
                 None,
             )
             if primary_match is not None:
                 name, found = primary_match
                 x, y = click_match(device, found)
-                clicked_marching_actions.add(name)
                 context["primary_marching_template"] = name
                 context["scan_remaining_turns"] = True
                 log(
@@ -253,14 +247,13 @@ def run(worker, account, device, log) -> bool:
                 (
                     (name, marching_matches[name])
                     for name in other_templates
-                    if name in marching_matches and name not in clicked_marching_actions
+                    if name in marching_matches
                 ),
                 None,
             )
             if selected is not None:
                 name, found = selected
                 x, y = click_match(device, found)
-                clicked_marching_actions.add(name)
                 log(
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[name]}; "
                     f"đã click trung điểm ({x}, {y})."
