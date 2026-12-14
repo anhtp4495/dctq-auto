@@ -2262,6 +2262,14 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "thoat_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - [Thành được phái chiến đấu] - Thoát",
+          "rect": { "top": 268, "left": 1822, "right": 1877, "bottom": 321},
+          "search_rect": { "top": 118, "left": 1715, "right": 1918, "bottom": 268},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "hanh_quan_thanh_phai_chien_dau": {
           "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Hành quân đến thành phái",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
