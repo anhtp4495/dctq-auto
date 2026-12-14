@@ -2263,7 +2263,7 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "hanh_quan_thanh_phai_chien_dau": {
-          "description": "[Quốc chiến] - Thành được phái chiến đấu - Hành quân",
+          "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Hành quân đến thành phái",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
           "search_rect": { "top": 160, "left": 1218, "right": 1842, "bottom": 493},
           "threshold": 0.95,
@@ -2271,7 +2271,7 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "khong_co_thanh_phai_chien_dau": {
-          "description": "[Quốc chiến] - Thành được phái chiến đấu - Không có thành phái chiến đấu",
+          "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Không có thành phái",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
           "search_rect": { "top": 160, "left": 1218, "right": 1842, "bottom": 493},
           "threshold": 0.95,
@@ -2279,7 +2279,31 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "chien_dau": {
-          "description": "[Quốc chiến] - Thành được phái chiến đấu - Hành quân",
+          "description": "[Quốc chiến] - Chiến đấu",
+          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau_thanh_1_sao_co_the_tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Thành 1 sao",
+          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau_thanh_2_sao_co_the_tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Thành 2 sao",
+          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau_thanh_co_the_tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Thành 3, 4, 5 sao",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
           "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
           "threshold": 0.95,
