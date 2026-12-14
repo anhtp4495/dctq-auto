@@ -2,10 +2,12 @@
 
 import time
 
+"""Điều khiển click theo observation từ StateWarPoller."""
+
+import time
+
 from dctq_auto.config.constants import (
     _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
-    _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,
-    _TEMPLATE_QUOC_CHIEN_LOI_VAO,
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
@@ -22,118 +24,8 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
 )
-from dctq_auto.config.button_positions import ButtonPositions
-from dctq_auto.tasks.common.battle.battle_utils import (
-    click_match,
-    match,
-    screen_bgr,
-    swipe,
-)
-from dctq_auto.tasks.common.war import task_open_war
-from dctq_auto.vision.template_store import get_templates
+from dctq_auto.tasks.common.battle.battle_utils import click_match
 from .polling import StateWarPoller
-
-
-_POLL_INTERVAL = 0.3
-_OPEN_MAX_TRIES = 60
-_STATE_TIMEOUT = 120
-_MARCHING_TIMEOUT = 60
-_ENTRY_TEMPLATE_NAMES = (
-    _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,
-    _TEMPLATE_QUOC_CHIEN_LOI_VAO,
-)
-_BATTLE_LABELS = {
-    _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN: "Tắt hướng dẫn",
-    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1: "Thành phái chiến đấu 1",
-    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2: "Thành phái chiến đấu 2",
-    _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU: "Hành quân thành phái chiến đấu",
-    _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU: "Không có thành phái chiến đấu",
-}
-_PRE_SCOUTING_1_LABELS = {
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO: "Chiến báo",
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN: "Chiến báo cá nhân",
-}
-_PRE_SCOUTING_2_PRIORITY = (
-    (
-        _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
-        "thành 1 sao",
-    ),
-    (
-        _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
-        "thành 2 sao",
-    ),
-    (
-        _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
-        "thành có thể tấn công",
-    ),
-)
-_EXIT_LABELS = {
-    _TEMPLATE_QUOC_CHIEN_THOAT: "Thoát",
-    _TEMPLATE_QUOC_CHIEN_HOI_THANH: "Hồi thành",
-}
-
-
-def open_state_war(worker, account, device, log) -> bool:
-    """Mở Chiến Tranh rồi click lối vào Quốc chiến trên trang menu."""
-    if not task_open_war.run(worker, account, device, log):
-        log(f"[{account.display_name}] Không mở được màn hình Chiến Tranh.")
-        return False
-
-    positions = ButtonPositions()
-    try:
-        start = positions.get("chien_tranh", "item_2")
-        end = positions.get("chien_tranh", "item_1")
-    except (KeyError, ValueError) as exc:
-        log(f"[{account.display_name}] Thiếu tọa độ swipe Chiến Tranh: {exc}")
-        return False
-
-    for index in range(1, 4):
-        if not worker._wait_if_paused():
-            log(f"[{account.display_name}] Đã dừng khi swipe mở Quốc chiến.")
-            return False
-        swipe(device, start, end, account=account, log=log)
-        log(f"[{account.display_name}] Swipe Chiến Tranh ({index}/3).")
-        time.sleep(1)
-
-    templates = get_templates(_ENTRY_TEMPLATE_NAMES)
-    clicked = False
-    for _ in range(_OPEN_MAX_TRIES):
-        if not worker._wait_if_paused():
-            log(f"[{account.display_name}] Đã dừng khi mở Quốc chiến.")
-            return False
-        try:
-            screen = screen_bgr(device)
-        except Exception as exc:
-            log(f"[{account.display_name}] Không chụp được menu Chiến Tranh: {exc}")
-            return False
-
-        if not clicked:
-            found = match(
-                screen, templates.get(_TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN),
-                account=account, log=log,
-            )
-            if found is not None:
-                x, y = click_match(device, found)
-                clicked = True
-                log(
-                    f"[{account.display_name}] Đã click lối vào Quốc chiến "
-                    f"tại ({x}, {y}); chờ màn hình Quốc chiến."
-                )
-        elif match(
-            screen, templates.get(_TEMPLATE_QUOC_CHIEN_LOI_VAO),
-            account=account, log=log,
-        ) is not None:
-            log(f"[{account.display_name}] Đã vào giao diện Quốc chiến.")
-            return True
-        time.sleep(_POLL_INTERVAL)
-
-    log(
-        f"[{account.display_name}] "
-        + ("Đã click lối vào nhưng không xác nhận được màn hình Quốc chiến."
-           if clicked else
-           f"Không tìm thấy lối vào Quốc chiến sau {_OPEN_MAX_TRIES} lần kiểm tra.")
-    )
-    return False
 
 
 def run(worker, account, device, log) -> bool:
