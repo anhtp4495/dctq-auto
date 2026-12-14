@@ -2216,7 +2216,7 @@
         },
         "con_0_luot": {
           "description": "[Quốc chiến] - Còn 0 lượt tấn công",
-          "rect": { "top": 95, "left": 305, "right": 355, "bottom": 130},
+          "rect": { "top": 172, "left": 324, "right": 350, "bottom": 207},
           "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
           "threshold": 0.95,
           "grayscale": false,
@@ -2249,6 +2249,14 @@
         "tat_huong_dan": {
           "description": "[Quốc chiến] - Tắt hướng dẫn",
           "rect": { "top": 946, "left": 295, "right": 336, "bottom": 982},
+          "search_rect": { "top": 929, "left": 258, "right": 550, "bottom": 1001},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_tat_huong_dan": {
+          "description": "[Quốc chiến] - Chọn tắt hướng dẫn",
+          "rect": { "top": 1016, "left": 418, "right": 452, "bottom": 1047},
           "search_rect": { "top": 929, "left": 258, "right": 550, "bottom": 1001},
           "threshold": 0.95,
           "grayscale": false,
