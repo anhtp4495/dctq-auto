@@ -150,11 +150,9 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Nhận diện Tắt hướng dẫn; "
                     f"đã click trung điểm ({x}, {y})."
                 )
-                continue
+                marching_matches[_TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN] = tat_huong_dan
 
-            chon_tat_huong_dan = marching_matches.get(
-                _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN
-            )
+            chon_tat_huong_dan = marching_matches.get(_TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN)
             if chon_tat_huong_dan is not None:
                 width, height = getattr(device, "screen_size", (0, 0))
                 if width > 0 and height > 0:
