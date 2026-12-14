@@ -2216,7 +2216,7 @@
         },
         "con_0_luot": {
           "description": "[Quốc chiến] - Còn 0 lượt tấn công",
-          "rect": { "top": 175, "left": 312, "right": 353, "bottom": 209},
+          "rect": { "top": 95, "left": 305, "right": 355, "bottom": 130},
           "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
           "threshold": 0.95,
           "grayscale": false,
