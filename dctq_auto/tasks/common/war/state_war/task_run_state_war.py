@@ -37,10 +37,16 @@ _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU: "Hành quân thành phái chiến đấu",
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU: "Không có thành phái chiến đấu",
 }
-_PRE_SCOUTING_1_LABELS = {
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO: "Chiến báo",
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN: "Chiến báo cá nhân",
-}
+_PRE_SCOUTING_0_PRIORITY = (
+    (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
+    (_TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU, "Đến thành phái chiến đấu"),
+    (_TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU, "Hành quân thành phái chiến đấu"),
+    (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
+)
+_PRE_SCOUTING_1_PRIORITY = (
+    (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO, "Chiến báo"),
+    (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN, "Chiến báo cá nhân"),
+)
 _PRE_SCOUTING_2_PRIORITY = (
     (
         _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
@@ -230,14 +236,20 @@ def run(worker, account, device, log) -> bool:
 
         if state == "pre_scouting_0":
             matches = observation["pre_scouting_0_matches"]
-            priority_templates = (
-                _TEMPLATE_QUOC_CHIEN_TAN_CONG,
-                _TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU,
-                _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
-            )
+            # Ưu tiên Xuất chiến để tránh kết quả khớp sót của màn hình hành quân.
+            if _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN in matches:
+                log(
+                    f"[{account.display_name}] Nhận diện xuất chiến; "
+                    "chuyển sang state battle."
+                )
+                state = "battle"
+                context["state"] = state
+                state_started_at = time.monotonic()
+                continue
+
             selected = next(
                 (
-                    name for name in priority_templates
+                    name for name, _label in _PRE_SCOUTING_0_PRIORITY[:-1]
                     if name in matches and name not in clicked_pre_scouting_0
                 ),
                 None,
@@ -252,19 +264,11 @@ def run(worker, account, device, log) -> bool:
                 )
                 continue
 
-            if _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN in matches:
-                log(
-                    f"[{account.display_name}] Nhận diện xuất chiến; "
-                    "chuyển sang state battle."
-                )
-                state = "battle"
-            else:
-                log(
-                    f"[{account.display_name}] Không nhận diện được thao tác "
-                    "trong pre_scouting_0; chuyển sang exiting."
-                )
-                state = "exiting"
-
+            log(
+                f"[{account.display_name}] Không nhận diện được thao tác "
+                "trong pre_scouting_0; chuyển sang exiting."
+            )
+            state = "exiting"
             context["state"] = state
             state_started_at = time.monotonic()
             continue
@@ -277,10 +281,7 @@ def run(worker, account, device, log) -> bool:
             matches = observation["pre_scouting_1_matches"]
             selected = next(
                 (
-                    name for name in (
-                        _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
-                        _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
-                    )
+                    name for name, _label in _PRE_SCOUTING_1_PRIORITY
                     if name in matches and name not in clicked_pre_scouting_1
                 ),
                 None,
@@ -290,7 +291,7 @@ def run(worker, account, device, log) -> bool:
                 clicked_pre_scouting_1.add(selected)
                 log(
                     f"[{account.display_name}] Đã click "
-                    f"{_PRE_SCOUTING_1_LABELS[selected]} tại ({x}, {y})."
+                    f"{dict(_PRE_SCOUTING_1_PRIORITY)[selected]} tại ({x}, {y})."
                 )
 
             if len(clicked_pre_scouting_1) == 2:
