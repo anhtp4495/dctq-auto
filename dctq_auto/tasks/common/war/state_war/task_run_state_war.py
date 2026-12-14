@@ -36,10 +36,10 @@ _MARCHING_TIMEOUT = 60
 _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN: "Tắt hướng dẫn",
     _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN: "Chọn tắt hướng dẫn",
-    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1: "Thành phái chiến đấu 1",
-    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2: "Thành phái chiến đấu 2",
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU: "Hành quân thành phái chiến đấu",
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU: "Không có thành phái chiến đấu",
+    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1: "Thành phái chiến đấu 1",
+    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2: "Thành phái chiến đấu 2",
 }
 _PRE_SCOUTING_0_LABELS = (
     (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
