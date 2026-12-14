@@ -303,17 +303,23 @@ def run(worker, account, device, log) -> bool:
 
         if state == "pre_scouting_1":
             matches = observation["pre_scouting_1_matches"]
-            for name in (
-                _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
-                _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
-            ):
-                if name in matches and name not in clicked_pre_scouting_1:
-                    x, y = click_match(device, matches[name])
-                    clicked_pre_scouting_1.add(name)
-                    log(
-                        f"[{account.display_name}] Đã click "
-                        f"{_PRE_SCOUTING_1_LABELS[name]} tại ({x}, {y})."
+            selected = next(
+                (
+                    name for name in (
+                        _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
+                        _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
                     )
+                    if name in matches and name not in clicked_pre_scouting_1
+                ),
+                None,
+            )
+            if selected is not None:
+                x, y = click_match(device, matches[selected])
+                clicked_pre_scouting_1.add(selected)
+                log(
+                    f"[{account.display_name}] Đã click "
+                    f"{_PRE_SCOUTING_1_LABELS[selected]} tại ({x}, {y})."
+                )
 
             if len(clicked_pre_scouting_1) == 2:
                 log(f"[{account.display_name}] Đã xử lý hai loại chiến báo; chuyển sang scouting.")
