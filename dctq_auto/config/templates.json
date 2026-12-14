@@ -2270,6 +2270,14 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "den_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Đến",
+          "rect": { "top": 30, "left": 457, "right": 585, "bottom": 82},
+          "search_rect": { "top": 750, "left": 814, "right": 1103, "bottom": 878},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "khong_co_thanh_phai_chien_dau": {
           "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Không có thành phái",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
@@ -2280,7 +2288,7 @@
         },
         "chien_dau": {
           "description": "[Quốc chiến] - Chiến đấu",
-          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
+          "rect": { "top": 207, "left": 464, "right": 573, "bottom": 309},
           "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
           "threshold": 0.95,
           "grayscale": false,
@@ -2306,6 +2314,22 @@
           "description": "[Quốc chiến] - [Chiến đấu] - Thành 3, 4, 5 sao",
           "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
           "search_rect": { "top": 875, "left": 1717, "right": 1919, "bottom": 1079},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Tấn công",
+          "rect": { "top": 32, "left": 685, "right": 751, "bottom": 111},
+          "search_rect": { "top": 919, "left": 644, "right": 1260, "bottom": 1078},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xuat_chien": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Xuất chiến",
+          "rect": { "top": 30, "left": 853, "right": 1031, "bottom": 84},
+          "search_rect": { "top": 930, "left": 1397, "right": 1667, "bottom": 1069},
           "threshold": 0.95,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
