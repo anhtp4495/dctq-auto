@@ -12,6 +12,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
     _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
@@ -29,6 +30,7 @@ _BATTLE_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
 )
 _PRIMARY_MARCHING_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
@@ -105,6 +107,10 @@ class StateWarPoller(BasePoller):
                 "marching_matches": marching_matches,
                 "remaining_turn_matches": remaining_turn_matches,
             }
+
+        if state == "scouting":
+            # Chưa có template scouting; runner sẽ chờ phần triển khai tiếp theo.
+            return {"scouting_matches": {}}
 
         if state == "exiting":
             exit_matches = {}
