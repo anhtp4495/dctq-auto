@@ -59,28 +59,6 @@ _EXIT_LABELS = {
 
 
 
-from dctq_auto.config.constants import (
-    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
-    _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
-    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
-    _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
-    _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
-    _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
-    _TEMPLATE_QUOC_CHIEN_CON_0_LUOT,
-    _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
-    _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
-    _TEMPLATE_QUOC_CHIEN_THOAT,
-    _TEMPLATE_QUOC_CHIEN_HOI_THANH,
-)
-from dctq_auto.tasks.common.battle.battle_utils import click_match
-from .polling import StateWarPoller
-
-
 def run(worker, account, device, log) -> bool:
     """Chạy state machine entry -> marching -> pre_scouting -> scouting -> exiting."""
     poller = StateWarPoller()
