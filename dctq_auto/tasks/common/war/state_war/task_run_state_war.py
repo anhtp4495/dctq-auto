@@ -41,8 +41,8 @@ _BATTLE_LABELS = {
 _PRE_SCOUTING_0_LABELS = (
     (_TEMPLATE_QUOC_CHIEN_TAN_CONG, "Tấn công"),
     (_TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU, "Đến thành phái chiến đấu"),
-    (_TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU, "Hành quân thành phái chiến đấu"),
     (_TEMPLATE_QUOC_CHIEN_XUAT_CHIEN, "Xuất chiến"),
+    (_TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU, "Hành quân thành phái chiến đấu"),
 )
 _PRE_SCOUTING_1_LABELS = (
     (_TEMPLATE_QUOC_CHIEN_CHIEN_BAO, "Chiến báo"),
