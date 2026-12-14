@@ -8,7 +8,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_SU_GIAO_TRANH,
 )
 from dctq_auto.tasks.common.battle.battle_config import BattleConfig
-from dctq_auto.tasks.common.battle import run_battle
+from dctq_auto.tasks.common.battle import run_battle, task_open_battle
 
 
 _BATTLE_COUNT = 1
@@ -25,8 +25,8 @@ _STRATEGY_PATH = (
 def run(worker, account, device, ocr_client, log) -> bool:
     """Chạy một trận Quốc chiến bằng chiến thuật Gọng kìm trong tối đa 2 phút.
 
-    Chỉ tái sử dụng bộ điều phối trận đấu; không chạy pre_battle,
-    task_open_battle, task_close_battle hoặc post_battle.
+    Mở trận bằng task_open_battle trước, sau đó tái sử dụng bộ điều phối
+    trận đấu; không chạy pre_battle, task_close_battle hoặc post_battle.
     """
     original_config = worker._config
     original_process_ids = worker._current_process_ids
@@ -62,10 +62,16 @@ def run(worker, account, device, ocr_client, log) -> bool:
             process_ids[_STEP_QUAN_SU_GIAO_TRANH] = war_process_id
         worker._current_process_ids = process_ids
 
-        # Chiến thuật Gọng kìm - Danh sách 1.
-        worker._battle_hero_position_group = (
-            "quan_su.giao_tranh.danh_sach1"
-        )
+        # Mở trận theo đúng luồng Giao Tranh: chụp màn hình hiện tại,
+        # detect_group nếu thấy nút Xuất chiến và click để vào trận.
+        if not task_open_battle.run(worker, account, device, ocr_client, log):
+            log(
+                f"[{account.display_name}] Không mở được trận Quốc chiến; "
+                "dừng battle runner."
+            )
+            return False
+
+        # Giữ nguyên _battle_hero_position_group do detect_group thiết lập.
         worker._battle_completed_count = 0
 
         log(
