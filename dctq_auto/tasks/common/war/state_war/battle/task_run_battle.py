@@ -44,7 +44,7 @@ def run(worker, account, device, ocr_client, log) -> bool:
         # mà người dùng đã thiết lập cho các tác vụ khác.
         battle_config = dict(original_config)
         battle_config["battle_config"] = BattleConfig(
-            battle_count=_BATTLE_COUNT - 1,
+            battle_count=_BATTLE_COUNT,
             mode="time_limit",
             time_limit_seconds=_TIME_LIMIT_SECONDS,
             refill=False,

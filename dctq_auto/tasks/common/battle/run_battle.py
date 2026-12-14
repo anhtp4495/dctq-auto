@@ -141,6 +141,9 @@ def run(self, account, device, ocr_client, log) -> bool:
             awaiting_next_screen = True
             continue
 
+        if return_city is not None and target_battles == 1:
+            completed_battles = 1
+
         if return_city is not None and completed_battles >= target_battles:
             from dctq_auto.tasks.common.battle.battle_utils import click_match
 
