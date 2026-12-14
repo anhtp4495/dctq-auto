@@ -83,7 +83,7 @@ def _log_top_positions(account, log, top_positions):
 
 
 def _prediction_group_ranks(x, y, top_positions):
-    """Trả về Top thuộc du_doan1 (phía trên) và du_doan2 (phía dưới)."""
+    """Trả về đủ 4 Top mỗi lựa chọn trong cột của ô dự đoán."""
     ranks = _LEFT_TOPS if x < _RIGHT_COLUMN_THRESHOLD else _RIGHT_TOPS
     above = sorted(
         (
@@ -91,18 +91,18 @@ def _prediction_group_ranks(x, y, top_positions):
             for rank, position in top_positions.items()
             if rank in ranks and position[1] < y
         ),
-        key=lambda item: y - item[1][1],
-    )[:2]
+        key=lambda item: item[1][1],
+    )
     below = sorted(
         (
             (rank, position)
             for rank, position in top_positions.items()
             if rank in ranks and position[1] >= y
         ),
-        key=lambda item: item[1][1] - y,
-    )[:2]
+        key=lambda item: item[1][1],
+    )
 
-    if len(above) != 2 or len(below) != 2:
+    if len(above) != 4 or len(below) != 4:
         return None
 
     return (
@@ -191,12 +191,7 @@ def _resolve_target_prediction(config):
 
         local_rank = (global_rank - 1) % 16 + 1
         table = config.get("regional_ranked_battle_prediction_table")
-        prediction_index = {
-            1: 1, 2: 1, 3: 1, 4: 1,
-            5: 3, 6: 3, 7: 3, 8: 3,
-            9: 2, 10: 2, 11: 2, 12: 2,
-            13: 4, 14: 4, 15: 4, 16: 4,
-        }[local_rank]
+        prediction_index = 1 if local_rank <= 8 else 2
         return prediction_index, f"{table} - Top {local_rank} (thứ hạng tổng {global_rank})"
 
     if target == "top4":
@@ -531,7 +526,7 @@ def run(worker, account, device, log) -> bool:
                         prediction_matches,
                         prediction_config,
                     )
-                    if target_rect is not None and len(prediction_rects) >= 4:
+                    if target_rect is not None and len(prediction_rects) >= 2:
                         context["target_prediction_rect"] = target_rect
                         cache["prediction_rects"] = prediction_rects
                         cache["prediction_positions"] = positions
