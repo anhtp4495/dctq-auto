@@ -248,9 +248,11 @@ def run(worker, account, device, log) -> bool:
 
             if selected == _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN:
                 pre_scouting_0_try_count = 0
+                x, y = click_match(device, matches[selected])
+                clicked_pre_scouting_0.add(selected)
                 log(
                     f"[{account.display_name}] Nhận diện xuất chiến; "
-                    "chuyển sang state battle."
+                    f"đã click trung điểm ({x}, {y}); chuyển sang state battle."
                 )
                 state = "battle"
                 context["state"] = state
