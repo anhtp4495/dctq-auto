@@ -291,18 +291,20 @@ def run(worker, account, device, log) -> bool:
                 continue
 
             pre_scouting_0_try_count += 1
+            pre_scouting_0_max_try = 5
             log(
                 f"[{account.display_name}] Không nhận diện được thao tác "
-                f"trong pre_scouting_0 ({pre_scouting_0_try_count}/3 lần)."
+                f"trong pre_scouting_0 ({pre_scouting_0_try_count}/{pre_scouting_0_max_try} lần)."
             )
-            if pre_scouting_0_try_count >= 3:
+            if pre_scouting_0_try_count >= pre_scouting_0_max_try:
                 log(
-                    f"[{account.display_name}] Đã thử 3 lần không nhận diện được "
+                    f"[{account.display_name}] Đã thử {pre_scouting_0_max_try} lần không nhận diện được "
                     "thao tác trong pre_scouting_0; chuyển sang exiting."
                 )
                 state = "exiting"
                 context["state"] = state
                 state_started_at = time.monotonic()
+            time.sleep(_POLL_INTERVAL)
             continue
 
         if state == "battle":
