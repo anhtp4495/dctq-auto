@@ -2296,8 +2296,8 @@
         },
         "khong_co_thanh_phai_chien_dau": {
           "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Không có thành phái",
-          "rect": { "top": 444, "left": 1729, "right": 1770, "bottom": 487},
-          "search_rect": { "top": 160, "left": 1218, "right": 1842, "bottom": 493},
+          "rect": { "top": 587, "left": 903, "right": 1198, "bottom": 630},
+          "search_rect": { "top": 631, "left": 1366, "right": 1695, "bottom": 815},
           "threshold": 0.95,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
