@@ -109,19 +109,20 @@ def run(self, account, device, ocr_client, log) -> bool:
             awaiting_next_screen = False
 
         if next_battle is not None:
-            if not awaiting_next_screen:
+            if not awaiting_next_screen and completed_battles < target_battles:
                 completed_battles += 1
                 self._battle_completed_count = completed_battles
                 log(
                     f"[{account.display_name}] Phát hiện Trận sau: "
                     f"hoàn thành {completed_battles}/{target_battles} trận."
                 )
-                if completed_battles >= target_battles:
-                    log(
-                        f"[{account.display_name}] Đã đủ số trận; "
-                        "chờ nhận diện Hồi thành để kết thúc Giao Tranh."
-                    )
-                    continue
+
+            if completed_battles >= target_battles:
+                log(
+                    f"[{account.display_name}] Đã đủ số trận; "
+                    "chờ nhận diện Hồi thành để kết thúc Giao Tranh."
+                )
+                continue
 
             from dctq_auto.tasks.common.battle.battle_utils import click_match
 
