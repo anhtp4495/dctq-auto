@@ -34,6 +34,7 @@ class BaseMaturityPoller:
             current=0,
             total=1,
             message=f"Đang xử lý {label}",
+            parent_id=context.get("parent_process_id"),
         )
 
     def has_completed_action(self, key: str) -> bool:
