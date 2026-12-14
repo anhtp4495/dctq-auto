@@ -170,6 +170,41 @@ def run(worker, account, device, log) -> bool:
         if state == "marching":
             marching_matches = observation["marching_matches"]
 
+            # Xử lý kết quả quét số lượt trước các thao tác khác.
+            if context.pop("scan_remaining_turns", False) and not remaining_turns_scanned:
+                remaining_turns_scanned = True
+                remaining_turn_matches = observation["remaining_turn_matches"]
+                turn_match = next(
+                    (
+                        (template_name, found)
+                        for template_name, found in remaining_turn_matches.items()
+                    ),
+                    None,
+                )
+                if turn_match is not None:
+                    turn_template, _ = turn_match
+                    remaining_turns = {
+                        _TEMPLATE_QUOC_CHIEN_CON_0_LUOT: 0,
+                        _TEMPLATE_QUOC_CHIEN_CON_1_LUOT: 1,
+                        _TEMPLATE_QUOC_CHIEN_CON_2_LUOT: 2,
+                    }[turn_template]
+                    log(
+                        f"[{account.display_name}] Quốc chiến còn "
+                        f"{remaining_turns} lượt tấn công."
+                    )
+                else:
+                    remaining_turns = (
+                        2 if context.get("primary_marching_template")
+                        == _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU
+                        else 0
+                    )
+                    log(
+                        f"[{account.display_name}] Không nhận diện được số lượt; "
+                        f"mặc định còn {remaining_turns} lượt tấn công."
+                    )
+                context["remaining_turns"] = remaining_turns
+                continue
+
             # Hai template chủ chốt: nhận diện và click trung điểm một lần.
             primary_match = next(
                 (
@@ -187,6 +222,7 @@ def run(worker, account, device, log) -> bool:
                 template_name, found = primary_match
                 x, y = click_match(device, found)
                 clicked_marching_actions.add(template_name)
+                context["primary_marching_template"] = template_name
                 log(
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[template_name]}; "
                     f"đã click trung điểm ({x}, {y})."
@@ -215,40 +251,6 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[template_name]}; "
                     f"đã click trung điểm ({x}, {y})."
                 )
-                continue
-
-            # Chỉ quét số lượt đúng một lần sau khi đã nhận diện template chủ chốt.
-            if context.pop("scan_remaining_turns", False) and not remaining_turns_scanned:
-                remaining_turns_scanned = True
-                remaining_turn_matches = observation["remaining_turn_matches"]
-                turn_match = next(
-                    (
-                        (template_name, found)
-                        for template_name, found in remaining_turn_matches.items()
-                    ),
-                    None,
-                )
-                if turn_match is not None:
-                    turn_template, _ = turn_match
-                    remaining_turns = {
-                        _TEMPLATE_QUOC_CHIEN_CON_0_LUOT: 0,
-                        _TEMPLATE_QUOC_CHIEN_CON_1_LUOT: 1,
-                        _TEMPLATE_QUOC_CHIEN_CON_2_LUOT: 2,
-                    }[turn_template]
-                    log(
-                        f"[{account.display_name}] Quốc chiến còn "
-                        f"{remaining_turns} lượt tấn công."
-                    )
-                else:
-                    remaining_turns = (
-                        2 if _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU
-                        in clicked_marching_actions else 0
-                    )
-                    log(
-                        f"[{account.display_name}] Không nhận diện được số lượt; "
-                        f"mặc định còn {remaining_turns} lượt tấn công."
-                    )
-                context["remaining_turns"] = remaining_turns
                 continue
 
             # Tiếp tục chờ trong suốt timeout 60 giây.
