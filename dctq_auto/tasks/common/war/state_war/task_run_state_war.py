@@ -8,6 +8,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN,
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_CON_0_LUOT,
     _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
@@ -76,6 +79,7 @@ def run(worker, account, device, log) -> bool:
     state_started_at = time.monotonic()
     clicked_marching_actions = set()
     clicked_pre_scouting_1 = set()
+    clicked_pre_scouting_0 = set()
     remaining_turns_scanned = False
 
     while True:
@@ -162,7 +166,7 @@ def run(worker, account, device, log) -> bool:
                 if remaining_turns == 0:
                     next_state = "exiting"
                 elif primary_template == _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU:
-                    next_state = "scouting"
+                    next_state = "pre_scouting_0"
                 elif remaining_turns == 1:
                     next_state = "pre_scouting_1"
                 else:
@@ -222,6 +226,51 @@ def run(worker, account, device, log) -> bool:
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[name]}; "
                     f"đã click trung điểm ({x}, {y})."
                 )
+            continue
+
+        if state == "pre_scouting_0":
+            matches = observation["pre_scouting_0_matches"]
+            priority_templates = (
+                _TEMPLATE_QUOC_CHIEN_TAN_CONG,
+                _TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU,
+                _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+            )
+            selected = next(
+                (
+                    name for name in priority_templates
+                    if name in matches and name not in clicked_pre_scouting_0
+                ),
+                None,
+            )
+
+            if selected is not None:
+                x, y = click_match(device, matches[selected])
+                clicked_pre_scouting_0.add(selected)
+                log(
+                    f"[{account.display_name}] Nhận diện {selected}; "
+                    f"đã click trung điểm ({x}, {y})."
+                )
+                continue
+
+            if _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN in matches:
+                log(
+                    f"[{account.display_name}] Nhận diện xuất chiến; "
+                    "chuyển sang state battle."
+                )
+                state = "battle"
+            else:
+                log(
+                    f"[{account.display_name}] Không nhận diện được thao tác "
+                    "trong pre_scouting_0; chuyển sang exiting."
+                )
+                state = "exiting"
+
+            context["state"] = state
+            state_started_at = time.monotonic()
+            continue
+
+        if state == "battle":
+            # Phần xử lý battle sẽ được bổ sung ở bước tiếp theo.
             continue
 
         if state == "pre_scouting_1":
