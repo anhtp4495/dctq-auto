@@ -25,7 +25,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
 )
-from dctq_auto.tasks.common.battle.battle_utils import click_match, screen_bgr, tap
+from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
 from .polling import StateWarPoller
 from .battle.task_run_battle import run as run_battle_task
 
@@ -224,14 +224,14 @@ def run(worker, account, device, log) -> bool:
                 _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN
             )
             if chon_tat_huong_dan is not None:
-                screen = screen_bgr(device)
-                height, width = screen.shape[:2]
-                center = (width // 2, height // 2)
-                tap(device, center, account=account, log=log)
-                log(
-                    f"[{account.display_name}] Nhận diện Chọn tắt hướng dẫn; "
-                    f"đã click trung tâm màn hình {center}."
-                )
+                width, height = getattr(device, "screen_size", (0, 0))
+                if width > 0 and height > 0:
+                    center = (width // 2, height // 2)
+                    tap(device, center, account=account, log=log)
+                    log(
+                        f"[{account.display_name}] Nhận diện Chọn tắt hướng dẫn; "
+                        f"đã click trung tâm màn hình {center}."
+                    )
                 continue
 
             other_templates = (
