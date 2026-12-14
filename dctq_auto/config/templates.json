@@ -2231,7 +2231,7 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "chien_bao_ca_nhan": {
-          "description": "[Quốc chiến] - Chiến báo",
+          "description": "[Quốc chiến] - [Chiến báo] - Tấn công cá nhân",
           "rect": { "top": 175, "left": 312, "right": 353, "bottom": 209},
           "search_rect": { "top": 14, "left": 639, "right": 810, "bottom": 73},
           "threshold": 0.95,
