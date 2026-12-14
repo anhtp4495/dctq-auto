@@ -7,6 +7,11 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_CON_0_LUOT,
+    _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
+    _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
@@ -21,7 +26,18 @@ _BATTLE_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
+)
+_PRIMARY_MARCHING_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
+)
+_REMAINING_TURN_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_CON_0_LUOT,
+    _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
+    _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
 )
 _EXIT_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_THOAT,
@@ -77,7 +93,18 @@ class StateWarPoller(BasePoller):
                 found = self._match(screen, template_name, context)
                 if found is not None:
                     marching_matches[template_name] = found
-            return {"marching_matches": marching_matches}
+
+            remaining_turn_matches = {}
+            if context.get("scan_remaining_turns"):
+                for template_name in _REMAINING_TURN_TEMPLATES:
+                    found = self._match(screen, template_name, context)
+                    if found is not None:
+                        remaining_turn_matches[template_name] = found
+
+            return {
+                "marching_matches": marching_matches,
+                "remaining_turn_matches": remaining_turn_matches,
+            }
 
         if state == "exiting":
             exit_matches = {}
