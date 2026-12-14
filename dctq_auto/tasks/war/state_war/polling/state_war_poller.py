@@ -13,11 +13,13 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
 )
-from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
+from dctq_auto.tasks.common.battle.battle_utils import match, match_all, screen_bgr
 from dctq_auto.tasks.common.poller.base_poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
@@ -28,9 +30,6 @@ _BATTLE_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
-    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
 )
 _PRIMARY_MARCHING_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
@@ -41,6 +40,15 @@ _REMAINING_TURN_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
     _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
 )
+_PRE_SCOUTING_1_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
+)
+_PRE_SCOUTING_2_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_1_SAO_CO_THE_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_2_SAO_CO_THE_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_CHIEN_DAU_THANH_CO_THE_TAN_CONG,
+)
 _EXIT_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
@@ -49,6 +57,8 @@ _ALL_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_LOI_VAO,
     *_BATTLE_TEMPLATES,
     *_REMAINING_TURN_TEMPLATES,
+    *_PRE_SCOUTING_1_TEMPLATES,
+    *_PRE_SCOUTING_2_TEMPLATES,
     *_EXIT_TEMPLATES,
     _TEMPLATE_MAIN_TRUONG_THANH,
 )
@@ -83,7 +93,6 @@ class StateWarPoller(BasePoller):
             return None
 
         if state == "entry":
-            # Thoát cùng màn hình nhưng chỉ xử lý trong state exiting.
             return {
                 "entry_match": self._match(
                     screen, _TEMPLATE_QUOC_CHIEN_LOI_VAO, context
@@ -109,8 +118,27 @@ class StateWarPoller(BasePoller):
                 "remaining_turn_matches": remaining_turn_matches,
             }
 
+        if state == "pre_scouting_1":
+            matches = {}
+            for template_name in _PRE_SCOUTING_1_TEMPLATES:
+                found = self._match(screen, template_name, context)
+                if found is not None:
+                    matches[template_name] = found
+            return {"pre_scouting_1_matches": matches}
+
+        if state == "pre_scouting_2":
+            city_matches = {}
+            for template_name in _PRE_SCOUTING_2_TEMPLATES:
+                city_matches[template_name] = match_all(
+                    screen,
+                    self.templates.get(template_name),
+                    account=context["account"],
+                    log=context["log"],
+                    max_matches=5,
+                )
+            return {"city_matches": city_matches}
+
         if state == "scouting":
-            # Chưa có template scouting; runner sẽ chờ phần triển khai tiếp theo.
             return {"scouting_matches": {}}
 
         if state == "exiting":
