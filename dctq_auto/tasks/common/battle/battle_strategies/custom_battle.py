@@ -220,7 +220,7 @@ class CustomBattle(BaseBattle):
                     x1, y1 = points[point_index]
                     x2, y2 = points[point_index + 1]
                     segment_index += 1
-                    should_hold = hold > 0 and repeat_index == 1 and point_index == 0
+                    should_hold = hold > 0
                     hold_log = f", giữ {hold} ms" if should_hold else ""
                     log(
                         f"[{account.display_name}] Chiến thuật [{index}/{total}]: "
