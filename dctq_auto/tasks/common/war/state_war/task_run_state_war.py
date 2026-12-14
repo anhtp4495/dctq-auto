@@ -252,7 +252,7 @@ def run(worker, account, device, log) -> bool:
 
             selected = next(
                 (
-                    name for name, _label in _PRE_SCOUTING_0_LABELS[:-1]
+                    name for name, _label in _PRE_SCOUTING_0_LABELS
                     if name in matches and name not in clicked_pre_scouting_0
                 ),
                 None,
