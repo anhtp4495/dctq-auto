@@ -138,6 +138,20 @@ def run(worker, account, device, log) -> bool:
         if state == "marching":
             marching_matches = observation["marching_matches"]
 
+            # Ưu tiên đóng hướng dẫn trước khi xử lý các template hành quân.
+            tat_huong_dan = marching_matches.get(_TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN)
+            if (
+                tat_huong_dan is not None
+                and _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN not in clicked_marching_actions
+            ):
+                x, y = click_match(device, tat_huong_dan)
+                clicked_marching_actions.add(_TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN)
+                log(
+                    f"[{account.display_name}] Nhận diện Tắt hướng dẫn; "
+                    f"đã click trung điểm ({x}, {y})."
+                )
+                continue
+
             if context.pop("scan_remaining_turns", False) and not remaining_turns_scanned:
                 remaining_turns_scanned = True
                 turn_matches = observation["remaining_turn_matches"]
