@@ -87,6 +87,7 @@ def run(worker, account, device, log) -> bool:
     clicked_pre_scouting_1 = set()
     clicked_pre_scouting_0 = set()
     remaining_turns_scanned = False
+    pre_scouting_0_try_count = 0
 
     while True:
         timeout = _MARCHING_TIMEOUT if state == "marching" else _STATE_TIMEOUT
@@ -238,6 +239,7 @@ def run(worker, account, device, log) -> bool:
             matches = observation["pre_scouting_0_matches"]
             # Ưu tiên Xuất chiến để tránh kết quả khớp sót của màn hình hành quân.
             if _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN in matches:
+                pre_scouting_0_try_count = 0
                 log(
                     f"[{account.display_name}] Nhận diện xuất chiến; "
                     "chuyển sang state battle."
@@ -256,6 +258,7 @@ def run(worker, account, device, log) -> bool:
             )
 
             if selected is not None:
+                pre_scouting_0_try_count = 0
                 x, y = click_match(device, matches[selected])
                 clicked_pre_scouting_0.add(selected)
                 log(
@@ -264,13 +267,19 @@ def run(worker, account, device, log) -> bool:
                 )
                 continue
 
+            pre_scouting_0_try_count += 1
             log(
                 f"[{account.display_name}] Không nhận diện được thao tác "
-                "trong pre_scouting_0; chuyển sang exiting."
+                f"trong pre_scouting_0 ({pre_scouting_0_try_count}/3 lần)."
             )
-            state = "exiting"
-            context["state"] = state
-            state_started_at = time.monotonic()
+            if pre_scouting_0_try_count >= 3:
+                log(
+                    f"[{account.display_name}] Đã thử 3 lần không nhận diện được "
+                    "thao tác trong pre_scouting_0; chuyển sang exiting."
+                )
+                state = "exiting"
+                context["state"] = state
+                state_started_at = time.monotonic()
             continue
 
         if state == "battle":
