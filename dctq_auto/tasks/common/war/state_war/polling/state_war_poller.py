@@ -7,6 +7,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN,
     _TEMPLATE_QUOC_CHIEN_KHONG_CO_THANH_PHAI_CHIEN_DAU,
     _TEMPLATE_QUOC_CHIEN_CON_0_LUOT,
     _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
@@ -40,6 +43,12 @@ _REMAINING_TURN_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_CON_1_LUOT,
     _TEMPLATE_QUOC_CHIEN_CON_2_LUOT,
 )
+_PRE_SCOUTING_0_TEMPLATES = (
+    _TEMPLATE_QUOC_CHIEN_TAN_CONG,
+    _TEMPLATE_QUOC_CHIEN_DEN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
+    _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN,
+)
 _PRE_SCOUTING_1_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO,
     _TEMPLATE_QUOC_CHIEN_CHIEN_BAO_CA_NHAN,
@@ -57,6 +66,7 @@ _ALL_TEMPLATES = (
     _TEMPLATE_QUOC_CHIEN_LOI_VAO,
     *_BATTLE_TEMPLATES,
     *_REMAINING_TURN_TEMPLATES,
+    *_PRE_SCOUTING_0_TEMPLATES,
     *_PRE_SCOUTING_1_TEMPLATES,
     *_PRE_SCOUTING_2_TEMPLATES,
     *_EXIT_TEMPLATES,
@@ -117,6 +127,17 @@ class StateWarPoller(BasePoller):
                 "marching_matches": marching_matches,
                 "remaining_turn_matches": remaining_turn_matches,
             }
+
+        if state == "pre_scouting_0":
+            matches = {}
+            for template_name in _PRE_SCOUTING_0_TEMPLATES:
+                found = self._match(screen, template_name, context)
+                if found is not None:
+                    matches[template_name] = found
+            return {"pre_scouting_0_matches": matches}
+
+        if state == "battle":
+            return {"battle_matches": {}}
 
         if state == "pre_scouting_1":
             matches = {}
