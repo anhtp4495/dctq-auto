@@ -231,13 +231,15 @@ class CustomBattle(BaseBattle):
                     )
 
                     if should_hold:
-                        device.shell(
+                        command = (
                             f"input draganddrop {x1} {y1} {x2} {y2} {hold}"
                         )
                     else:
-                        device.shell(
+                        command = (
                             f"input swipe {x1} {y1} {x2} {y2} {duration}"
                         )
+                    print(f"[{account.display_name}] ADB: {command}")
+                    device.shell(command)
 
                     if delay:
                         time.sleep(delay / 1000)
