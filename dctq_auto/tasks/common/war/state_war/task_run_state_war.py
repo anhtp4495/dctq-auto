@@ -5,6 +5,7 @@ import time
 from dctq_auto.config.constants import (
     _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
+    _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2,
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU,
@@ -24,7 +25,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUOC_CHIEN_THOAT,
     _TEMPLATE_QUOC_CHIEN_HOI_THANH,
 )
-from dctq_auto.tasks.common.battle.battle_utils import click_match
+from dctq_auto.tasks.common.battle.battle_utils import click_match, screen_bgr, tap
 from .polling import StateWarPoller
 from .battle.task_run_battle import run as run_battle_task
 
@@ -34,6 +35,7 @@ _STATE_TIMEOUT = 120
 _MARCHING_TIMEOUT = 60
 _BATTLE_LABELS = {
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN: "Tắt hướng dẫn",
+    _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN: "Chọn tắt hướng dẫn",
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1: "Thành phái chiến đấu 1",
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU2: "Thành phái chiến đấu 2",
     _TEMPLATE_QUOC_CHIEN_HANH_QUAN_THANH_PHAI_CHIEN_DAU: "Hành quân thành phái chiến đấu",
@@ -215,6 +217,20 @@ def run(worker, account, device, log) -> bool:
                 log(
                     f"[{account.display_name}] Nhận diện {_BATTLE_LABELS[name]}; "
                     f"đã click trung điểm ({x}, {y}) để kiểm tra số lượt."
+                )
+                continue
+
+            chon_tat_huong_dan = marching_matches.get(
+                _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN
+            )
+            if chon_tat_huong_dan is not None:
+                screen = screen_bgr(device)
+                height, width = screen.shape[:2]
+                center = (width // 2, height // 2)
+                tap(device, center, account=account, log=log)
+                log(
+                    f"[{account.display_name}] Nhận diện Chọn tắt hướng dẫn; "
+                    f"đã click trung tâm màn hình {center}."
                 )
                 continue
 
