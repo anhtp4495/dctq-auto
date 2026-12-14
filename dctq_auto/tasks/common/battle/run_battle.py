@@ -102,6 +102,7 @@ def run(self, account, device, ocr_client, log) -> bool:
         collect = observation["collect"]
         withdraw_confirmation = observation["withdraw_confirmation"]
         next_battle = observation["next_battle"]
+        return_city = observation["return_city"]
 
         if awaiting_next_screen and next_battle is None:
             # Template đã biến mất; sẵn sàng ghi nhận trận kế tiếp.
@@ -116,8 +117,11 @@ def run(self, account, device, ocr_client, log) -> bool:
                     f"hoàn thành {completed_battles}/{target_battles} trận."
                 )
                 if completed_battles >= target_battles:
-                    log(f"[{account.display_name}] Đã đủ số trận; chuyển sang tác vụ Hồi thành.")
-                    return True
+                    log(
+                        f"[{account.display_name}] Đã đủ số trận; "
+                        "chờ nhận diện Hồi thành để kết thúc Giao Tranh."
+                    )
+                    continue
 
             from dctq_auto.tasks.common.battle.battle_utils import click_match
 
@@ -135,6 +139,17 @@ def run(self, account, device, ocr_client, log) -> bool:
             withdraw_confirmation_requested = False
             awaiting_next_screen = True
             continue
+
+        if return_city is not None and completed_battles >= target_battles:
+            from dctq_auto.tasks.common.battle.battle_utils import click_match
+
+            x, y = click_match(device, return_city)
+            log(
+                f"[{account.display_name}] Đã hoàn thành đủ {completed_battles}/"
+                f"{target_battles} trận; nhận diện Hồi thành và click trung điểm "
+                f"tại ({x}, {y})."
+            )
+            return True
 
         # Nếu Thu quân kết thúc trận ngay, ưu tiên xử lý Trận sau ở trên.
         # Chỉ click xác nhận khi hộp thoại thực sự xuất hiện.
