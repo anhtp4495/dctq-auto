@@ -116,15 +116,15 @@
     },
     {
       "type": "click",
-      "x": 1191,
-      "y": 950,
+      "x": 372,
+      "y": 941,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 1041,
-      "y": 950,
+      "x": 1472,
+      "y": 540,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
