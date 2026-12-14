@@ -92,7 +92,6 @@ def run(worker, account, device, log) -> bool:
     state_started_at = time.monotonic()
     clicked_marching_actions = set()
     clicked_pre_scouting_1 = set()
-    clicked_pre_scouting_0 = set()
     remaining_turns_scanned = False
     pre_scouting_0_try_count = 0
     pre_scouting_1_try_count = 0
@@ -274,7 +273,7 @@ def run(worker, account, device, log) -> bool:
             selected = next(
                 (
                     name for name, _label in _PRE_SCOUTING_0_LABELS
-                    if name in matches and name not in clicked_pre_scouting_0
+                    if name in matches
                 ),
                 None,
             )
@@ -282,7 +281,6 @@ def run(worker, account, device, log) -> bool:
             if selected == _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN:
                 pre_scouting_0_try_count = 0
                 x, y = click_match(device, matches[selected])
-                clicked_pre_scouting_0.add(selected)
                 log(
                     f"[{account.display_name}] Nhận diện xuất chiến; "
                     f"đã click trung điểm ({x}, {y}); chuyển sang state battle."
@@ -295,7 +293,6 @@ def run(worker, account, device, log) -> bool:
             if selected is not None:
                 pre_scouting_0_try_count = 0
                 x, y = click_match(device, matches[selected])
-                clicked_pre_scouting_0.add(selected)
                 log(
                     f"[{account.display_name}] Nhận diện {selected}; "
                     f"đã click trung điểm ({x}, {y})."
