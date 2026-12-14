@@ -129,6 +129,35 @@
       "description": "Sử dụng kỹ năng"
     },
     {
+      "type": "click",
+      "x": 692,
+      "y": 936,
+      "delay": 300,
+      "description": "Chọn lính"
+    },
+    {
+      "type": "swipe_path",
+      "points": [
+        [
+          48,
+          168
+        ],
+        [
+          988,
+          792
+        ],
+        [
+          1900,
+          188
+        ]
+      ],
+      "repeat": 3,
+      "duration": 500,
+      "hold": 500,
+      "delay": 500,
+      "description": "Thả lính"
+    },
+    {
       "type": "swipe",
       "from": [
         960,
@@ -144,29 +173,15 @@
     },
     {
       "type": "click",
-      "x": 1041,
-      "y": 950,
+      "x": 720,
+      "y": 944,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 894,
-      "y": 801,
-      "delay": 300,
-      "description": "Sử dụng kỹ năng"
-    },
-    {
-      "type": "click",
-      "x": 729,
-      "y": 955,
-      "delay": 300,
-      "description": "Sử dụng kỹ năng"
-    },
-    {
-      "type": "click",
-      "x": 586,
-      "y": 955,
+      "x": 1892,
+      "y": 772,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     }
