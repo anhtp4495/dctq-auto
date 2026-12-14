@@ -238,8 +238,15 @@ def run(worker, account, device, log) -> bool:
 
         if state == "pre_scouting_0":
             matches = observation["pre_scouting_0_matches"]
-            # Ưu tiên Xuất chiến để tránh kết quả khớp sót của màn hình hành quân.
-            if _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN in matches:
+            selected = next(
+                (
+                    name for name, _label in _PRE_SCOUTING_0_LABELS
+                    if name in matches and name not in clicked_pre_scouting_0
+                ),
+                None,
+            )
+
+            if selected == _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN:
                 pre_scouting_0_try_count = 0
                 log(
                     f"[{account.display_name}] Nhận diện xuất chiến; "
@@ -249,14 +256,6 @@ def run(worker, account, device, log) -> bool:
                 context["state"] = state
                 state_started_at = time.monotonic()
                 continue
-
-            selected = next(
-                (
-                    name for name, _label in _PRE_SCOUTING_0_LABELS
-                    if name in matches and name not in clicked_pre_scouting_0
-                ),
-                None,
-            )
 
             if selected is not None:
                 pre_scouting_0_try_count = 0
