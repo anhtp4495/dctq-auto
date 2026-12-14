@@ -350,8 +350,8 @@ def run_clone_flow_optimize_account(
                 self._config = original_config
 
         def run_state_war(self, account, steps, device, ocr_client, log):
-            """Chạy Quốc chiến bằng polling riêng trong tasks/war/state_war."""
-            from dctq_auto.tasks.war.state_war.task_state_war import (
+            """Chạy Quốc chiến bằng polling riêng trong common/war/state_war."""
+            from dctq_auto.tasks.common.war.state_war.task_state_war import (
                 run as run_state_war_task,
             )
 
