@@ -240,6 +240,7 @@ def _run_poller(poller, context) -> bool:
     log = context["log"]
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
+    poller.start(context)
     while time.monotonic() < deadline:
         observation = poller.poll(context)
         if observation is None:
@@ -340,7 +341,6 @@ def run(worker, account, device, rects, log) -> bool:
         # Xóa ô khỏi danh sách ngay sau khi đã click trung điểm ô.
         pending.pop(0)
 
-        poller.start(context)
         if not _run_poller(poller, context):
             return False
 
