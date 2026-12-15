@@ -467,7 +467,7 @@ class MainWindow(QMainWindow):
         self.move(x, y)
 
     def _print_window_geometry(self) -> None:
-        """Print actual window and screen geometry to the console for layout debugging."""
+        """Write actual window and screen geometry at TRACE level for diagnostics."""
         screen = self.screen() or QGuiApplication.primaryScreen()
         area = screen.availableGeometry() if screen is not None else None
         frame = self.frameGeometry()
