@@ -1,5 +1,6 @@
 """Các thao tác và khai báo task đăng nhập dùng chung."""
 
+import logging
 import time
 
 import cv2
@@ -410,15 +411,35 @@ def login_account(
     (False, error) khi đăng nhập hoặc xác minh thất bại,
     và (None, None) khi worker yêu cầu dừng/tạm dừng.
     """
-    prepared, error = prepare_login(worker, account, device, ocr_client)
-    if not prepared:
-        return False, error
+    logger = logging.getLogger("dctq_auto.accounts")
+    serial = device._serial or "unknown-device"
 
-    if not submit_login_form(worker, account, device, ocr_client):
-        return None, None
+    try:
+        prepared, error = prepare_login(worker, account, device, ocr_client)
+        if not prepared:
+            result = (False, error)
+        elif not submit_login_form(worker, account, device, ocr_client):
+            result = (None, None)
+        else:
+            verified, error = verify_login(worker, account, device, ocr_client)
+            if verified is not True:
+                result = (verified, error)
+            else:
+                result = handle_post_login(worker, account, device, ocr_client)
 
-    verified, error = verify_login(worker, account, device, ocr_client)
-    if verified is not True:
-        return verified, error
-
-    return handle_post_login(worker, account, device, ocr_client)
+        success, error = result
+        if success is not None:
+            logger.log_format(
+                logging.INFO if success else logging.ERROR,
+                serial,
+                account.display_name,
+                "Đăng nhập",
+                "success" if success else f"failed. Lỗi: {error or 'Không xác định'}",
+            )
+        return result
+    except Exception as exc:
+        logger.log_format(
+            logging.ERROR, serial, account.display_name,
+            "Đăng nhập", f"failed. Lỗi: {exc}",
+        )
+        raise
