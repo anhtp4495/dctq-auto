@@ -605,7 +605,6 @@ def _run_remaining_poller(poller, context):
             ButtonPositions().get("quan_doan.tui_phuc", "truong_thanh"),
             ButtonPositions().get("quan_doan.tui_phuc", "knb"),
         ]
-    elif isinstance(poller, BossRewardPoller):
 
     while time.monotonic() < deadline:
         if not worker._wait_if_paused():
@@ -784,9 +783,10 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             log(f"[{account.display_name}] Không mở được màn hình [Quân đoàn]; giữ nguyên các bước.")
             return steps
 
+        poller_logger = logging.getLogger("dctq_auto.guild")
+        serial = device._serial or "unknown-device"
+
         for poller in create_pollers(context):
-            poller_logger = logging.getLogger("dctq_auto.guild")
-            serial = device._serial or "unknown-device"
             label = poller.category_key
             poller_logger.log_format(logging.INFO, serial, account.display_name, label, "Bắt đầu")
             try:
