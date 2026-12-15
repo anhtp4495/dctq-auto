@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 )
 
 from dctq_auto.adb.client import AdbClient
+from dctq_auto.config.constants import _CURRENT_ACCOUNT_DISPLAY_NAME
 from dctq_auto.config.settings import Settings
 from dctq_auto.gui.clone_tab import CloneTab
 from dctq_auto.gui.screenshot_annotator import ScreenshotAnnotator
@@ -1269,7 +1270,7 @@ class MainWindow(QMainWindow):
         if clone:
             account_file = config.get("clone_account_file", "")
             if account_file == CURRENT_ACCOUNT:
-                accounts = [GameAccount("", "", True, "Tài khoản hiện tại")]
+                accounts = [GameAccount("", "", True, _CURRENT_ACCOUNT_DISPLAY_NAME)]
                 config["clone_login"] = config["clone_logout"] = False
             else:
                 try:
