@@ -303,6 +303,8 @@ _TEMPLATE_DANG_CHON_LE_BAO_QUOC_VAN = "hoat_dong/dang_chon_le_bao_quoc_van"
 _TEMPLATE_CHUA_CHON_LE_BAO_QUOC_VAN = "hoat_dong/chua_chon_le_bao_quoc_van"
 _TEMPLATE_DANG_CHON_DIEM_DANH = "hoat_dong/dang_chon_diem_danh"
 _TEMPLATE_CHUA_CHON_DIEM_DANH = "hoat_dong/chua_chon_diem_danh"
+_TEMPLATE_DANG_CHON_TRUNG_THU_THUE = "hoat_dong/dang_chon_trung_thu_thue"
+_TEMPLATE_CHUA_CHON_TRUNG_THU_THUE = "hoat_dong/chua_chon_trung_thu_thue"
 _TEMPLATE_DANG_CHON_PHUC_LOI = "hoat_dong/dang_chon_phuc_loi"
 _TEMPLATE_CHUA_CHON_PHUC_LOI = "hoat_dong/chua_chon_phuc_loi"
 _TEMPLATE_DANG_CHON_HOAT_DONG = "hoat_dong/dang_chon_hoat_dong"
@@ -318,6 +320,13 @@ _TEMPLATE_NHAN_LE_BAO_MIEN_PHI = "hoat_dong.phuc_loi.le_bao_quoc_van/chua_nhan_l
 _TEMPLATE_DA_NHAN_LE_BAO_MIEN_PHI = "hoat_dong.phuc_loi.le_bao_quoc_van/da_nhan_le_bao_mien_phi"
 _TEMPLATE_TAT_THONG_BAO_NHAN_LE_BAO_MIEN_PHI1 = "hoat_dong.phuc_loi.le_bao_quoc_van/tat_thong_bao_nhan_le_bao1"
 _TEMPLATE_TAT_THONG_BAO_NHAN_LE_BAO_MIEN_PHI2 = "hoat_dong.phuc_loi.le_bao_quoc_van/tat_thong_bao_nhan_le_bao2"
+
+# Template dùng trong tác vụ Trưng thu thuế.
+_TEMPLATE_TRUNG_THU_THUE = "hoat_dong.phuc_loi.trung_thu_thue/trung_thu"
+_TEMPLATE_DA_TRUNG_THU_THUE = "hoat_dong.phuc_loi.trung_thu_thue/da_trung_thu"
+_TEMPLATE_TRUNG_THU_THUE_AN_CHO_TRONG_DE_THOAT = (
+    "hoat_dong.phuc_loi.trung_thu_thue/an_cho_trong_de_thoat"
+)
 
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN1 = "tranh_ba_the_gioi.du_doan/chon_du_doan1"
 _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2 = "tranh_ba_the_gioi.du_doan/chon_du_doan2"

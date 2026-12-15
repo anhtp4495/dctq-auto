@@ -1,7 +1,7 @@
 """Điều phối các bước thuộc màn hình [Hoạt động]."""
 
 from dctq_auto.config.constants import _STEP_DIEM_DANH, _STEP_QUOC_VAN
-from dctq_auto.tasks.common.activity import task_close_activity, task_open_activity
+from dctq_auto.tasks.common.activity import task_close_activity
 from dctq_auto.tasks.common.activity.perk import task_perk
 
 
@@ -11,22 +11,16 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     Các bước thành công được loại khỏi danh sách steps tại chỗ. Bước thất bại
     và các bước chưa chạy được giữ lại để luồng Clone có thể thử lại.
     """
-    activity_open_attempted = False
+    activity_close_needed = False
     try:
         selected_perk_steps = {_STEP_DIEM_DANH, _STEP_QUOC_VAN}.intersection(steps)
         if not selected_perk_steps:
             return steps
 
-        activity_open_attempted = True
-        if not task_open_activity.run(
-            worker, account, device, ocr_client, log, screenshot=screenshot
-        ):
-            log(f"[{account.display_name}] Không mở được màn hình [Hoạt động]; giữ nguyên các bước.")
-            return steps
-
+        activity_close_needed = True
         task_perk.run(worker, account, steps, device, ocr_client, log)
     finally:
-        if activity_open_attempted:
+        if activity_close_needed:
             try:
                 closed = task_close_activity.run(
                     worker, account, device, ocr_client, log

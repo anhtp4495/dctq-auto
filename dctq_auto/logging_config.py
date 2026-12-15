@@ -51,7 +51,7 @@ def configure_logging(log_dir: str | Path) -> Path:
         except Exception:
             pass
 
-    root.setLevel(logging.INFO)
+    root.setLevel(TRACE_LEVEL)
     file_handler = TimedRotatingFileHandler(
         log_path,
         when="midnight",
@@ -60,7 +60,7 @@ def configure_logging(log_dir: str | Path) -> Path:
         encoding="utf-8",
         delay=True,
     )
-    file_handler.setLevel(logging.INFO)
+    file_handler.setLevel(TRACE_LEVEL)
     file_handler.setFormatter(
         logging.Formatter(
             "%(asctime)s.%(msecs)03d %(levelname)-5s %(message)s",

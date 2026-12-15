@@ -438,7 +438,7 @@
         },
         "dang_chon_trung_thu_thue": {
           "description": "Màn hình [Hoạt động] - [Phúc lợi] - Đang chọn [Trưng thu thuế].",
-          "rect": { "top": 744, "left": 854, "right": 1026, "bottom": 832},
+          "rect": { "top": 750, "left": 867, "right": 1017, "bottom": 786},
           "search_rect": { "top": 0, "left": 150, "right": 500, "bottom": 1050},
           "threshold": 0.95,
           "grayscale": false,
@@ -446,7 +446,7 @@
         },
         "chua_chon_trung_thu_thue": {
           "description": "Màn hình [Hoạt động] - [Phúc lợi] - Chưa chọn [Trưng thu thuế].",
-          "rect": { "top": 748, "left": 1178, "right": 1344, "bottom": 842},
+          "rect": { "top": 751, "left": 1184, "right": 1335, "bottom": 796},
           "search_rect": { "top": 0, "left": 150, "right": 500, "bottom": 1050},
           "threshold": 0.95,
           "grayscale": false,
@@ -532,6 +532,35 @@
           "search_rect": { "top": 400, "left": 483, "right": 1823, "bottom": 1000},
           "threshold": 0.95,
           "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "hoat_dong.phuc_loi.trung_thu_thue": {
+      "source_image": "resources/screens/hoat_dong/phuc_loi/trung_thu_thue.png",
+      "templates": {
+        "trung_thu": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Trưng thu thuế] - Trưng thu",
+          "rect": { "top": 775, "left": 1315, "right": 1557, "bottom": 856},
+          "search_rect": { "top": 726, "left": 1239, "right": 1635, "bottom": 919},
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_trung_thu": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Trưng thu thuế] - Đã trưng thu",
+          "rect": { "top": 639, "left": 1311, "right": 1518, "bottom": 689},
+          "search_rect": { "top": 730, "left": 1226, "right": 1638, "bottom": 898},
+          "threshold": 0.95,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Trưng thu thuế] - Ấn chỗ trống để thoát",
+          "rect": { "top": 494, "left": 1211, "right": 1635, "bottom": 536},
+          "search_rect": { "top": 780, "left": 615, "right": 1353, "bottom": 984},
+          "threshold": 0.95,
+          "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
