@@ -216,7 +216,7 @@ class BotWorker(
             if key in self._logged_running_steps:
                 return
             self._logged_running_steps.add(key)
-            logger.info("[%s] [%s] STEP bắt đầu: %s", account, serial, name)
+            logger.info("[%s] [%s] | STEP bắt đầu: %s", serial, account, name)
             return
 
         status_map = {
@@ -232,8 +232,8 @@ class BotWorker(
             return
         self._logged_running_steps.discard(key)
         logger.info(
-            "[%s] [%s] STEP kết thúc: %s - status: %s",
-            account, serial, name, status,
+            "[%s] [%s] | STEP kết thúc: %s - status: %s",
+            serial, account, name, status,
         )
 
     def _emit_task_progress(
