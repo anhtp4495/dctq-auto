@@ -118,6 +118,17 @@ def run(self, account, device, ocr_client, log) -> bool:
                 )
 
             if completed_battles >= target_battles:
+                if return_city is not None:
+                    from dctq_auto.tasks.common.battle.battle_utils import click_match
+
+                    x, y = click_match(device, return_city)
+                    log(
+                        f"[{account.display_name}] Đã hoàn thành đủ "
+                        f"{completed_battles}/{target_battles} trận; "
+                        f"nhận diện Hồi thành và click trung điểm tại ({x}, {y})."
+                    )
+                    return True
+
                 log(
                     f"[{account.display_name}] Đã đủ số trận; "
                     "chờ nhận diện Hồi thành để kết thúc Giao Tranh."
