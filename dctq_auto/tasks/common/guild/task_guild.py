@@ -1,5 +1,6 @@
 """Điều phối các Poller thuộc màn hình [Quân đoàn]."""
 
+import logging
 import time
 
 import cv2
@@ -182,7 +183,6 @@ def _run_rations_poller(poller, context):
     templates = get_templates(template_names)
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
-    log(f"[{account.display_name}] Bắt đầu đóng góp Lương thảo.")
     while time.monotonic() < deadline:
         if not context["worker"]._wait_if_paused():
             log(f"[{account.display_name}] Đóng góp Lương thảo đã dừng theo yêu cầu.")
@@ -272,7 +272,6 @@ def _run_knb_poller(poller, context):
     templates = get_templates(template_names)
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
-    log(f"[{account.display_name}] Bắt đầu đóng góp KNB.")
     while time.monotonic() < deadline:
         if not context["worker"]._wait_if_paused():
             log(f"[{account.display_name}] Đóng góp KNB đã dừng theo yêu cầu.")
@@ -594,23 +593,19 @@ def _run_remaining_poller(poller, context):
             _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN2,
         )
         templates = get_templates(template_names)
-        log(f"[{account.display_name}] Bắt đầu Cầu vận Quân đoàn.")
     elif isinstance(poller, DailyCheckInPoller):
         template_names = (
             *[name for name in template_names if state_by_template[name] != "guild_main"],
             *[name for name in template_names if state_by_template[name] == "guild_main"],
         )
         templates = get_templates(template_names)
-        log(f"[{account.display_name}] Bắt đầu báo danh Quân đoàn.")
     elif isinstance(poller, LuckyBagPoller):
         lucky_positions = [
             ButtonPositions().get("quan_doan.tui_phuc", "tuong"),
             ButtonPositions().get("quan_doan.tui_phuc", "truong_thanh"),
             ButtonPositions().get("quan_doan.tui_phuc", "knb"),
         ]
-        log(f"[{account.display_name}] Bắt đầu nhận Túi phúc Quân đoàn.")
     elif isinstance(poller, BossRewardPoller):
-        log(f"[{account.display_name}] Bắt đầu nhận thưởng Boss Quân đoàn.")
 
     while time.monotonic() < deadline:
         if not worker._wait_if_paused():
@@ -790,6 +785,10 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             return steps
 
         for poller in create_pollers(context):
+            poller_logger = logging.getLogger("dctq_auto.guild")
+            serial = device._serial or "unknown-device"
+            label = poller.category_key
+            poller_logger.log_format(logging.INFO, serial, account.display_name, label, "Bắt đầu")
             try:
                 if isinstance(poller, RationsPoller):
                     poller_success = _run_rations_poller(poller, context)
@@ -802,11 +801,18 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
                     steps.remove(poller.step_id)
 
                 _update_poller_process_status(poller, context, poller_success)
+                poller_logger.log_format(
+                    logging.INFO if poller_success else logging.ERROR,
+                    serial, account.display_name, label,
+                    f"Kết thúc: {'success' if poller_success else 'failed'}",
+                )
             except Exception as exc:
                 _update_poller_process_status(poller, context, False)
-                log(
-                    f"[{account.display_name}] [Quân đoàn] "
-                    f"{poller.category_key} thất bại: {exc}"
+                poller_logger.log_format(
+                    logging.ERROR, serial, account.display_name, label, f"Lỗi: {exc}"
+                )
+                poller_logger.log_format(
+                    logging.ERROR, serial, account.display_name, label, "Kết thúc: failed"
                 )
         return steps
     finally:
