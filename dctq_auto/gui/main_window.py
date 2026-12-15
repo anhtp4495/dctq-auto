@@ -1074,11 +1074,19 @@ class MainWindow(QMainWindow):
         ratio_x: float, ratio_y: float, message: str | None = None
     ) -> None:
         if message:
-            self._log(message)
-            return
-        self._log(
-            f"Đã chọn tọa độ: {text} -> {name}; pixel=({x}, {y}); "
-            f"ratio=({ratio_x:.6f}, {ratio_y:.6f})"
+            action = message
+        else:
+            action = (
+                f"Đã chọn tọa độ: {text} -> {name}; pixel=({x}, {y}); "
+                f"ratio=({ratio_x:.6f}, {ratio_y:.6f})"
+            )
+
+        logging.getLogger("dctq_auto.gui").log_format(
+            logging.INFO,
+            str(self._selected_device_serial() or "desktop"),
+            "GUI",
+            "ScreenshotAnnotator",
+            action,
         )
 
 
