@@ -1,5 +1,6 @@
 """Quy trình và khai báo task đăng xuất dùng chung."""
 
+import logging
 import time
 
 import cv2
@@ -233,15 +234,43 @@ def logout_account(
     worker, account, device, ocr_client
 ) -> tuple[bool | None, str | None]:
     """Điều phối toàn bộ quy trình đăng xuất tài khoản."""
-    prepared, error = prepare_logout(worker, account, device, ocr_client)
-    if prepared is not True:
-        return prepared, error or ("Đã dừng theo yêu cầu" if prepared is None else "Không thể chuẩn bị đăng xuất")
+    logger = logging.getLogger("dctq_auto.accounts")
+    serial = device._serial or "unknown-device"
 
-    logout_result = run_logout_flow(worker, account, device, ocr_client)
-    if logout_result is not True:
-        if logout_result is None:
-            return None, None
-        #return False, "Không thể thực hiện thao tác đăng xuất"
+    try:
+        prepared, error = prepare_logout(worker, account, device, ocr_client)
+        if prepared is not True:
+            result = (
+                prepared,
+                error or (
+                    "Đã dừng theo yêu cầu"
+                    if prepared is None
+                    else "Không thể chuẩn bị đăng xuất"
+                ),
+            )
+        else:
+            logout_result = run_logout_flow(worker, account, device, ocr_client)
+            if logout_result is None:
+                result = (None, None)
+            elif logout_result is False:
+                result = (False, "Không thể thực hiện thao tác đăng xuất")
+            else:
+                result = handle_post_logout(worker, account, device, ocr_client)
 
-    return handle_post_logout(worker, account, device, ocr_client)
+        success, error = result
+        if success is not None:
+            logger.log_format(
+                logging.INFO if success else logging.ERROR,
+                serial,
+                account.display_name,
+                "Đăng xuất",
+                "success" if success else f"failed. Lỗi: {error or 'Không xác định'}",
+            )
+        return result
+    except Exception as exc:
+        logger.log_format(
+            logging.ERROR, serial, account.display_name,
+            "Đăng xuất", f"failed. Lỗi: {exc}",
+        )
+        raise
 
