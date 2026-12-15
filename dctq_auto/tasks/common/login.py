@@ -2,11 +2,13 @@
 
 import logging
 import time
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
 
 from dctq_auto.config.constants import (
+    _CURRENT_ACCOUNT_DISPLAY_NAME,
     _TEMPLATE_ACCOUNT_CAP_NHAT_THONG_TIN,
     _TEMPLATE_ACCOUNT_CLOSE_CAP_NHAT_THONG_TIN,
     _TEMPLATE_ACCOUNT_DANG_NHAP,
@@ -371,8 +373,11 @@ def prepare_login(
         worker.log_message.emit(
             f"[{account.display_name}] Đang ở màn hình profile; gọi quy trình đăng xuất."
         )
+        current_account = SimpleNamespace(
+            display_name=_CURRENT_ACCOUNT_DISPLAY_NAME
+        )
         logout_result, logout_error = logout_account(
-            worker, account, device, ocr_client
+            worker, current_account, device, ocr_client
         )
         if logout_result is not True:
             return logout_result, logout_error
