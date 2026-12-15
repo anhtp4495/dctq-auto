@@ -252,9 +252,8 @@ def logout_account(
             logout_result = run_logout_flow(worker, account, device, ocr_client)
             if logout_result is None:
                 result = (None, None)
-            elif logout_result is False:
-                result = (False, "Không thể thực hiện thao tác đăng xuất")
             else:
+                # Giữ nguyên hành vi hiện tại: vẫn xác minh màn hình sau flow.
                 result = handle_post_logout(worker, account, device, ocr_client)
 
         success, error = result
