@@ -1,6 +1,5 @@
 """Background workers for GUI actions."""
 
-import logging
 import shlex
 from dataclasses import replace
 from pathlib import Path
@@ -52,8 +51,6 @@ class BotWorker(
         self._progress_accounts: dict[str, str] = {}
         self._active_progress_account_id: str | None = None
         self._progress_failed = False
-        self._current_log_account: str | None = None
-        self._logged_running_steps: set[tuple[str, str]] = set()
         self._clone_progress_steps_only = False
         self._clone_progress_force_emit = False
 
@@ -199,43 +196,6 @@ class BotWorker(
 
         return item.id
 
-    def _log_step_lifecycle(self, name: str, state: str) -> None:
-        """Write one INFO record when a visible task step starts or ends."""
-        account = self._current_log_account
-        if not account and self._active_progress_account_id:
-            account_item = self.progress_manager.get(self._active_progress_account_id)
-            if account_item is not None:
-                account = account_item.account or account_item.name
-        if not account:
-            account = "Không rõ account"
-
-        serial = self._serial or "unknown-device"
-        key = (account, name)
-        logger = logging.getLogger("dctq_auto.step")
-        if state == "running":
-            if key in self._logged_running_steps:
-                return
-            self._logged_running_steps.add(key)
-            logger.info("[%s] [%s] | %s - Bắt đầu", serial, account, name)
-            return
-
-        status_map = {
-            "done": "success",
-            "success": "success",
-            "failed": "failed",
-            "stopped": "stopped",
-            "skipped": "skipped",
-            "ignored": "skipped",
-        }
-        status = status_map.get(state)
-        if status is None:
-            return
-        self._logged_running_steps.discard(key)
-        logger.info(
-            "[%s] [%s] | %s - Kết thúc: %s",
-            serial, account, name, status,
-        )
-
     def _emit_task_progress(
         self, name: str, state: str, current: int, total: int,
         message: str | None = None,
@@ -244,8 +204,6 @@ class BotWorker(
         if self._clone_progress_steps_only and not self._clone_progress_force_emit:
             self.task_progress_changed.emit(name, state, current, total)
             return
-
-        self._log_step_lifecycle(name, state)
         self.UpdateOrCreateProcessProgress(
             name=name,
             status=state,
@@ -341,7 +299,6 @@ class BotWorker(
             self._emit_progress_item(item)
         if state == "running":
             self._active_progress_account_id = account_id
-            self._current_log_account = display_name
         self.clone_account_status.emit(display_name, state)
 
     def _emit_clone_account_result(
@@ -363,8 +320,6 @@ class BotWorker(
             self._emit_progress_item(item)
         if self._active_progress_account_id == account_id:
             self._active_progress_account_id = None
-        if self._current_log_account == display_name:
-            self._current_log_account = None
         self.clone_account_result.emit(display_name, succeeded)
 
     def _set_progress_root_message(self, message: str) -> None:
@@ -480,7 +435,6 @@ class BotWorker(
                     run_state_war,
                 )
                 account = SimpleNamespace(username="Quốc chiến", display_name="Quốc chiến")
-                self._current_log_account = account.display_name
                 steps = [_STEP_CHIEN_TRANH_QUOC_CHIEN]
                 run_state_war(
                     self,
@@ -496,7 +450,6 @@ class BotWorker(
                 from dctq_auto.tasks.common.war import task_war
 
                 account = SimpleNamespace(username="Mưu Binh", display_name="Mưu Binh")
-                self._current_log_account = account.display_name
                 steps = get_clone_step_registry().get_enabled_steps(self._config)
                 self._emit_overall_progress(0, 100, "Bắt đầu quy trình Chiến Tranh — Mưu Binh")
                 task_war.run(
