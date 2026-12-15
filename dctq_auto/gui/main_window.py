@@ -1753,4 +1753,6 @@ class MainWindow(QMainWindow):
         ):
             logger.warning(message)
         else:
-            logger.info(message)
+            # Routine GUI/worker diagnostics belong to TRACE; INFO is reserved
+            # for STEP lifecycle records emitted by BotWorker.
+            logger.log(5, message)
