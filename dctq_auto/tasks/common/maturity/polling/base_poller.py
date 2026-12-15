@@ -16,23 +16,11 @@ class BaseMaturityPoller:
         self._progress_id = None
         self._progress_current = 0
         self._completed_steps = set()
-        self._logged_started = False
-        self._logged_finished = False
 
     def _ensure_progress(self, context) -> None:
         """Tạo tiến trình riêng cho category khi poller bắt đầu chạy."""
         if self._progress_id is not None:
             return
-
-        if not self._logged_started:
-            logging.getLogger("dctq_auto.poller").log_format(
-                logging.INFO,
-                context["worker"]._serial or "unknown-device",
-                context["account"].display_name,
-                context.get("label", self.category_key),
-                "Bắt đầu",
-            )
-            self._logged_started = True
 
         process_id = context.get("process_id")
         if process_id:
@@ -73,9 +61,6 @@ class BaseMaturityPoller:
         """Cập nhật tiến trình và ghi log kết thúc đúng một lần."""
         self._ensure_progress(context)
         context["worker"].UpdateProcessStatus(self._progress_id, status)
-        if self._logged_finished:
-            return
-
         normalized_status = {
             "done": "success", "success": "success", "failed": "failed",
             "stopped": "stopped", "skipped": "skipped", "ignored": "skipped",
@@ -87,7 +72,6 @@ class BaseMaturityPoller:
             context.get("label", self.category_key),
             f"Kết thúc: {normalized_status}" + (f". Lỗi: {message}" if normalized_status == "failed" and message else ""),
         )
-        self._logged_finished = True
 
     def poll(self, context) -> dict | None:
         """Chờ một nhịp, kiểm tra trạng thái tạm dừng rồi lấy observation."""
