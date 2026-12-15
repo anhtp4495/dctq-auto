@@ -15,11 +15,22 @@ class BaseMaturityPoller:
         self._progress_id = None
         self._progress_current = 0
         self._completed_steps = set()
+        self._logged_started = False
+        self._logged_finished = False
 
     def _ensure_progress(self, context) -> None:
         """Tạo tiến trình riêng cho category khi poller bắt đầu chạy."""
         if self._progress_id is not None:
             return
+
+        if not self._logged_started:
+            account = context["account"].display_name
+            serial = context["worker"]._serial or "unknown-device"
+            label = context.get("label", self.category_key)
+            logging.getLogger("dctq_auto.poller").info(
+                "[%s] [%s] | %s - Bắt đầu", serial, account, label
+            )
+            self._logged_started = True
 
         process_id = context.get("process_id")
         if process_id:
@@ -57,9 +68,28 @@ class BaseMaturityPoller:
         )
 
     def finish(self, context, status: str, message: str) -> None:
-        """Cập nhật trạng thái kết thúc của tiến trình category."""
+        """Cập nhật tiến trình và ghi log kết thúc đúng một lần."""
         self._ensure_progress(context)
         context["worker"].UpdateProcessStatus(self._progress_id, status)
+        if self._logged_finished:
+            return
+
+        account = context["account"].display_name
+        serial = context["worker"]._serial or "unknown-device"
+        label = context.get("label", self.category_key)
+        normalized_status = {
+            "done": "success", "success": "success", "failed": "failed",
+            "stopped": "stopped", "skipped": "skipped", "ignored": "skipped",
+        }.get(status, str(status))
+        logger = logging.getLogger("dctq_auto.poller")
+        message_text = f"[{serial}] [{account}] | {label} - Kết thúc: {normalized_status}"
+        if normalized_status == "failed" and message:
+            message_text += f". Lỗi: {message}"
+        if normalized_status == "failed":
+            logger.error(message_text)
+        else:
+            logger.info(message_text)
+        self._logged_finished = True
 
     def poll(self, context) -> dict | None:
         """Chờ một nhịp, kiểm tra trạng thái tạm dừng rồi lấy observation."""
