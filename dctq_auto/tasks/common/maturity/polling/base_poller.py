@@ -17,11 +17,8 @@ class BaseMaturityPoller:
         self._progress_current = 0
         self._completed_steps = set()
 
-    def _ensure_progress(self, context) -> None:
-        """Tạo tiến trình riêng cho category khi poller bắt đầu chạy."""
-        if self._progress_id is not None:
-            return
-
+    def start(self, context) -> None:
+        """Ghi log khi bắt đầu xử lý category."""
         logging.getLogger("dctq_auto.poller").log_format(
             logging.INFO,
             context["worker"]._serial or "unknown-device",
@@ -29,6 +26,11 @@ class BaseMaturityPoller:
             context.get("label", self.category_key),
             "Bắt đầu",
         )
+
+    def _ensure_progress(self, context) -> None:
+        """Tạo tiến trình riêng cho category khi poller bắt đầu chạy."""
+        if self._progress_id is not None:
+            return
 
         process_id = context.get("process_id")
         if process_id:
