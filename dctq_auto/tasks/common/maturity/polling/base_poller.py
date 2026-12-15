@@ -22,6 +22,14 @@ class BaseMaturityPoller:
         if self._progress_id is not None:
             return
 
+        logging.getLogger("dctq_auto.poller").log_format(
+            logging.INFO,
+            context["worker"]._serial or "unknown-device",
+            context["account"].display_name,
+            context.get("label", self.category_key),
+            "Bắt đầu",
+        )
+
         process_id = context.get("process_id")
         if process_id:
             self._progress_id = process_id
