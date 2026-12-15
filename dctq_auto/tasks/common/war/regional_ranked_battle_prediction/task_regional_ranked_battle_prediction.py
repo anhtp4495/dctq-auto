@@ -82,6 +82,10 @@ def open_regional_ranked_battle_prediction(worker, account, device, log) -> bool
         log(f"[{account.display_name}] Thiếu tọa độ swipe màn hình Chiến Tranh: {exc}")
         return False
 
+    menu_templates = get_templates(_OPEN_TEMPLATES)
+    destination_templates = get_templates(_DESTINATION_TEMPLATES)
+    clicked_entry = False
+
     for swipe_index in range(1, 4):
         if not worker._wait_if_paused():
             log(f"[{account.display_name}] Đã dừng khi swipe mở Tranh Bá Thế Giới.")
@@ -92,10 +96,21 @@ def open_regional_ranked_battle_prediction(worker, account, device, log) -> bool
             f"({swipe_index}/3)."
         )
         time.sleep(_POLL_INTERVAL)
-
-    menu_templates = get_templates(_OPEN_TEMPLATES)
-    destination_templates = get_templates(_DESTINATION_TEMPLATES)
-    clicked_entry = False
+        try:
+            screen = screen_bgr(device)
+            _, entry_match = _match_any(screen, menu_templates, _OPEN_TEMPLATES, account, log)
+            if entry_match is not None:
+                x, y = click_match(device, entry_match)
+                clicked_entry = True
+                log(
+                    f"[{account.display_name}] Đã tìm thấy "
+                    f"{_TEMPLATE_CHIEN_TRANH3_TRANH_BA_THE_GIOI}; "
+                    f"click trung tâm tại ({x}, {y})."
+                )
+                break
+        except Exception as exc:
+            log(f"[{account.display_name}] Không chụp được màn hình Tranh Bá: {exc}")
+            return False
 
     for attempt in range(1, _MAX_OPEN_TRIES + 1):
         if not worker._wait_if_paused():
