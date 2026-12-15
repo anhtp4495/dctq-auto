@@ -84,7 +84,6 @@ class MainWindow(QMainWindow):
         from dctq_auto.logging_config import configure_logging
 
         configure_logging(app_data_dir / "logs")
-        self._logger = logging.getLogger("dctq_auto")
         self._ui_settings = QSettings(
             str(app_data_dir / "settings.ini"),
             QSettings.Format.IniFormat,
