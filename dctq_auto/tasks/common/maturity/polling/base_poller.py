@@ -1,5 +1,6 @@
 """Lớp cơ sở cho các poller của Trưởng Thành."""
 
+import logging
 import time
 
 
@@ -24,11 +25,12 @@ class BaseMaturityPoller:
             return
 
         if not self._logged_started:
-            account = context["account"].display_name
-            serial = context["worker"]._serial or "unknown-device"
-            label = context.get("label", self.category_key)
-            logging.getLogger("dctq_auto.poller").info(
-                "[%s] [%s] | %s - Bắt đầu", serial, account, label
+            logging.getLogger("dctq_auto.poller").log_format(
+                logging.INFO,
+                context["worker"]._serial or "unknown-device",
+                context["account"].display_name,
+                context.get("label", self.category_key),
+                "Bắt đầu",
             )
             self._logged_started = True
 
@@ -74,21 +76,17 @@ class BaseMaturityPoller:
         if self._logged_finished:
             return
 
-        account = context["account"].display_name
-        serial = context["worker"]._serial or "unknown-device"
-        label = context.get("label", self.category_key)
         normalized_status = {
             "done": "success", "success": "success", "failed": "failed",
             "stopped": "stopped", "skipped": "skipped", "ignored": "skipped",
         }.get(status, str(status))
-        logger = logging.getLogger("dctq_auto.poller")
-        message_text = f"[{serial}] [{account}] | {label} - Kết thúc: {normalized_status}"
-        if normalized_status == "failed" and message:
-            message_text += f". Lỗi: {message}"
-        if normalized_status == "failed":
-            logger.error(message_text)
-        else:
-            logger.info(message_text)
+        logging.getLogger("dctq_auto.poller").log_format(
+            logging.ERROR if normalized_status == "failed" else logging.INFO,
+            context["worker"]._serial or "unknown-device",
+            context["account"].display_name,
+            context.get("label", self.category_key),
+            f"Kết thúc: {normalized_status}" + (f". Lỗi: {message}" if normalized_status == "failed" and message else ""),
+        )
         self._logged_finished = True
 
     def poll(self, context) -> dict | None:
