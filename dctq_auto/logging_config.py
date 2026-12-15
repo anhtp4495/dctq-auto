@@ -21,6 +21,22 @@ if not hasattr(logging.Logger, "trace"):
     logging.Logger.trace = _trace
 
 
+
+def _log_format(
+    self: logging.Logger,
+    level: int,
+    serial: str,
+    account: str,
+    label: str,
+    action: str,
+) -> None:
+    self.log(level, "[%s] [%s] | %s - %s", serial, account, label, action)
+
+
+if not hasattr(logging.Logger, "log_format"):
+    logging.Logger.log_format = _log_format
+
+
 def configure_logging(log_dir: str | Path) -> Path:
     """Configure UTF-8 daily log files and remove all console handlers."""
     directory = Path(log_dir)
