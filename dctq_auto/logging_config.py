@@ -8,6 +8,8 @@ from pathlib import Path
 
 TRACE_LEVEL = 5
 logging.addLevelName(TRACE_LEVEL, "TRACE")
+logging.addLevelName(logging.WARNING, "WARN")
+logging.addLevelName(logging.ERROR, "ERRO")
 
 
 def _trace(self: logging.Logger, message, *args, **kwargs) -> None:
@@ -45,8 +47,7 @@ def configure_logging(log_dir: str | Path) -> Path:
     file_handler.setLevel(TRACE_LEVEL)
     file_handler.setFormatter(
         logging.Formatter(
-            "%(asctime)s.%(msecs)03d %(levelname)s "
-            "[%(threadName)s] %(name)s: %(message)s",
+            "%(asctime)s.%(msecs)03d %(levelname)-5s %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S",
         )
     )
