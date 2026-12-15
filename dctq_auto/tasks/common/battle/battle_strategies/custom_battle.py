@@ -1,6 +1,7 @@
 """Thực thi chiến thuật Giao Tranh được định nghĩa trong file JSON."""
 
 import json
+import logging
 import time
 from pathlib import Path
 from typing import Any
@@ -238,7 +239,9 @@ class CustomBattle(BaseBattle):
                         command = (
                             f"input swipe {x1} {y1} {x2} {y2} {duration}"
                         )
-                    print(f"[{account.display_name}] ADB: {command}")
+                    logging.getLogger("dctq_auto.adb").trace(
+                        f"[{account.display_name}] ADB: {command}"
+                    )
                     device.shell(command)
 
                     if delay:
