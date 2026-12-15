@@ -340,6 +340,7 @@ def run(worker, account, device, rects, log) -> bool:
         # Xóa ô khỏi danh sách ngay sau khi đã click trung điểm ô.
         pending.pop(0)
 
+        poller.start(context)
         if not _run_poller(poller, context):
             return False
 
