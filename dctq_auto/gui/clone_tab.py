@@ -40,6 +40,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE,
+    _CURRENT_ACCOUNT_DISPLAY_NAME,
 )
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, load_accounts
 from dctq_auto.config.step_registry import get_clone_step_registry
@@ -74,7 +75,7 @@ class CloneTab(QWidget):
 
         file_row = QHBoxLayout()
         self.account_file_combo = QComboBox()
-        self.account_file_combo.addItem("Tài khoản hiện tại", CURRENT_ACCOUNT)
+        self.account_file_combo.addItem(_CURRENT_ACCOUNT_DISPLAY_NAME, CURRENT_ACCOUNT)
         self.account_file_combo.setMinimumContentsLength(12)
         self.account_file_combo.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
@@ -452,7 +453,7 @@ class CloneTab(QWidget):
         """Restore previously used file paths from application settings."""
         self.account_file_combo.blockSignals(True)
         self.account_file_combo.clear()
-        self.account_file_combo.addItem("Tài khoản hiện tại", CURRENT_ACCOUNT)
+        self.account_file_combo.addItem(_CURRENT_ACCOUNT_DISPLAY_NAME, CURRENT_ACCOUNT)
         seen = set()
         for filename in filenames:
             if not filename:
