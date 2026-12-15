@@ -81,6 +81,10 @@ class MainWindow(QMainWindow):
         self.setStyleSheet("QGroupBox { border: 0; margin-top: 8px; padding-top: 4px; } QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 0; }")
         app_data_dir = Path(os.getenv("APPDATA") or (Path.home() / "AppData" / "Roaming")) / "DCTQAuto"
         app_data_dir.mkdir(parents=True, exist_ok=True)
+        from dctq_auto.logging_config import configure_logging
+
+        configure_logging(app_data_dir / "logs")
+        self._logger = logging.getLogger("dctq_auto")
         self._ui_settings = QSettings(
             str(app_data_dir / "settings.ini"),
             QSettings.Format.IniFormat,
@@ -481,7 +485,7 @@ class MainWindow(QMainWindow):
             f"\n  visible: {self.isVisible()}"
             f"\n  windowState: {self.windowState()}"
         )
-        print(details, flush=True)
+        logging.getLogger("dctq_auto").trace(details)
 
     def _settings_widgets(self) -> dict[str, QWidget]:
         """Return named controls whose values should persist between launches."""
@@ -1736,5 +1740,18 @@ class MainWindow(QMainWindow):
                     self._render_task_progress(name, "stopped", 0, 1)
 
     def _log(self, message: str) -> None:
-        """Send activity messages to the console/logger; the GUI has no log panel."""
-        logging.getLogger(__name__).info(message)
+        """Write activity messages to the application log file."""
+        logger = logging.getLogger("dctq_auto")
+        normalized = message.casefold()
+
+        if any(token in normalized for token in ("fatal", "critical", "nghiêm trọng")):
+            logger.fatal(message)
+        elif any(token in normalized for token in ("lỗi", "exception", "traceback")):
+            logger.error(message)
+        elif any(
+            token in normalized
+            for token in ("retry", "retrying", "thử lại", "lần thử", "đang thử")
+        ):
+            logger.warning(message)
+        else:
+            logger.info(message)
