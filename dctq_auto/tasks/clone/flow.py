@@ -17,6 +17,7 @@ from dctq_auto.adb.client import AdbClient
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_accounts
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
+    _CURRENT_ACCOUNT_DISPLAY_NAME,
     _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
@@ -123,7 +124,7 @@ def run_clone_flow_optimize(self, device) -> None:
 
     use_current_account = account_file == CURRENT_ACCOUNT
     if use_current_account:
-        accounts = [GameAccount("", "", True, "Tài khoản hiện tại")]
+        accounts = [GameAccount("", "", True, _CURRENT_ACCOUNT_DISPLAY_NAME)]
     else:
         try:
             accounts = load_accounts(account_file)
