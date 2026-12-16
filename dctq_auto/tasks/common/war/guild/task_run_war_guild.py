@@ -26,7 +26,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MAIN_QUAN_SU,
     _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_QUYEN_GOP_PHONG_THU_THOAT,
 )
-from dctq_auto.tasks.common.battle.battle_utils import click_match, screen_bgr
+from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.tasks.common.war.guild.polling import (
     DefenseReinforcementPoller,
     GuildWarRewardPoller,
@@ -87,8 +87,13 @@ def _run_reward(worker, account, device, log) -> bool:
             log(f"[{account.display_name}] Đã dừng khi đang nhận thưởng Đoàn Chiến.")
             return False
 
-        screen = screen_bgr(device)
-        observation = poller.poll(screen, templates, _REWARD_TEMPLATES, account, log)
+        observation = poller.check({
+            "device": device,
+            "templates": templates,
+            "template_names": _REWARD_TEMPLATES,
+            "account": account,
+            "log": log,
+        })
         state = observation["state"]
 
         if state == "reward_claimed":
@@ -109,13 +114,13 @@ def _run_reward(worker, account, device, log) -> bool:
 
             if state == "summary_screen":
                 log(f"[{account.display_name}] Tìm nút đóng bảng tổng kết Đoàn Chiến.")
-                close_observation = poller.poll(
-                    screen,
-                    templates,
-                    (_TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DONG_TONG_KET,),
-                    account,
-                    log,
-                )
+                close_observation = poller.check({
+                    "device": device,
+                    "templates": templates,
+                    "template_names": (_TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DONG_TONG_KET,),
+                    "account": account,
+                    "log": log,
+                })
                 match_result = close_observation.get("match")
                 if match_result is None:
                     log(f"[{account.display_name}] Chưa tìm thấy nút đóng bảng tổng kết Đoàn Chiến.")
@@ -170,8 +175,13 @@ def _run_defense_reinforcement(worker, account, device, log) -> bool:
             log(f"[{account.display_name}] Bổ sung phòng thủ đã dừng theo yêu cầu.")
             return False
 
-        screen = screen_bgr(device)
-        observation = poller.poll(screen, templates, template_names, account, log)
+        observation = poller.check({
+            "device": device,
+            "templates": templates,
+            "template_names": template_names,
+            "account": account,
+            "log": log,
+        })
         state = observation["state"]
 
         if phase == "prepare":

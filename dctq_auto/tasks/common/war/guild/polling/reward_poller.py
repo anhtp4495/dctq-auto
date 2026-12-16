@@ -14,10 +14,11 @@ from dctq_auto.config.constants import (
     _TEMPLATE_CHIEN_TRANH_TAM_QUAN_CHUA_NHAN_THUONG,
     _TEMPLATE_CHIEN_TRANH_TAM_QUAN_DONG_TONG_KET,
 )
-from dctq_auto.tasks.common.guild.polling.base_poller import BaseGuildPoller
+from dctq_auto.tasks.common.battle.battle_utils import find_first_matching_template
+from dctq_auto.tasks.common.poller import BasePoller
 
 
-class GuildWarRewardPoller(BaseGuildPoller):
+class GuildWarRewardPoller(BasePoller):
     """Chỉ matching template và trả observation; không click hay điều khiển flow."""
 
     step_id = _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG
@@ -40,4 +41,16 @@ class GuildWarRewardPoller(BaseGuildPoller):
     template_names = tuple(state_by_template)
 
     def check(self, context) -> dict:
-        return self._match_first({**context, "template_names": self.template_names})
+        found = find_first_matching_template(
+            context["device"], context["templates"], context["template_names"],
+            account=context["account"], log=context["log"],
+        )
+        template, matched = found if found is not None else (None, None)
+        template_name = template.id if template is not None else None
+        return {
+            "category": self.category_key,
+            "state": self.state_by_template.get(template_name, "not_found"),
+            "template_name": template_name,
+            "template": template,
+            "match": matched,
+        }
