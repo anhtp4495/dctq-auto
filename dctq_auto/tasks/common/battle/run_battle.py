@@ -13,6 +13,7 @@ from dctq_auto.tasks.common.battle.polling.fast_poller import FastPoller
 from dctq_auto.tasks.common.battle.polling.normal_poller import NormalPoller
 from dctq_auto.tasks.common.battle.polling.time_limit_poller import TimeLimitPoller
 from dctq_auto.tasks.common.battle.battle_config import get_battle_config
+from dctq_auto.tasks.common.battle.battle_utils import click_match
 
 
 def _create_poller(mode):
@@ -104,38 +105,43 @@ def run(self, account, device, ocr_client, log) -> bool:
         next_battle = observation["next_battle"]
         return_city = observation["return_city"]
 
-        if awaiting_next_screen and next_battle is None:
-            # Template đã biến mất; sẵn sàng ghi nhận trận kế tiếp.
+        if (
+            awaiting_next_screen
+            and next_battle is None
+            and return_city is None
+        ):
+            # Các tín hiệu kết thúc trận đã biến mất; sẵn sàng ghi nhận trận kế tiếp.
             awaiting_next_screen = False
 
+        if (
+            (next_battle is not None or return_city is not None)
+            and not awaiting_next_screen
+            and completed_battles < target_battles
+        ):
+            completed_battles += 1
+            self._battle_completed_count = completed_battles
+            awaiting_next_screen = True
+            log(
+                f"[{account.display_name}] Phát hiện kết quả trận: "
+                f"hoàn thành {completed_battles}/{target_battles} trận."
+            )
+
+        if return_city is not None and completed_battles >= target_battles:
+            x, y = click_match(device, return_city)
+            log(
+                f"[{account.display_name}] Đã hoàn thành đủ "
+                f"{completed_battles}/{target_battles} trận; "
+                f"nhận diện Hồi thành và click trung điểm tại ({x}, {y})."
+            )
+            return True
+
         if next_battle is not None:
-            if not awaiting_next_screen and completed_battles < target_battles:
-                completed_battles += 1
-                self._battle_completed_count = completed_battles
-                log(
-                    f"[{account.display_name}] Phát hiện Trận sau: "
-                    f"hoàn thành {completed_battles}/{target_battles} trận."
-                )
-
             if completed_battles >= target_battles:
-                if return_city is not None:
-                    from dctq_auto.tasks.common.battle.battle_utils import click_match
-
-                    x, y = click_match(device, return_city)
-                    log(
-                        f"[{account.display_name}] Đã hoàn thành đủ "
-                        f"{completed_battles}/{target_battles} trận; "
-                        f"nhận diện Hồi thành và click trung điểm tại ({x}, {y})."
-                    )
-                    return True
-
                 log(
                     f"[{account.display_name}] Đã đủ số trận; "
                     "chờ nhận diện Hồi thành để kết thúc Giao Tranh."
                 )
                 continue
-
-            from dctq_auto.tasks.common.battle.battle_utils import click_match
 
             # Cứ mỗi lần polling còn thấy Trận sau thì click lại, không tăng
             # bộ đếm trận cho đến khi template biến mất rồi xuất hiện lại.
@@ -152,19 +158,6 @@ def run(self, account, device, ocr_client, log) -> bool:
             awaiting_next_screen = True
             continue
 
-        if return_city is not None and target_battles == 1:
-            completed_battles = 1
-
-        if return_city is not None and completed_battles >= target_battles:
-            from dctq_auto.tasks.common.battle.battle_utils import click_match
-
-            x, y = click_match(device, return_city)
-            log(
-                f"[{account.display_name}] Đã hoàn thành đủ {completed_battles}/"
-                f"{target_battles} trận; nhận diện Hồi thành và click trung điểm "
-                f"tại ({x}, {y})."
-            )
-            return True
 
         # Nếu Thu quân kết thúc trận ngay, ưu tiên xử lý Trận sau ở trên.
         # Chỉ click xác nhận khi hộp thoại thực sự xuất hiện.
@@ -198,8 +191,6 @@ def run(self, account, device, ocr_client, log) -> bool:
             continue
 
         if collect is not None and observation["should_end"] and not retreat_requested:
-            from dctq_auto.tasks.common.battle.battle_utils import click_match
-
             x, y = click_match(device, collect)
             retreat_requested = True
             log(
