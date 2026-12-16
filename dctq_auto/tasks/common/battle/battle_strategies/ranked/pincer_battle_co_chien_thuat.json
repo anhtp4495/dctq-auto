@@ -151,25 +151,11 @@
           188
         ]
       ],
-      "repeat": 5,
+      "repeat": 2,
       "duration": 500,
       "hold": 1500,
       "delay": 500,
       "description": "Thả lính"
-    },
-    {
-      "type": "swipe",
-      "from": [
-        960,
-        350
-      ],
-      "to": [
-        960,
-        800
-      ],
-      "duration": 500,
-      "delay": 300,
-      "description": "Mở cửa giao tranh A -> B"
     },
     {
       "type": "click",
