@@ -10,14 +10,15 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_VE_TUONG_HOI_THANH,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
-class GuardianPoller(BaseMaturityPoller):
+class GuardianPoller(BasePoller):
     """Nhận diện lối vào, miễn phí, trở về và hồi thành Vệ tướng."""
 
     category_key = "ve_tuong"
+    poll_interval = 1.0
     has_hall_action = True
     progress_steps = (
         ("loi_vao", "Lối vào Vệ tướng"),

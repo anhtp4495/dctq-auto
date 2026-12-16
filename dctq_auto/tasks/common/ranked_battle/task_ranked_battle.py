@@ -1,6 +1,7 @@
 """Điều phối trọn quy trình Tranh Bá."""
 
 from datetime import datetime, time
+import logging
 from typing import Any, Mapping
 
 from dctq_auto.config.constants import _STEP_QUAN_SU_TRANH_BA
@@ -75,7 +76,7 @@ def post_battle(worker, steps, log) -> list[str]:
     return steps
 
 
-def run(worker, account, steps, device, ocr_client, log) -> list[str]:
+def _run(worker, account, steps, device, ocr_client, log) -> list[str]:
     """Mở Tranh Bá, chạy các trận, luôn thử đóng giao diện và hậu kiểm."""
     worker._ranked_battle_completed_count = 0
     worker._ranked_battle_success = False
@@ -107,3 +108,18 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
     completed = int(getattr(worker, "_ranked_battle_completed_count", 0))
     worker._ranked_battle_success = bool(battle_ok and completed >= target)
     return post_battle(worker, steps, log)
+
+
+def run(worker, account, steps, device, ocr_client, log) -> list[str]:
+    """Ghi lifecycle INFO và chạy quy trình Tranh Bá."""
+    logger = logging.getLogger("dctq_auto.battle")
+    serial = (
+        getattr(device, "_serial", None)
+        or getattr(worker, "_serial", None)
+        or "unknown-device"
+    )
+    logger.log_format(logging.INFO, serial, account.display_name, "Tranh Bá", "Bắt đầu")
+    try:
+        return _run(worker, account, steps, device, ocr_client, log)
+    finally:
+        logger.log_format(logging.INFO, serial, account.display_name, "Tranh Bá", "Kết thúc")

@@ -1,6 +1,7 @@
 """Lớp cơ sở dùng chung cho các poller."""
 
 import time
+import logging
 
 
 class BasePoller:
@@ -29,12 +30,24 @@ class BasePoller:
             return
 
         worker = context["worker"]
+        progress_name = context.get("progress_name") or self.name
         self._progress_id = worker.UpdateOrCreateProcessProgress(
-            name=self.name,
+            name=progress_name,
             status="running",
             current=0,
             total=1,
-            message=f"Đang xử lý {self.name}",
+            message=f"Đang xử lý {progress_name}",
+            parent_id=context.get("parent_process_id"),
+        )
+
+    def start(self, context) -> None:
+        """Ghi log bắt đầu polling."""
+        logging.getLogger("dctq_auto.poller").log_format(
+            logging.INFO,
+            context["worker"]._serial or "unknown-device",
+            context["account"].display_name,
+            context.get("label", self.name or self.category_key),
+            "Bắt đầu",
         )
 
     def has_completed_action(self, key: str) -> bool:
@@ -60,6 +73,23 @@ class BasePoller:
         """Cập nhật trạng thái kết thúc của tiến trình."""
         self._ensure_progress(context)
         context["worker"].UpdateProcessStatus(self._progress_id, status)
+        if context.get("log_poller_lifecycle"):
+            normalized_status = {
+                "done": "success", "success": "success", "failed": "failed",
+                "stopped": "stopped", "skipped": "skipped", "ignored": "skipped",
+            }.get(status, str(status))
+            logging.getLogger("dctq_auto.poller").log_format(
+                logging.ERROR if normalized_status == "failed" else logging.INFO,
+                context["worker"]._serial or "unknown-device",
+                context["account"].display_name,
+                context.get("label", self.category_key),
+                f"Kết thúc: {normalized_status}"
+                + (
+                    f". Lỗi: {message}"
+                    if normalized_status == "failed" and message
+                    else ""
+                ),
+            )
 
     def poll(self, context) -> dict | None:
         """Chờ một nhịp, kiểm tra trạng thái tạm dừng rồi lấy observation."""

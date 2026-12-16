@@ -8,14 +8,15 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_CHIEN_HON_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
-class SoulPoller(BaseMaturityPoller):
+class SoulPoller(BasePoller):
     """Nhận diện lối vào, miễn phí, thoát popup và thoát màn hình Chiến hồn."""
 
     category_key = "chien_hon"
+    poll_interval = 1.0
     progress_steps = (
         ("chien_hon_bi_bao", "Nhận Chiến hồn"),
         ("loi_vao", "Lối vào Chiến hồn"),

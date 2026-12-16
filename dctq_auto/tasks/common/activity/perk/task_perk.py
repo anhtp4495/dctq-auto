@@ -65,9 +65,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
 
     for step in selected_steps:
         label = get_clone_step_registry().get_label(step)
-        poller_logger.log_format(
-            logging.INFO, serial, account.display_name, label, "Bắt đầu"
-        )
+        context["label"] = label
         process_id = process_ids.get(step)
         context["process_id"] = process_id
         poller_type, runner_type = _RUNNER_BY_STEP[step]
@@ -100,6 +98,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
 
         succeeded = False
         try:
+            poller.start(context)
             succeeded = runner_type(poller).run(context)
         except Exception as exc:
             poller_logger.log_format(
@@ -124,14 +123,9 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     if collect_tribute_poller is not None and not has_collect_tribute_step:
         context["process_id"] = None
         tribute_label = "Trưng thu thuế"
-        poller_logger.log_format(
-            logging.INFO,
-            serial,
-            account.display_name,
-            tribute_label,
-            "Bắt đầu",
-        )
+        context["label"] = tribute_label
         try:
+            collect_tribute_poller.start(context)
             succeeded = CollectTributeRunner(collect_tribute_poller).run(context)
         except Exception as exc:
             poller_logger.log_format(

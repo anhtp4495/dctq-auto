@@ -8,13 +8,15 @@ from dctq_auto.config.constants import (
     _TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.reward_daily_mission.polling.base_poller import (
+    BaseDailyMissionPoller,
+)
 from dctq_auto.vision.template_store import get_templates
 
 
 
 
-class FriendPoller(BaseMaturityPoller):
+class FriendPoller(BaseDailyMissionPoller):
     """Detect social, friend entry, free heart gift and exit states only."""
 
     category_key = "friend"

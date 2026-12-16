@@ -10,14 +10,15 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_THAN_BINH_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
-class DivineWeaponPoller(BaseMaturityPoller):
+class DivineWeaponPoller(BasePoller):
     """Nhận diện lối vào, miễn phí, trở về và hồi thành Thần binh."""
 
     has_hall_action = True
+    poll_interval = 1.0
     category_key = "than_binh"
     progress_steps = (
         ("loi_vao", "Lối vào Thần binh"),

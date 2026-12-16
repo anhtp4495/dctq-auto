@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Mapping
 
 from dctq_auto.tasks.common.battle.battle_config import BattleConfig
@@ -126,7 +127,7 @@ def post_battle(worker, account, steps, device, log) -> list[str]:
     return steps
 
 
-def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
+def _run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
     """Chạy tuần tự pre_battle → open → battle → finally close → post_battle."""
     config = worker._config
     # Không thực hiện bất kỳ thao tác UI nào nếu cấu hình không hợp lệ.
@@ -168,3 +169,18 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
         if _STEP_QUAN_SU_GIAO_TRANH in steps:
             steps.remove(_STEP_QUAN_SU_GIAO_TRANH)
         return steps
+
+
+def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
+    """Ghi lifecycle INFO và chạy quy trình Giao Tranh."""
+    logger = logging.getLogger("dctq_auto.battle")
+    serial = (
+        getattr(device, "_serial", None)
+        or getattr(worker, "_serial", None)
+        or "unknown-device"
+    )
+    logger.log_format(logging.INFO, serial, account.display_name, "Giao Tranh", "Bắt đầu")
+    try:
+        return _run(worker, account, steps, device, ocr_client, log, screenshot)
+    finally:
+        logger.log_format(logging.INFO, serial, account.display_name, "Giao Tranh", "Kết thúc")

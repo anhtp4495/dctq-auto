@@ -239,6 +239,8 @@ def _run_poller(poller, context) -> bool:
     account = context["account"]
     log = context["log"]
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
+    context["progress_name"] = f"Nhiệm vụ hằng ngày - {context['label']}"
+    context["log_poller_lifecycle"] = True
 
     poller.start(context)
     while time.monotonic() < deadline:

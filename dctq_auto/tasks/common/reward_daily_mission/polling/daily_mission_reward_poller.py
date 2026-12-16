@@ -13,7 +13,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_MOC_30,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.reward_daily_mission.polling.base_poller import (
+    BaseDailyMissionPoller,
+)
 from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.vision.template_store import get_templates
 
@@ -27,7 +29,7 @@ _TEMPLATE_MOC_REWARDS = (
 )
 
 
-class DailyMissionRewardPoller(BaseMaturityPoller):
+class DailyMissionRewardPoller(BaseDailyMissionPoller):
     """Chỉ nhận diện lối vào, nút nhận thưởng và trạng thái quay về."""
 
     category_key = "nhan_thuong_nhiem_vu_hang_ngay"

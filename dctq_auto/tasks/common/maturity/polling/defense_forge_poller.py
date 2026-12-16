@@ -9,14 +9,15 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_THAN_TUONG_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
-class DefenseForgePoller(BaseMaturityPoller):
+class DefenseForgePoller(BasePoller):
     """Detects the Defense Forge entry, free action, popup dismissal and exit."""
 
     has_hall_action = True
+    poll_interval = 1.0
     category_key = "than_tuong"
     progress_steps = (
         ("loi_vao", "Lối vào Thần tượng"),

@@ -11,14 +11,15 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MATURITY_TUONG_AN_THOAT,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
-from dctq_auto.tasks.common.maturity.polling.base_poller import BaseMaturityPoller
+from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
 
 
-class GeneralSealPoller(BaseMaturityPoller):
+class GeneralSealPoller(BasePoller):
     """Detects territory exploration, free claim, popup dismissal, and exit."""
 
     category_key = "tuong_an"
+    poll_interval = 1.0
     progress_steps = (
         ("loi_vao", "Thăm dò lãnh địa"),
         ("tat_ca", "Thăm dò tất cả"),
