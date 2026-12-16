@@ -3,10 +3,7 @@
 # Template dùng trong quy trình đăng nhập và xác minh tài khoản.
 _CURRENT_ACCOUNT_DISPLAY_NAME = "Tài khoản hiện tại"
 
-_TEMPLATE_THONG_BAO_DICH_QUAN_TAP_KICH = "main.dich_quan_tap_kich/thong_bao_bi_tan_cong"
 _TEMPLATE_ACCOUNT_WAITING = "accounts1/waiting"
-_TEMPLATE_ACCOUNT_CAP_NHAT_THONG_TIN = "accounts9/cap_nhat_thong_tin"
-_TEMPLATE_ACCOUNT_CLOSE_CAP_NHAT_THONG_TIN = "accounts9/close_cap_nhat_thong_tin"
 _TEMPLATE_ACCOUNT_MAN_HINH_CHINH = "accounts2/man_hinh_chinh"
 _TEMPLATE_ACCOUNT_THONG_TIN_DANG_NHAP_KHONG_DUNG = "accounts4/thong_tin_dang_nhap_khong_dung"
 _TEMPLATE_ACCOUNT_TRANG_CA_NHAN = "accounts5/trang_ca_nhan"
@@ -300,6 +297,10 @@ _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET = "quan_doan.tui_phuc/chi_tiet"
 
 # Template dùng để điều hướng trong màn hình Hoạt động - Phúc lợi.
 _TEMPLATE_MAIN_HOAT_DONG = "main/hoat_dong"
+_TEMPLATE_DIALOG_X = "dialog/X"
+_TEMPLATE_DIALOG_HOAT_DONG = "dialog/hoat_dong"
+_TEMPLATE_DIALOG_TRO_LUC_TAN_THU = "dialog/tro_luc_tan_thu"
+_TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN = "dialog/cap_nhat_thong_tin"
 _TEMPLATE_DANG_CHON_LE_BAO_QUOC_VAN = "hoat_dong/dang_chon_le_bao_quoc_van"
 _TEMPLATE_CHUA_CHON_LE_BAO_QUOC_VAN = "hoat_dong/chua_chon_le_bao_quoc_van"
 _TEMPLATE_DANG_CHON_DIEM_DANH = "hoat_dong/dang_chon_diem_danh"

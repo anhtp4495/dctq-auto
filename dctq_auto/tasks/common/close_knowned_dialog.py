@@ -3,12 +3,12 @@
 import cv2
 import time
 
-from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
     _TEMPLATE_MAIN_HOAT_DONG,
-    _TEMPLATE_ACCOUNT_CLOSE_CAP_NHAT_THONG_TIN,
-    _TEMPLATE_ACCOUNT_CAP_NHAT_THONG_TIN,
-    _TEMPLATE_THONG_BAO_DICH_QUAN_TAP_KICH,
+    _TEMPLATE_DIALOG_X,
+    _TEMPLATE_DIALOG_HOAT_DONG,
+    _TEMPLATE_DIALOG_TRO_LUC_TAN_THU,
+    _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN,
     _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY,
     _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
     _TEMPLATE_MAIN_SU_KIEN_THOAT,
@@ -25,14 +25,23 @@ from dctq_auto.vision.template_report import report_template_match
 from dctq_auto.vision.template_store import get_templates
 
 
+_DIALOG_NAMES = {
+    _TEMPLATE_DIALOG_X: "Dialog chung",
+    _TEMPLATE_DIALOG_HOAT_DONG: "Dialog Hoạt động",
+    _TEMPLATE_DIALOG_TRO_LUC_TAN_THU: "Dialog Trợ lực Tân thủ",
+    _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN: "Dialog Cập nhật thông tin tài khoản",
+}
+
+
 def close_knowned_dialog(
     self, account, device, ocr_client, log, screen_bgr
 ) -> bool:
     """Đóng dialog đã biết trên ảnh BGR được cung cấp; không tự chụp màn hình."""
     template_names = (
-        _TEMPLATE_ACCOUNT_CLOSE_CAP_NHAT_THONG_TIN,
-        _TEMPLATE_ACCOUNT_CAP_NHAT_THONG_TIN,
-        _TEMPLATE_THONG_BAO_DICH_QUAN_TAP_KICH,
+        _TEMPLATE_DIALOG_X,
+        _TEMPLATE_DIALOG_HOAT_DONG,
+        _TEMPLATE_DIALOG_TRO_LUC_TAN_THU,
+        _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN,
         _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY,
         _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
         _TEMPLATE_MAIN_SU_KIEN_THOAT,
@@ -41,8 +50,6 @@ def close_knowned_dialog(
         _TEMPLATE_MAIN_HOAT_DONG,
     )
     templates = get_templates(template_names)
-    positions = ButtonPositions()
-
     if not self._wait_if_paused():
         return False
 
@@ -83,18 +90,7 @@ def close_knowned_dialog(
             )
             return True
 
-        if template_name == _TEMPLATE_ACCOUNT_CLOSE_CAP_NHAT_THONG_TIN:
-            x, y = _click_match(device, match)
-            dialog_name = "Đóng cập nhật thông tin"
-        elif template_name == _TEMPLATE_ACCOUNT_CAP_NHAT_THONG_TIN:
-            x, y = positions.get("main.cap_nhat_thong_tin", "dong_man_hinh")
-            device.shell(f"input tap {x} {y}")
-            dialog_name = "Cập nhật thông tin"
-        elif template_name == _TEMPLATE_THONG_BAO_DICH_QUAN_TAP_KICH:
-            x, y = positions.get("main.dich_quan_tap_kich", "dong_man_hinh")
-            device.shell(f"input tap {x} {y}")
-            dialog_name = "Địch Quân Tập Kích"
-        elif template_name in ( _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY, _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT, _TEMPLATE_MAIN_SU_KIEN_THOAT,):
+        if template_name in ( _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY, _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT, _TEMPLATE_MAIN_SU_KIEN_THOAT,):
             x, y = _click_match(device, match)
             dialog_name = "Tặng quà sự kiện1"
             log(
@@ -105,7 +101,7 @@ def close_knowned_dialog(
             return close_knowned_dialog(self, account, device, ocr_client, log, screen_bgr=_screen_bgr(device))
         else:
             x, y = _click_match(device, match)
-            dialog_name = template_name
+            dialog_name = _DIALOG_NAMES.get(template_name, template_name)
             time.sleep(1.5)
 
         log(

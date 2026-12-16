@@ -188,14 +188,39 @@
         }
       }
     },
-    "main.dich_quan_tap_kich": {
-      "source_image": "resources/screens/main/dich_quan_tap_kich.png",
+    "dialog": {
+      "source_image": "resources/screens/dialog/man_hinh_chinh.png",
       "templates": {
-        "thong_bao_bi_tan_cong": {
-          "description": "[Màn hình chính] - [Địch Quân Tập Kích]",
-          "rect":  { "top": 121, "left": 756, "right": 1155, "bottom": 186},
-          "search_rect":  { "top": 7, "left": 298, "right": 1541, "bottom": 448},
-          "threshold": 0.85,
+        "X": {
+          "description": "[General] - X",
+          "rect": { "top": 49, "left": 890, "right": 948, "bottom": 100},
+          "search_rect": { "top": 0, "left": 960, "right": 1919, "bottom": 540},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoat_dong": {
+          "description": "[Hoạt động] - Thoát",
+          "rect": { "top": 40, "left": 594, "right": 635, "bottom": 78},
+          "search_rect": { "top": 0, "left": 1500, "right": 1919, "bottom": 300},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_luc_tan_thu": {
+          "description": "[Trợ lực Tân thủ] - Thoát",
+          "rect": { "top": 31, "left": 726, "right": 794, "bottom": 114},
+          "search_rect": { "top": 0, "left": 1500, "right": 1919, "bottom": 300},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cap_nhat_thong_tin": {
+          "description": "[Cập nhật thông tin tài khoản] - Thoát",
+          "rect": { "top": 20, "left": 1016, "right": 1058, "bottom": 53},
+          "search_rect": { "top": 0, "left": 960, "right": 1919, "bottom": 540},
+          "threshold": 0.90,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
@@ -344,25 +369,6 @@
           "description": "Đang mở màn hình - Đổi tài khoản.",
           "rect": { "top": 662, "left": 1042, "right": 1317, "bottom": 753},
           "search_rect": { "top": 242, "left": 666, "right": 1380, "bottom": 839},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        }
-      }
-    },
-    "accounts9": {
-      "source_image": "resources/screens/accounts/cap_nhat_thong_tin.png",
-      "templates": {
-        "cap_nhat_thong_tin": {
-          "description": "Đang mở màn hình - Cập nhật thông tin tài khoản.",
-          "rect": { "top": 371, "left": 673, "right": 1165, "bottom": 414},
-          "search_rect": { "top": 48, "left": 282, "right": 1635, "bottom": 980},
-          "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "close_cap_nhat_thong_tin": {
-          "description": "Đang mở màn hình - Cập nhật thông tin tài khoản - Nút đóng.",
-          "rect": { "top": 388, "left": 1565, "right": 1604, "bottom": 424 },
-          "search_rect": { "top": 48, "left": 282, "right": 1635, "bottom": 980},
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         }
