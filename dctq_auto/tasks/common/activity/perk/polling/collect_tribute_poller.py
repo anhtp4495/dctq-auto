@@ -1,6 +1,7 @@
 """Poller nhận diện và thu Trưng thu thuế trong các khung giờ quy định."""
 
 from dctq_auto.config.constants import (
+    _STEP_TRUNG_THU_THUE,
     _TEMPLATE_CHUA_CHON_PHUC_LOI,
     _TEMPLATE_CHUA_CHON_TRUNG_THU_THUE,
     _TEMPLATE_DA_TRUNG_THU_THUE,
@@ -10,6 +11,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRUNG_THU_THUE,
     _TEMPLATE_TRUNG_THU_THUE_AN_CHO_TRONG_DE_THOAT,
 )
+from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
@@ -18,7 +20,7 @@ from dctq_auto.vision.template_store import get_templates
 class CollectTributePoller(BasePoller):
     """Nhận diện lối vào và trạng thái thu Trưng thu thuế."""
 
-    name = "Trưng thu thuế"
+    name = get_clone_step_registry().get_label(_STEP_TRUNG_THU_THUE)
     category_key = "collect_tribute"
     ENTRY_TEMPLATE_NAMES = (
         _TEMPLATE_DANG_CHON_TRUNG_THU_THUE,

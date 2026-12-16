@@ -10,6 +10,7 @@ from difflib import SequenceMatcher
 import shlex
 import time
 import unicodedata
+from datetime import datetime, time as datetime_time
 from pathlib import Path
 
 from PIL import ImageOps
@@ -25,6 +26,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_DIEM_DANH,
+    _STEP_TRUNG_THU_THUE,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
     _STEP_QUAN_DOAN_BAO_DANH,
@@ -113,6 +115,67 @@ def sort_tasks_by_priority(common_tasks, step_registry):
 
     return [task for _, task in sorted_tasks]
 
+
+_COLLECT_TRIBUTE_WINDOWS = (
+    (datetime_time(12, 0), datetime_time(14, 0)),
+    (datetime_time(18, 0), datetime_time(20, 0)),
+    (datetime_time(21, 0), datetime_time(23, 0)),
+)
+
+
+def create_scheduled_steps(steps):
+    """Áp dụng các điều kiện thời gian và trả về danh sách step cần chạy."""
+    selected_steps = list(steps)
+    current_time = datetime.now().time()
+    is_collect_tribute_time = any(
+        start <= current_time < end
+        for start, end in _COLLECT_TRIBUTE_WINDOWS
+    )
+
+    if not is_collect_tribute_time:
+        return [step for step in selected_steps if step != _STEP_TRUNG_THU_THUE]
+
+    if (
+        any(step in selected_steps for step in (_STEP_QUOC_VAN, _STEP_DIEM_DANH))
+        and _STEP_TRUNG_THU_THUE not in selected_steps
+    ):
+        selected_steps.append(_STEP_TRUNG_THU_THUE)
+
+    return selected_steps
+
+
+def create_common_tasks(steps):
+    """Trả về các nhóm common task có step được chọn."""
+    selected_steps = set(steps)
+    common_tasks = (
+        ("Chiến tranh - Nhận thưởng Đoàn Chiến", "guild_war_reward", {
+            _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
+            _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
+            _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
+        }),
+        ("Hoạt động", "activity", {
+            _STEP_QUOC_VAN,
+            _STEP_DIEM_DANH,
+            _STEP_TRUNG_THU_THUE,
+        }),
+        ("Quân đoàn", "guild", {
+            _STEP_QUAN_DOAN_BAO_DANH,
+            _STEP_QUAN_DOAN_TUI_PHUC,
+            _STEP_QUAN_DOAN_CAU_VAN,
+            _STEP_QUAN_DOAN_DONG_GOP_KNB,
+            _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
+        }),
+        ("Cửa hàng", "shop", {_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH}),
+        ("Chiến tranh - Giao tranh", "raid_battle", {_STEP_QUAN_SU_GIAO_TRANH}),
+        ("Chiến tranh - Tranh bá", "ranked_battle", {_STEP_QUAN_SU_TRANH_BA}),
+        ("Quốc chiến", "state_war", {_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN}),
+        ("Tam Quốc Lệnh", "three_kingdom", {_STEP_NHAN_THUONG_TAM_QUOC_LENH}),
+        ("Trưởng Thành", "maturity", {_STEP_TRUONG_THANH}),
+        ("Sự kiện - Sa bàn diễn võ", "event", {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
+        ("Nhận Thưởng - Nhiệm vụ hằng ngày", "reward_daily_mission", {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
+    )
+    return [task for task in common_tasks if task[2].intersection(selected_steps)]
+
 def run_clone_flow_optimize(self, device) -> None:
     """Điều phối toàn bộ Clone Optimize: đọc config một lần rồi xử lý từng account."""
     config = _get_clone_optimize_config(self)
@@ -145,19 +208,32 @@ def run_clone_flow_optimize(self, device) -> None:
         return
 
     step_registry = get_clone_step_registry()
-    selected_steps = step_registry.get_enabled_steps(config)
-    selected_steps = sorted(
-        selected_steps,
-        key=lambda step_id: (
-            step_registry.get_priority(step_id) is None,
-            step_registry.get_priority(step_id)
-            if step_registry.get_priority(step_id) is not None else 0,
-        ),
+    selected_steps = create_scheduled_steps(
+        step_registry.get_enabled_steps(config)
+    )
+    common_tasks = sort_tasks_by_priority(
+        create_common_tasks(selected_steps), step_registry
     )
 
     if not selected_steps:
         self._emit_overall_progress(0, total, "Không có tác vụ nào được chọn")
         return
+
+    common_task_logger = logging.getLogger("dctq_auto.clone")
+    for task_label, _, group_step_ids in common_tasks:
+        task_details = [f"[{task_label}]"]
+        task_details.extend(
+            f"  {step_id}: priority={step_registry.get_priority(step_id)}, "
+            f"enabled={step_id in selected_steps}"
+            for step_id in group_step_ids
+        )
+        common_task_logger.log_format(
+            logging.INFO,
+            self._serial or "unknown-device",
+            "Tổng hợp",
+            "Tasks",
+            "\n".join(task_details),
+        )
 
     success_count = 0
     failed_count = 0
@@ -198,7 +274,13 @@ def run_clone_flow_optimize(self, device) -> None:
         # Mỗi account cần danh sách step riêng vì các task sẽ loại step đã hoàn tất.
         self._current_process_ids.clear()
         result = run_clone_flow_optimize_account(
-            self, account, list(selected_steps), device, index, total
+            self,
+            account,
+            list(selected_steps),
+            device,
+            index,
+            total,
+            common_tasks=common_tasks,
         )
         self._current_process_ids.clear()
         if result is not None:
@@ -243,6 +325,7 @@ def run_clone_flow_optimize(self, device) -> None:
 
 def run_clone_flow_optimize_account(
     self, account, steps: list[str], device, index: int, total: int,
+    common_tasks: list,
     _ocr_client=None, _tat_ca_thanh_cong: bool = True,
     _so_thu_tu: int = 1, _tong_steps: int | None = None,
     _common_tasks_done: bool = False,
@@ -260,7 +343,7 @@ def run_clone_flow_optimize_account(
             logging.INFO,
             self._serial or "unknown-device",
             account.display_name,
-            "Tất cả nhiệm vụ tổng hợp",
+            "Tổng hợp",
             f"Thời gian chạy: {hours:02d}:{minutes:02d}:{seconds:02d}",
         )
         return result
@@ -376,41 +459,21 @@ def run_clone_flow_optimize_account(
 
             return run_state_war_task(self, account, steps, device, log)
 
-        common_tasks = (
-            ("Chiến tranh - Nhận thưởng Đoàn Chiến", run_guild_war_reward, {
-                _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
-                _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
-                _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
-            }),
-            ("Hoạt động", run_activity, {_STEP_QUOC_VAN, _STEP_DIEM_DANH}),
-            ("Quân đoàn", run_guild, {
-                _STEP_QUAN_DOAN_BAO_DANH,
-                _STEP_QUAN_DOAN_TUI_PHUC,
-                _STEP_QUAN_DOAN_CAU_VAN,
-                _STEP_QUAN_DOAN_DONG_GOP_KNB,
-                _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
-            }),
-            ("Cửa hàng", run_shop, {_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH}),
-            ("Chiến tranh - Giao tranh", run_raid_battle, {_STEP_QUAN_SU_GIAO_TRANH}),
-            ("Chiến tranh - Tranh bá", run_ranked_battle, {_STEP_QUAN_SU_TRANH_BA}),
-            ("Quốc chiến", run_state_war, {_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN}),
-            ("Tam Quốc Lệnh", run_three_kingdom, {_STEP_NHAN_THUONG_TAM_QUOC_LENH}),
-            ("Trưởng Thành", run_maturity, {_STEP_TRUONG_THANH}),
-            ("Sự kiện - Sa bàn diễn võ", run_event, {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
-            ("Nhận Thưởng - Nhiệm vụ hằng ngày", run_reward_daily_mission, {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
-        )
-
-        sorted_common_tasks = sort_tasks_by_priority(common_tasks, step_registry)
-        for task_label, task_runner, group_step_ids in sorted_common_tasks:
-            print(f"\n[{task_label}]")
-            for step_id in group_step_ids:
-                print(
-                    f"  {step_id}: "
-                    f"priority={step_registry.get_priority(step_id)}, "
-                    f"enabled={step_id in steps}"
-                )
-
-        for task_label, task_runner, group_step_ids in sorted_common_tasks:
+        task_runners = {
+            "guild_war_reward": run_guild_war_reward,
+            "activity": run_activity,
+            "guild": run_guild,
+            "shop": run_shop,
+            "raid_battle": run_raid_battle,
+            "ranked_battle": run_ranked_battle,
+            "state_war": run_state_war,
+            "three_kingdom": run_three_kingdom,
+            "maturity": run_maturity,
+            "event": run_event,
+            "reward_daily_mission": run_reward_daily_mission,
+        }
+        for task_label, task_runner_key, group_step_ids in common_tasks:
+            task_runner = task_runners[task_runner_key]
             if not self._wait_if_paused():
                 self.log_message.emit(f"[{account.display_name}] Đã dừng trước task {task_label}.")
                 return finish_account(None)
@@ -422,7 +485,11 @@ def run_clone_flow_optimize_account(
             ]
             steps_before = list(steps)
             for step_id in selected_group_steps:
-                if step_id in {_STEP_DIEM_DANH, _STEP_QUOC_VAN}:
+                if step_id in {
+                    _STEP_DIEM_DANH,
+                    _STEP_QUOC_VAN,
+                    _STEP_TRUNG_THU_THUE,
+                }:
                     continue
                 self.UpdateProcessStatus(
                     process_id=self._current_process_ids[step_id],
@@ -477,6 +544,7 @@ def run_clone_flow_optimize_account(
             _tong_steps=_tong_steps,
             _common_tasks_done=True,
             _account_started_at=_account_started_at,
+            common_tasks=common_tasks,
         )
 
     # Các step còn lại hiện chưa có task runner riêng (ví dụ: Chiến tranh).

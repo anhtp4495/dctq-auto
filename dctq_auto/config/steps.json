@@ -10,6 +10,11 @@
     "priority": 10001
   },
   {
+    "id": "hoat_dong_phuc_loi_trung_thu_thue",
+    "display_name": "Trung thu thuế",
+    "priority": 10003
+  },
+  {
     "id": "truong_thanh",
     "display_name": "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
     "priority": 10901
