@@ -1,6 +1,7 @@
 """Poller chỉ nhận diện trạng thái entry và nhận Lễ bao Quốc Vận."""
 
 from dctq_auto.config.constants import (
+    _STEP_QUOC_VAN,
     _TEMPLATE_CHUA_CHON_LE_BAO_QUOC_VAN,
     _TEMPLATE_CHUA_CHON_PHUC_LOI,
     _TEMPLATE_DA_NHAN_LE_BAO_MIEN_PHI,
@@ -11,6 +12,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TAT_THONG_BAO_NHAN_LE_BAO_MIEN_PHI1,
     _TEMPLATE_TAT_THONG_BAO_NHAN_LE_BAO_MIEN_PHI2,
 )
+from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
 from dctq_auto.tasks.common.poller import BasePoller
 from dctq_auto.vision.template_store import get_templates
@@ -19,7 +21,7 @@ from dctq_auto.vision.template_store import get_templates
 class NationalFortuneGiftPoller(BasePoller):
     """Chỉ quét template theo state do runner truyền trong context."""
 
-    name = "Lễ bao Quốc Vận"
+    name = get_clone_step_registry().get_label(_STEP_QUOC_VAN)
     ENTRY_TEMPLATE_NAMES = (
         _TEMPLATE_DANG_CHON_LE_BAO_QUOC_VAN,
         _TEMPLATE_CHUA_CHON_LE_BAO_QUOC_VAN,

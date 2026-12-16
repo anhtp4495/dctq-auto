@@ -5,6 +5,7 @@ from dataclasses import replace
 import cv2
 
 from dctq_auto.config.constants import (
+    _STEP_DIEM_DANH,
     _TEMPLATE_DA_DIEM_DANH,
     _TEMPLATE_CHUA_CHON_DIEM_DANH,
     _TEMPLATE_CHUA_CHON_PHUC_LOI,
@@ -14,6 +15,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_MAIN_HOAT_DONG,
     _TEMPLATE_XAC_NHAN_DIEM_DANH_BU,
 )
+from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import (
     match,
     screen_bgr,
@@ -25,7 +27,7 @@ from dctq_auto.vision.template_store import get_templates
 class DailyCheckInPoller(BasePoller):
     """Nhận diện lối vào Điểm danh và trạng thái các ô điểm danh."""
 
-    name = "Điểm danh"
+    name = get_clone_step_registry().get_label(_STEP_DIEM_DANH)
     ENTRY_TEMPLATE_NAMES = (
         _TEMPLATE_DANG_CHON_DIEM_DANH,
         _TEMPLATE_CHUA_CHON_DIEM_DANH,

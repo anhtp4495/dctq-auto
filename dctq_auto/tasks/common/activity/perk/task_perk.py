@@ -42,8 +42,11 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
         "log": log,
     }
     collect_tribute_poller = None
+    process_ids = getattr(worker, "_current_process_ids", None) or {}
 
     for step in selected_steps:
+        process_id = process_ids.get(step)
+        context["process_id"] = process_id
         poller_type, runner_type = _RUNNER_BY_STEP[step]
         pollers = create_pollers(step, context)
         if collect_tribute_poller is None:
@@ -75,6 +78,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
             steps.remove(step)
 
     if collect_tribute_poller is not None:
+        context["process_id"] = None
         try:
             CollectTributeRunner(collect_tribute_poller).run(context)
         except Exception as exc:

@@ -10,6 +10,14 @@ TRACE_LEVEL = 5
 logging.addLevelName(TRACE_LEVEL, "TRACE")
 logging.addLevelName(logging.WARNING, "WARN")
 logging.addLevelName(logging.ERROR, "ERRO")
+_LOG_LEVELS = {
+    "trace": TRACE_LEVEL,
+    "debug": logging.DEBUG,
+    "info": logging.INFO,
+    "warning": logging.WARNING,
+    "error": logging.ERROR,
+    "critical": logging.CRITICAL,
+}
 
 
 def _trace(self: logging.Logger, message, *args, **kwargs) -> None:
@@ -37,8 +45,14 @@ if not hasattr(logging.Logger, "log_format"):
     logging.Logger.log_format = _log_format
 
 
-def configure_logging(log_dir: str | Path) -> Path:
+def configure_logging(log_dir: str | Path, level: str | int = "info") -> Path:
     """Configure UTF-8 daily log files and remove all console handlers."""
+    if isinstance(level, str):
+        normalized_level = level.strip().lower()
+        if normalized_level not in _LOG_LEVELS:
+            raise ValueError(f"Mức log không hợp lệ: {level}")
+        level = _LOG_LEVELS[normalized_level]
+
     directory = Path(log_dir)
     directory.mkdir(parents=True, exist_ok=True)
     log_path = directory / "dctq-auto.log"
@@ -51,7 +65,7 @@ def configure_logging(log_dir: str | Path) -> Path:
         except Exception:
             pass
 
-    root.setLevel(TRACE_LEVEL)
+    root.setLevel(level)
     file_handler = TimedRotatingFileHandler(
         log_path,
         when="midnight",
@@ -60,7 +74,7 @@ def configure_logging(log_dir: str | Path) -> Path:
         encoding="utf-8",
         delay=True,
     )
-    file_handler.setLevel(TRACE_LEVEL)
+    file_handler.setLevel(level)
     file_handler.setFormatter(
         logging.Formatter(
             "%(asctime)s.%(msecs)03d %(levelname)-5s %(message)s",

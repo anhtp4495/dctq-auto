@@ -25,6 +25,7 @@ class BasePoller:
         process_id = context.get("process_id")
         if process_id:
             self._progress_id = process_id
+            context["worker"].UpdateProcessStatus(process_id, "running")
             return
 
         worker = context["worker"]

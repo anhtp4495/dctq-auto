@@ -75,7 +75,7 @@ class ScreenshotCaptureWorker(QThread):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self, log_level: str | int = "info") -> None:
         super().__init__()
         self.setWindowTitle("DCTQ Auto")
         self.setStyleSheet("QGroupBox { border: 0; margin-top: 8px; padding-top: 4px; } QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 0; }")
@@ -83,7 +83,7 @@ class MainWindow(QMainWindow):
         app_data_dir.mkdir(parents=True, exist_ok=True)
         from dctq_auto.logging_config import configure_logging
 
-        configure_logging(app_data_dir / "logs")
+        configure_logging(app_data_dir / "logs", level=log_level)
         self._ui_settings = QSettings(
             str(app_data_dir / "settings.ini"),
             QSettings.Format.IniFormat,

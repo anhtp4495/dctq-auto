@@ -3,6 +3,7 @@
 Tách khỏi GUI worker để các tab/nhiệm vụ có thể gọi lại cùng một luồng.
 """
 import re
+import logging
 import cv2
 import numpy as np
 from difflib import SequenceMatcher
@@ -245,8 +246,25 @@ def run_clone_flow_optimize_account(
     _ocr_client=None, _tat_ca_thanh_cong: bool = True,
     _so_thu_tu: int = 1, _tong_steps: int | None = None,
     _common_tasks_done: bool = False,
+    _account_started_at: float | None = None,
 ) -> bool | None:
     """Chạy đệ quy từng bước Clone Optimize; bước đã xử lý sẽ bị xóa khỏi steps."""
+    if _account_started_at is None:
+        _account_started_at = time.monotonic()
+
+    def finish_account(result):
+        elapsed_seconds = int(time.monotonic() - _account_started_at)
+        hours, remainder = divmod(elapsed_seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        logging.getLogger("dctq_auto.clone").log_format(
+            logging.INFO,
+            self._serial or "unknown-device",
+            account.display_name,
+            "Tất cả nhiệm vụ tổng hợp",
+            f"Thời gian chạy: {hours:02d}:{minutes:02d}:{seconds:02d}",
+        )
+        return result
+
     step_registry = get_clone_step_registry()
     if _tong_steps is None:
         _tong_steps = len(steps)
@@ -273,11 +291,11 @@ def run_clone_flow_optimize_account(
             f"[{account.display_name}] Kết thúc các bước Clone Optimize: "
             f"{'thành công' if _tat_ca_thanh_cong else 'có ít nhất một bước thất bại'}."
         )
-        return _tat_ca_thanh_cong
+        return finish_account(_tat_ca_thanh_cong)
 
     if not self._wait_if_paused():
         self.log_message.emit(f"[{account.display_name}] Đã dừng khi đang chạy tác vụ.")
-        return None
+        return finish_account(None)
 
     # Chạy tuần tự các nhóm task dùng chung trước khi xử lý các nhóm khác.
     if not _common_tasks_done:
@@ -395,7 +413,7 @@ def run_clone_flow_optimize_account(
         for task_label, task_runner, group_step_ids in sorted_common_tasks:
             if not self._wait_if_paused():
                 self.log_message.emit(f"[{account.display_name}] Đã dừng trước task {task_label}.")
-                return None
+                return finish_account(None)
             self.log_message.emit(
                 f"[{account.display_name}] - bắt đầu task {task_label}."
             )
@@ -404,6 +422,8 @@ def run_clone_flow_optimize_account(
             ]
             steps_before = list(steps)
             for step_id in selected_group_steps:
+                if step_id in {_STEP_DIEM_DANH, _STEP_QUOC_VAN}:
+                    continue
                 self.UpdateProcessStatus(
                     process_id=self._current_process_ids[step_id],
                     status=ProgressStatus.RUNNING,
@@ -456,6 +476,7 @@ def run_clone_flow_optimize_account(
             _so_thu_tu=_so_thu_tu,
             _tong_steps=_tong_steps,
             _common_tasks_done=True,
+            _account_started_at=_account_started_at,
         )
 
     # Các step còn lại hiện chưa có task runner riêng (ví dụ: Chiến tranh).
@@ -472,5 +493,5 @@ def run_clone_flow_optimize_account(
             process_id=self._current_process_ids[step_id],
             status=ProgressStatus.FAILED,
         )
-    return False
+    return finish_account(False)
 
