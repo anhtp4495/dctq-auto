@@ -213,5 +213,6 @@ class NationalFortuneGiftRunner:
 
             raise ValueError(f"State Quốc Vận không hợp lệ: {state}")
 
+        self.poller.finish(context, "success", "Đã hoàn thành")
         log(f"[{account.display_name}] Đã nhận lễ bao Quốc Vận.")
         return True
