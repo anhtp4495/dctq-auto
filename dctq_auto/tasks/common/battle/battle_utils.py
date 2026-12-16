@@ -5,6 +5,7 @@ import numpy as np
 
 from dctq_auto.vision.template_matching import TemplateMatch, match_template
 from dctq_auto.vision.template_report import report_template_match
+from dctq_auto.vision.template_store import LoadedTemplate
 
 
 def screen_bgr(device) -> np.ndarray:
@@ -125,6 +126,33 @@ def match_all(screen, template, *, account, log, max_matches=8):
             f"template {template.id}: {exc}"
         )
         return []
+
+
+def find_first_matching_template(
+    device,
+    templates,
+    template_names,
+    *,
+    account,
+    log,
+) -> tuple[LoadedTemplate, TemplateMatch] | None:
+    """Trả cặp (template, TemplateMatch) đầu tiên khớp theo thứ tự truyền vào."""
+    screen = screen_bgr(device)
+
+    for template_name in template_names:
+        template = templates.get(template_name)
+        if template is None:
+            log(
+                f"[{account.display_name}] Không tải được template "
+                f"{template_name}; bỏ qua."
+            )
+            continue
+
+        found = match(screen, template, account=account, log=log)
+        if found is not None:
+            return template, found
+
+    return None
 
 
 def click_match(device, match_result) -> tuple[int, int]:

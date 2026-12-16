@@ -1,10 +1,6 @@
 """Điều phối các Poller thuộc màn hình [Quân đoàn]."""
 
-import logging
 import time
-
-import cv2
-import numpy as np
 
 from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_GOP_KNB,
@@ -23,7 +19,6 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_THOAT_MAN_HINH_CAU_VAN,
 )
 from dctq_auto.config.button_positions import ButtonPositions
-from dctq_auto.progress import ProgressStatus
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 from dctq_auto.tasks.common.guild import task_close_guild, task_open_guild
 from dctq_auto.tasks.common.guild.polling import (
@@ -33,6 +28,7 @@ from dctq_auto.tasks.common.guild.polling import (
     KnbPoller,
     BlessingPoller,
     BossRewardPoller,
+    create_pollers,
 )
 from dctq_auto.tasks.common.guild.polling.rations_poller import (
     _RUN_TEMPLATES as _RATION_RUN_TEMPLATES,
@@ -47,7 +43,6 @@ from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 60
-_POLL_INTERVAL_SECONDS = 0.8
 
 _GUILD_STEP_IDS = {
     _STEP_QUAN_DOAN_BAO_DANH,
@@ -58,51 +53,29 @@ _GUILD_STEP_IDS = {
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
 }
 
-_GUILD_POLLERS = (
-    DailyCheckInPoller,
-    LuckyBagPoller,
-    RationsPoller,
-    KnbPoller,
-    BlessingPoller,
-    BossRewardPoller,
-)
-
-
-def create_pollers(context):
-    """Tạo các Poller có step được chọn; task không được chọn sẽ bị bỏ qua."""
-    pollers = []
-    for poller_type in _GUILD_POLLERS:
-        poller = poller_type.create(context)
-        if poller is not None:
-            pollers.append(poller)
-    return pollers
-
-
-def _capture_screen(context):
-    """Chụp màn hình hiện tại và chuyển sang BGR."""
-    try:
-        return cv2.cvtColor(
-            np.asarray(context["device"].screenshot()), cv2.COLOR_RGB2BGR
-        )
-    except Exception as exc:
-        context["log"](
-            f"[{context['account'].display_name}] [Quân đoàn] "
-            f"Không chụp được màn hình: {exc}"
-        )
-        return None
+def _build_poller_context(poller, context, templates=None, template_names=None):
+    poller_context = {
+        "worker": context["worker"],
+        "account": context["account"],
+        "device": context["device"],
+        "log": context["log"],
+        "label": poller.category_key,
+        "process_id": getattr(context["worker"], "_current_process_ids", {}).get(
+            poller.step_id
+        ),
+    }
+    if templates is not None:
+        poller_context["templates"] = templates
+    if template_names is not None:
+        poller_context["template_names"] = template_names
+    return poller_context
 
 
 def _observe_poller(poller, context, templates, template_names):
-    screen = _capture_screen(context)
-    if screen is None:
-        return None
-    return poller.check({
-        "screen": screen,
-        "templates": templates,
-        "template_names": template_names,
-        "account": context["account"],
-        "log": context["log"],
-    })
+    poller_context = _build_poller_context(
+        poller, context, templates, template_names
+    )
+    return poller.poll(poller_context)
 
 
 def _handle_ration_observation(observation, poller, context, phase):
@@ -218,8 +191,6 @@ def _run_rations_poller(poller, context):
         elif result == "completed":
             log(f"[{account.display_name}] Hoàn tất tác vụ đóng góp Lương thảo.")
             return True
-
-        time.sleep(_POLL_INTERVAL_SECONDS)
 
     log(
         f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
@@ -338,8 +309,6 @@ def _run_knb_poller(poller, context):
                 f"[{account.display_name}] [Quân đoàn] [KNB] "
                 f"Chưa nhận diện được trạng thái đóng góp ({state})."
             )
-
-        time.sleep(_POLL_INTERVAL_SECONDS)
 
     log(
         f"[{account.display_name}] [Quân đoàn] [KNB] "
@@ -737,28 +706,12 @@ def _run_remaining_poller(poller, context):
             if result == "failed":
                 return False
 
-        time.sleep(_POLL_INTERVAL_SECONDS)
-
     log(
         f"[{account.display_name}] [Quân đoàn] [{poller.category_key}] "
         "Quá thời gian polling tối đa 3 phút; giữ nguyên step."
     )
     return False
 
-
-
-def _update_poller_process_status(poller, context, success):
-    """Cập nhật node tiến trình Clone ngay khi từng poller kết thúc."""
-    worker = context["worker"]
-    process_ids = getattr(worker, "_current_process_ids", {})
-    process_id = process_ids.get(poller.step_id)
-    if process_id is None:
-        return
-
-    worker.UpdateProcessStatus(
-        process_id=process_id,
-        status=ProgressStatus.SUCCESS if success else ProgressStatus.FAILED,
-    )
 
 
 def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
@@ -783,12 +736,10 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             log(f"[{account.display_name}] Không mở được màn hình [Quân đoàn]; giữ nguyên các bước.")
             return steps
 
-        poller_logger = logging.getLogger("dctq_auto.guild")
-        serial = device._serial or "unknown-device"
-
         for poller in create_pollers(context):
-            label = poller.category_key
-            poller_logger.log_format(logging.INFO, serial, account.display_name, label, "Bắt đầu")
+            poller_context = _build_poller_context(poller, context)
+            poller_context["log_poller_lifecycle"] = True
+            poller.start(poller_context)
             try:
                 if isinstance(poller, RationsPoller):
                     poller_success = _run_rations_poller(poller, context)
@@ -800,20 +751,14 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
                 if poller_success and poller.step_id in steps:
                     steps.remove(poller.step_id)
 
-                _update_poller_process_status(poller, context, poller_success)
-                poller_logger.log_format(
-                    logging.INFO if poller_success else logging.ERROR,
-                    serial, account.display_name, label,
-                    f"Kết thúc: {'success' if poller_success else 'failed'}",
+                poller.finish(
+                    poller_context,
+                    "success" if poller_success else "failed",
+                    "" if poller_success else "Tác vụ Quân đoàn không hoàn tất",
                 )
             except Exception as exc:
-                _update_poller_process_status(poller, context, False)
-                poller_logger.log_format(
-                    logging.ERROR, serial, account.display_name, label, f"Lỗi: {exc}"
-                )
-                poller_logger.log_format(
-                    logging.ERROR, serial, account.display_name, label, "Kết thúc: failed"
-                )
+                log(f"[{account.display_name}] [Quân đoàn] [Lỗi: {exc}]")
+                poller.finish(poller_context, "failed", str(exc))
         return steps
     finally:
         try:

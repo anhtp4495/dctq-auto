@@ -1,5 +1,13 @@
 """Poller cho sáu tác vụ con thuộc Quân đoàn."""
 
+from dctq_auto.config.constants import (
+    _STEP_QUAN_DOAN_BAO_DANH,
+    _STEP_QUAN_DOAN_TUI_PHUC,
+    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
+    _STEP_QUAN_DOAN_DONG_GOP_KNB,
+    _STEP_QUAN_DOAN_CAU_VAN,
+    _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+)
 from .blessing_poller import BlessingPoller
 from .boss_reward_poller import BossRewardPoller
 from .daily_check_in_poller import DailyCheckInPoller
@@ -16,4 +24,24 @@ __all__ = [
     "LuckyBagPoller",
     "RationsPoller",
     "TerritoryWarTacticsPoller",
+    "create_pollers",
 ]
+
+
+_POLLERS_BY_STEP = {
+    _STEP_QUAN_DOAN_BAO_DANH: DailyCheckInPoller,
+    _STEP_QUAN_DOAN_TUI_PHUC: LuckyBagPoller,
+    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO: RationsPoller,
+    _STEP_QUAN_DOAN_DONG_GOP_KNB: KnbPoller,
+    _STEP_QUAN_DOAN_CAU_VAN: BlessingPoller,
+    _STEP_QUAN_DOAN_NHAN_THUONG_BOSS: BossRewardPoller,
+}
+
+
+def create_pollers(context):
+    """Tạo poller cho các step Quân đoàn được chọn."""
+    return [
+        poller_type()
+        for step_id, poller_type in _POLLERS_BY_STEP.items()
+        if step_id in context["steps"]
+    ]
