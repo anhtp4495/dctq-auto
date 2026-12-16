@@ -1,9 +1,14 @@
 """Theo dõi và điều phối các trận Tranh Bá."""
 
+import logging
 import time
 from pathlib import Path
 
-from dctq_auto.config.constants import _STEP_QUAN_SU_TRANH_BA
+from dctq_auto.config.constants import (
+    _BATTLE_STRATEGY_CO_CHIEN_THUAT,
+    _BATTLE_STRATEGY_KHONG_CHIEN_THUAT,
+    _STEP_QUAN_SU_TRANH_BA,
+)
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.tasks.common.battle.battle_strategies.pincer_battle import PincerBattle
@@ -18,14 +23,14 @@ def run(self, account, device, ocr_client, log) -> bool:
     time_limit = battle_config.time_limit_seconds
     poller = NormalPoller()
     strategy = PincerBattle()
-    hero_position_group = (
-        getattr(self, "_battle_hero_position_group", None)
-        or "quan_su.giao_tranh.danh_sach1"
+    strategy_type = (
+        getattr(self, "_battle_strategy_type", None)
+        or _BATTLE_STRATEGY_CO_CHIEN_THUAT
     )
     default_strategy_name = (
-        "pincer_battle_danh_sach2.json"
-        if hero_position_group.endswith("danh_sach2")
-        else "pincer_battle_danh_sach1.json"
+        "pincer_battle_khong_chien_thuat.json"
+        if strategy_type == _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
+        else "pincer_battle_co_chien_thuat.json"
     )
     strategy_path = self._config.get("battle_strategy_path") or (
         Path(__file__).resolve().parents[1]
@@ -33,6 +38,16 @@ def run(self, account, device, ocr_client, log) -> bool:
         / "battle_strategies"
         / "ranked"
         / default_strategy_name
+    )
+    logging.getLogger("dctq_auto.battle").log_format(
+        logging.INFO,
+        getattr(device, "_serial", None)
+        or getattr(self, "_serial", None)
+        or "unknown-device",
+        account.display_name,
+        "Tranh Bá",
+        f"Trạng thái chiến thuật {strategy_type}; "
+        f"dùng file {Path(strategy_path).name}.",
     )
     positions = ButtonPositions()
     context = {
@@ -44,7 +59,7 @@ def run(self, account, device, ocr_client, log) -> bool:
         "log": log,
         "wait_if_paused": self._wait_if_paused,
         "battle_type": "championship",
-        "hero_position_group": hero_position_group,
+        "strategy_type": strategy_type,
         "battle_strategy_path": strategy_path,
         "battle_started_at": None,
     }

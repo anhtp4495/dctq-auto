@@ -7,6 +7,8 @@ import numpy as np
 
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
+    _BATTLE_STRATEGY_CO_CHIEN_THUAT,
+    _BATTLE_STRATEGY_KHONG_CHIEN_THUAT,
     _TEMPLATE_MAIN_QUAN_SU,
     _TEMPLATE_QUAN_SU_GIAO_TRANH_BAI_MIEN_CHIEN,
     _TEMPLATE_QUAN_SU_GIAO_TRANH_CHUA_CO_CHIEN_THUAT,
@@ -43,7 +45,7 @@ _MAX_TRIES = 20
 
 
 def detect_group(screen_bgr, account, log) -> str:
-    """Nhận diện Chiến Thuật để chọn bộ tọa độ võ tướng."""
+    """Nhận diện trạng thái để chọn chiến thuật có/không có Chiến thuật."""
     template_name = _TEMPLATE_QUAN_SU_GIAO_TRANH_CHUA_CO_CHIEN_THUAT
     templates = get_templates((template_name,))
     template = templates.get(template_name)
@@ -51,9 +53,9 @@ def detect_group(screen_bgr, account, log) -> str:
     if template is None:
         log(
             f"[{account.display_name}] Không tải được template {template_name}; "
-            "mặc định dùng danh sách võ tướng 2."
+            f"mặc định chọn {_BATTLE_STRATEGY_KHONG_CHIEN_THUAT}."
         )
-        return "quan_su.giao_tranh.danh_sach2"
+        return _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
 
     try:
         match = match_template(
@@ -67,13 +69,12 @@ def detect_group(screen_bgr, account, log) -> str:
     except (ValueError, cv2.error) as exc:
         log(
             f"[{account.display_name}] Lỗi template matching {template_name}: {exc}; "
-            "mặc định dùng danh sách võ tướng 2."
+            f"mặc định chọn {_BATTLE_STRATEGY_KHONG_CHIEN_THUAT}."
         )
-        return "quan_su.giao_tranh.danh_sach2"
+        return _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
 
-    # Chưa có chiến thuật nên không match
     if match is None:
-        return "quan_su.giao_tranh.danh_sach2"
+        return _BATTLE_STRATEGY_CO_CHIEN_THUAT
 
     report_template_match(
         log,
@@ -81,7 +82,7 @@ def detect_group(screen_bgr, account, log) -> str:
         template=template,
         match=match,
     )
-    return "quan_su.giao_tranh.danh_sach1"
+    return _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
 
 
 def _handle_template_match(
@@ -184,11 +185,11 @@ def _handle_template_match(
 
     # Xuất chiến: chỉ lúc này mới nhận diện Chiến Thuật để chọn group.
     if template_name == _TEMPLATE_QUAN_SU_GIAO_TRANH_XUAT_CHIEN:
-        hero_position_group = detect_group(screen_bgr, account, log)
-        self._battle_hero_position_group = hero_position_group
+        strategy_type = detect_group(screen_bgr, account, log)
+        self._battle_strategy_type = strategy_type
         log(
-            f"[{account.display_name}] Chọn bộ tọa độ võ tướng "
-            f"{hero_position_group}."
+            f"[{account.display_name}] Phát hiện trạng thái chiến thuật "
+            f"{strategy_type}."
         )
 
         x, y = _click_match(device, match)
@@ -205,11 +206,11 @@ def _handle_template_match(
         _TEMPLATE_QUAN_SU_GIAO_TRANH_THU_QUAN,
         _TEMPLATE_QUAN_SU_GIAO_TRANH_TRAN_SAU,
     ):
-        hero_position_group = detect_group(screen_bgr, account, log)
-        self._battle_hero_position_group = hero_position_group
+        strategy_type = detect_group(screen_bgr, account, log)
+        self._battle_strategy_type = strategy_type
         log(
-            f"[{account.display_name}] detect_group trả về: "
-            f"{hero_position_group}."
+            f"[{account.display_name}] detect_group trả về trạng thái "
+            f"{strategy_type}."
         )
         log(f"[{account.display_name}] Đang trong trận Giao Tranh - run_battble sẽ xử lý tiếp.")
         return True

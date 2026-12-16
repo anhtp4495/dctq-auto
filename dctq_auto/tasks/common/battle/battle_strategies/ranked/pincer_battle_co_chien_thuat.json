@@ -1,5 +1,5 @@
 {
-  "display_name": "Gọng kìm - Danh sách 2",
+  "display_name": "Gọng kìm - Chiến thuật Tập hợp",
   "description": "Triển khai 5 võ tướng theo hai cửa bằng thao tác kéo gọng kìm.",
   "steps": [
     {
@@ -18,8 +18,8 @@
     },
     {
       "type": "click",
-      "x": 372,
-      "y": 941,
+      "x": 582,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 1 - Chọn"
     },
@@ -32,8 +32,8 @@
     },
     {
       "type": "click",
-      "x": 542,
-      "y": 959,
+      "x": 729,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 2 - Chọn"
     },
@@ -74,8 +74,8 @@
     },
     {
       "type": "click",
-      "x": 695,
-      "y": 956,
+      "x": 896,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 3 - Chọn"
     },
@@ -88,8 +88,8 @@
     },
     {
       "type": "click",
-      "x": 835,
-      "y": 958,
+      "x": 1060,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 4 - Chọn"
     },
@@ -102,8 +102,8 @@
     },
     {
       "type": "click",
-      "x": 992,
-      "y": 963,
+      "x": 1178,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 5 - Chọn"
     },
@@ -116,22 +116,22 @@
     },
     {
       "type": "click",
-      "x": 372,
-      "y": 941,
+      "x": 1191,
+      "y": 950,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 1472,
-      "y": 540,
+      "x": 1041,
+      "y": 950,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 692,
-      "y": 936,
+      "x": 1296,
+      "y": 967,
       "delay": 300,
       "description": "Chọn lính"
     },
@@ -151,7 +151,7 @@
           188
         ]
       ],
-      "repeat": 3,
+      "repeat": 5,
       "duration": 500,
       "hold": 1500,
       "delay": 500,
@@ -173,17 +173,38 @@
     },
     {
       "type": "click",
-      "x": 720,
-      "y": 944,
-      "delay": 300,
-      "description": "Sử dụng kỹ năng"
+      "x": 1178,
+      "y": 967,
+      "delay": 50,
+      "description": "Võ tướng 5 - Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 1892,
-      "y": 772,
-      "delay": 300,
-      "description": "Sử dụng kỹ năng"
+      "x": 1060,
+      "y": 967,
+      "delay": 50,
+      "description": "Võ tướng 4 - Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 896,
+      "y": 967,
+      "delay": 50,
+      "description": "Võ tướng 3 - Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 729,
+      "y": 967,
+      "delay": 50,
+      "description": "Võ tướng 2 - Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 582,
+      "y": 967,
+      "delay": 50,
+      "description": "Võ tướng 1 - Sử dụng kỹ năng"
     }
   ]
 }

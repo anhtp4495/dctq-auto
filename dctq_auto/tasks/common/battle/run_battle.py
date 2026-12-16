@@ -1,10 +1,13 @@
 """Điều phối chiến thuật và poller trong quy trình Giao Tranh."""
 
+import logging
 import time
 from pathlib import Path
 
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
+    _BATTLE_STRATEGY_CO_CHIEN_THUAT,
+    _BATTLE_STRATEGY_KHONG_CHIEN_THUAT,
     _STEP_QUAN_SU_GIAO_TRANH,
     _TEMPLATE_QUAN_SU_GIAO_TRANH_DUNG_LUONG_THAO,
 )
@@ -35,20 +38,30 @@ def run(self, account, device, ocr_client, log) -> bool:
 
     # task_open_battle nhận diện danh sách võ tướng trước khi vào trận.
     # Mỗi danh sách có một JSON mặc định; cấu hình có thể chỉ định file khác.
-    hero_position_group = (
-        getattr(self, "_battle_hero_position_group", None)
-        or "quan_su.giao_tranh.danh_sach1"
+    strategy_type = (
+        getattr(self, "_battle_strategy_type", None)
+        or _BATTLE_STRATEGY_CO_CHIEN_THUAT
     )
     default_strategy_name = (
-        "pincer_battle_danh_sach2.json"
-        if hero_position_group.endswith("danh_sach2")
-        else "pincer_battle_danh_sach1.json"
+        "pincer_battle_khong_chien_thuat.json"
+        if strategy_type == _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
+        else "pincer_battle_co_chien_thuat.json"
     )
     strategy_path = config.get("battle_strategy_path") or (
         Path(__file__).resolve().parent
         / "battle_strategies"
         / "ranked"
         / default_strategy_name
+    )
+    logging.getLogger("dctq_auto.battle").log_format(
+        logging.INFO,
+        getattr(device, "_serial", None)
+        or getattr(self, "_serial", None)
+        or "unknown-device",
+        account.display_name,
+        "Giao Tranh",
+        f"Trạng thái chiến thuật {strategy_type}; "
+        f"dùng file {Path(strategy_path).name}.",
     )
 
     context = {

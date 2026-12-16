@@ -7,6 +7,8 @@ import numpy as np
 
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
+    _BATTLE_STRATEGY_CO_CHIEN_THUAT,
+    _BATTLE_STRATEGY_KHONG_CHIEN_THUAT,
     _TEMPLATE_MAIN_QUAN_SU,
     _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO,
     _TEMPLATE_QUAN_SU_TRANH_BA_MUA_THE_LUC,
@@ -37,12 +39,12 @@ _OPEN_TEMPLATES = (
 )
 
 
-def _hero_position_group(screen, templates, account, log):
-    """Chọn nhóm tọa độ võ tướng theo trạng thái Chiến thuật."""
+def _detect_strategy_type(screen, templates, account, log):
+    """Nhận diện trạng thái Chiến thuật để chọn file chiến thuật."""
     name = _TEMPLATE_QUAN_SU_TRANH_BA_CHUA_CO_CHIEN_THUAT
     template = templates.get(name)
     if template is None:
-        return "quan_su.giao_tranh.danh_sach2"
+        return _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
     try:
         found = match_template(
             screen, template.image, threshold=template.threshold,
@@ -51,11 +53,11 @@ def _hero_position_group(screen, templates, account, log):
         )
     except (ValueError, cv2.error) as exc:
         log(f"[{account.display_name}] Lỗi nhận diện Chiến thuật Tranh Bá: {exc}")
-        return "quan_su.giao_tranh.danh_sach2"
+        return _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
     if found is not None:
         report_template_match(log, context=f"[{account.display_name}]", template=template, match=found)
-        return "quan_su.giao_tranh.danh_sach2"
-    return "quan_su.giao_tranh.danh_sach1"
+        return _BATTLE_STRATEGY_KHONG_CHIEN_THUAT
+    return _BATTLE_STRATEGY_CO_CHIEN_THUAT
 
 
 def run(self, account, device, ocr_client, log, current_try=1) -> bool:
@@ -120,12 +122,13 @@ def run(self, account, device, ocr_client, log, current_try=1) -> bool:
             x, y = click_match(device, found)
             log(f"[{account.display_name}] Click Tìm đối thủ Tranh Bá tại ({x}, {y}).")
         elif name == _TEMPLATE_QUAN_SU_TRANH_BA_XUAT_CHIEN:
-            self._battle_hero_position_group = _hero_position_group(
+            self._battle_strategy_type = _detect_strategy_type(
                 screen, templates, account, log
             )
             x, y = click_match(device, found)
             log(
-                f"[{account.display_name}] Chọn bộ tọa độ {self._battle_hero_position_group}; "
+                f"[{account.display_name}] Phát hiện trạng thái chiến thuật "
+                f"{self._battle_strategy_type}; "
                 f"click Xuất chiến tại ({x}, {y})."
             )
             time.sleep(1)

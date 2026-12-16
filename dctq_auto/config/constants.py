@@ -96,6 +96,9 @@ _STEP_SU_KIEN_DONG_NGO_MAT_KHO = "su_kien_dong_ngo_mat_kho"
 _STEP_SU_KIEN_SA_BAN_DIEN_VO = "su_kien_sa_ban_dien_vo"
 _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN = "clone_chien_tranh_quoc_chien"
 
+_BATTLE_STRATEGY_CO_CHIEN_THUAT = "co_chien_thuat"
+_BATTLE_STRATEGY_KHONG_CHIEN_THUAT = "khong_chien_thuat"
+
 
 # Step và template dùng trong quy trình Tranh Bá.
 _STEP_QUAN_SU_TRANH_BA = "quan_su_tranh_ba"

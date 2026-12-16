@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from dctq_auto.config.constants import (
     _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_QUAN_SU_GIAO_TRANH,
@@ -13,13 +12,6 @@ from dctq_auto.tasks.common.battle import run_battle, task_open_battle
 
 _BATTLE_COUNT = 1
 _TIME_LIMIT_SECONDS = 120
-_STRATEGY_PATH = (
-    Path(__file__).resolve().parents[3]
-    / "battle"
-    / "battle_strategies"
-    / "ranked"
-    / "pincer_battle_danh_sach1.json"
-)
 
 
 def run(worker, account, device, ocr_client, log) -> bool:
@@ -30,10 +22,10 @@ def run(worker, account, device, ocr_client, log) -> bool:
     """
     original_config = worker._config
     original_process_ids = worker._current_process_ids
-    original_strategy_group = getattr(
-        worker, "_battle_hero_position_group", None
+    original_strategy_type = getattr(
+        worker, "_battle_strategy_type", None
     )
-    had_strategy_group = hasattr(worker, "_battle_hero_position_group")
+    had_strategy_type = hasattr(worker, "_battle_strategy_type")
     original_completed_count = getattr(
         worker, "_battle_completed_count", None
     )
@@ -49,7 +41,8 @@ def run(worker, account, device, ocr_client, log) -> bool:
             time_limit_seconds=_TIME_LIMIT_SECONDS,
             refill=False,
         )
-        battle_config["battle_strategy_path"] = str(_STRATEGY_PATH)
+        # Để run_battle tự chọn chiến thuật theo trạng thái nhận diện trên màn hình.
+        battle_config.pop("battle_strategy_path", None)
         worker._config = battle_config
 
         # run_battle dùng process ID của Giao Tranh để cập nhật tiến trình.
@@ -71,7 +64,7 @@ def run(worker, account, device, ocr_client, log) -> bool:
             )
             return False
 
-        # Giữ nguyên _battle_hero_position_group do detect_group thiết lập.
+        # Giữ nguyên trạng thái chiến thuật do detect_group thiết lập.
         worker._battle_completed_count = 0
 
         log(
@@ -90,10 +83,10 @@ def run(worker, account, device, ocr_client, log) -> bool:
         worker._config = original_config
         worker._current_process_ids = original_process_ids
 
-        if had_strategy_group:
-            worker._battle_hero_position_group = original_strategy_group
+        if had_strategy_type:
+            worker._battle_strategy_type = original_strategy_type
         else:
-            delattr(worker, "_battle_hero_position_group")
+            delattr(worker, "_battle_strategy_type")
 
         if had_completed_count:
             worker._battle_completed_count = original_completed_count
