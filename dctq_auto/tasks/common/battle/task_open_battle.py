@@ -71,9 +71,9 @@ def detect_group(screen_bgr, account, log) -> str:
         )
         return "quan_su.giao_tranh.danh_sach2"
 
-    # Đã có chiến thuật nên không match
+    # Chưa có chiến thuật nên không match
     if match is None:
-        return "quan_su.giao_tranh.danh_sach1"
+        return "quan_su.giao_tranh.danh_sach2"
 
     report_template_match(
         log,
@@ -81,7 +81,7 @@ def detect_group(screen_bgr, account, log) -> str:
         template=template,
         match=match,
     )
-    return "quan_su.giao_tranh.danh_sach2"
+    return "quan_su.giao_tranh.danh_sach1"
 
 
 def _handle_template_match(

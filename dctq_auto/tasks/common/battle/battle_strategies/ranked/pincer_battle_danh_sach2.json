@@ -18,30 +18,30 @@
     },
     {
       "type": "click",
-      "x": 409,
-      "y": 964,
+      "x": 372,
+      "y": 941,
       "delay": 300,
       "description": "Võ tướng 1 - Chọn"
     },
     {
       "type": "click",
-      "x": 527,
-      "y": 491,
+      "x": 353,
+      "y": 636,
       "delay": 300,
       "description": "Võ tướng 1 - Triển khai"
     },
     {
       "type": "click",
-      "x": 571,
-      "y": 967,
+      "x": 542,
+      "y": 959,
       "delay": 300,
       "description": "Võ tướng 2 - Chọn"
     },
     {
       "type": "click",
-      "x": 1438,
-      "y": 520,
-      "delay": 300,
+      "x": 1472,
+      "y": 540,
+      "delay": 1500,
       "description": "Võ tướng 2 - Triển khai"
     },
     {
@@ -54,14 +54,28 @@
         960,
         50
       ],
-      "duration": 500,
+      "duration": 300,
+      "delay": 300,
+      "description": "Mở cửa giao tranh B -> A"
+    },
+    {
+      "type": "swipe",
+      "from": [
+        960,
+        800
+      ],
+      "to": [
+        960,
+        50
+      ],
+      "duration": 300,
       "delay": 300,
       "description": "Mở cửa giao tranh B -> A"
     },
     {
       "type": "click",
-      "x": 729,
-      "y": 967,
+      "x": 695,
+      "y": 956,
       "delay": 300,
       "description": "Võ tướng 3 - Chọn"
     },
@@ -74,8 +88,8 @@
     },
     {
       "type": "click",
-      "x": 867,
-      "y": 967,
+      "x": 835,
+      "y": 958,
       "delay": 300,
       "description": "Võ tướng 4 - Chọn"
     },
@@ -88,8 +102,8 @@
     },
     {
       "type": "click",
-      "x": 1016,
-      "y": 967,
+      "x": 992,
+      "y": 963,
       "delay": 300,
       "description": "Võ tướng 5 - Chọn"
     },
@@ -99,6 +113,77 @@
       "y": 762,
       "delay": 300,
       "description": "Võ tướng 5 - Triển khai"
+    },
+    {
+      "type": "click",
+      "x": 372,
+      "y": 941,
+      "delay": 300,
+      "description": "Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 1472,
+      "y": 540,
+      "delay": 300,
+      "description": "Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 692,
+      "y": 936,
+      "delay": 300,
+      "description": "Chọn lính"
+    },
+    {
+      "type": "swipe_path",
+      "points": [
+        [
+          48,
+          168
+        ],
+        [
+          988,
+          792
+        ],
+        [
+          1900,
+          188
+        ]
+      ],
+      "repeat": 3,
+      "duration": 500,
+      "hold": 1500,
+      "delay": 500,
+      "description": "Thả lính"
+    },
+    {
+      "type": "swipe",
+      "from": [
+        960,
+        350
+      ],
+      "to": [
+        960,
+        800
+      ],
+      "duration": 500,
+      "delay": 300,
+      "description": "Mở cửa giao tranh A -> B"
+    },
+    {
+      "type": "click",
+      "x": 720,
+      "y": 944,
+      "delay": 300,
+      "description": "Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 1892,
+      "y": 772,
+      "delay": 300,
+      "description": "Sử dụng kỹ năng"
     }
   ]
 }

@@ -18,8 +18,8 @@
     },
     {
       "type": "click",
-      "x": 372,
-      "y": 941,
+      "x": 582,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 1 - Chọn"
     },
@@ -32,8 +32,8 @@
     },
     {
       "type": "click",
-      "x": 542,
-      "y": 959,
+      "x": 729,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 2 - Chọn"
     },
@@ -74,8 +74,8 @@
     },
     {
       "type": "click",
-      "x": 695,
-      "y": 956,
+      "x": 896,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 3 - Chọn"
     },
@@ -88,8 +88,8 @@
     },
     {
       "type": "click",
-      "x": 835,
-      "y": 958,
+      "x": 1060,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 4 - Chọn"
     },
@@ -102,8 +102,8 @@
     },
     {
       "type": "click",
-      "x": 992,
-      "y": 963,
+      "x": 1178,
+      "y": 967,
       "delay": 300,
       "description": "Võ tướng 5 - Chọn"
     },
@@ -116,22 +116,22 @@
     },
     {
       "type": "click",
-      "x": 372,
-      "y": 941,
+      "x": 1191,
+      "y": 950,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 1472,
-      "y": 540,
+      "x": 1041,
+      "y": 950,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 692,
-      "y": 936,
+      "x": 1296,
+      "y": 967,
       "delay": 300,
       "description": "Chọn lính"
     },
@@ -173,15 +173,29 @@
     },
     {
       "type": "click",
-      "x": 720,
-      "y": 944,
+      "x": 1041,
+      "y": 950,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     },
     {
       "type": "click",
-      "x": 1892,
-      "y": 772,
+      "x": 894,
+      "y": 801,
+      "delay": 300,
+      "description": "Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 729,
+      "y": 955,
+      "delay": 300,
+      "description": "Sử dụng kỹ năng"
+    },
+    {
+      "type": "click",
+      "x": 586,
+      "y": 955,
       "delay": 300,
       "description": "Sử dụng kỹ năng"
     }
