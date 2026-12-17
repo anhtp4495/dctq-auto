@@ -37,11 +37,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
 
     Các step chỉ bị xóa khỏi ``steps`` sau khi runner tương ứng thành công.
     """
-    selected_steps = [
-        step
-        for step in (_STEP_QUOC_VAN, _STEP_DIEM_DANH, _STEP_TRUNG_THU_THUE)
-        if step in steps
-    ]
+    selected_steps = [step for step in _RUNNER_BY_STEP if step in steps]
     if not selected_steps:
         return steps
 

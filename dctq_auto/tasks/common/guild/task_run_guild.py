@@ -114,5 +114,4 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
         if succeeded and step in steps:
             steps.remove(step)
 
-
     return steps
