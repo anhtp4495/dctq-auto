@@ -55,7 +55,8 @@ class RationsRunner:
                     context["label"],
                     f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
                 )
-                return False
+                context["state"] = "exiting"
+                continue
 
             if not worker._wait_if_paused():
                 log(
