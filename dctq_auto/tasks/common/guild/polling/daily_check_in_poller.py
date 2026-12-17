@@ -1,4 +1,4 @@
-"""Poller báo danh theo các state entry, check_in và exiting."""
+"""Poller báo danh theo các state entry và check_in."""
 
 from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_BAO_DANH,
@@ -15,12 +15,7 @@ class DailyCheckInPoller(BasePoller):
     step_id = _STEP_QUAN_DOAN_BAO_DANH
     category_key = "bao_danh"
 
-    state_by_template = {
-        _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH: "entry",
-        _TEMPLATE_QUAN_DOAN_DA_BAO_DANH: "check_in",
-    }
-
-    def check(self, context) -> dict | str:
+    def check(self, context) -> dict:
         state = context["state"]
         if state == "entry":
             template = context["templates"].get(_TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH)
@@ -28,21 +23,15 @@ class DailyCheckInPoller(BasePoller):
                 raise ValueError(
                     f"Thiếu template {_TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH}"
                 )
+
             screen = screen_bgr(context["device"])
-            match_result = match(
+            entry_match = match(
                 screen,
                 template,
                 account=context["account"],
                 log=context["log"],
             )
-            if match_result is not None:
-                return {
-                    "state": "check_in",
-                    "template_name": _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
-                    "template": template,
-                    "match": match_result,
-                }
-            return {"state": "entry", "template_name": None, "match": None}
+            return {"entry_match": entry_match}
 
         if state == "check_in":
             template = context["templates"].get(_TEMPLATE_QUAN_DOAN_DA_BAO_DANH)
@@ -52,38 +41,29 @@ class DailyCheckInPoller(BasePoller):
                 )
 
             screen = screen_bgr(context["device"])
-            match_result = match(
+            checked_in = match(
                 screen,
                 template,
                 account=context["account"],
                 log=context["log"],
             )
-            if match_result is not None:
+            if checked_in is not None:
                 return {
-                    "state": "exiting",
-                    "template_name": _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
-                    "template": template,
-                    "match": match_result,
+                    "checked_in": checked_in,
+                    "not_checked_in": None,
                 }
 
             search_top, search_left, search_right, search_bottom = template.search_rect
-            return {
-                "state": "check_in",
-                "template_name": _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
-                "template": template,
-                "match": TemplateMatch(
-                    search_top,
-                    search_left,
-                    search_right,
-                    search_bottom,
-                    1.0,
-                ),
-            }
-
-        if state == "exiting":
-            context["log"](
-                f"[{context['account'].display_name}] Đã báo danh thành công!"
+            not_checked_in = TemplateMatch(
+                search_top,
+                search_left,
+                search_right,
+                search_bottom,
+                1.0,
             )
-            return "completed"
+            return {
+                "checked_in": None,
+                "not_checked_in": not_checked_in,
+            }
 
         raise ValueError(f"State Báo danh không hợp lệ: {state}")
