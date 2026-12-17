@@ -543,7 +543,7 @@ def run(worker, account, device, log) -> bool:
                     )
                     if (
                         target_rect is not None
-                        and len(prediction_rects) in (2, 4, 8)
+                        and len(prediction_rects) in (1, 2, 4, 8)
                     ):
                         context["target_prediction_rect"] = target_rect
                         cache["prediction_rects"] = prediction_rects
