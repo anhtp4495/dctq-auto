@@ -1,44 +1,19 @@
-"""Các Runner tương ứng với từng Poller Quân đoàn."""
+"""Các Runner điều phối từng tác vụ thuộc Quân đoàn."""
 
-from dctq_auto.tasks.common.guild.polling import (
-    DailyCheckInPoller,
-    LuckyBagPoller,
-    RationsPoller,
-    KnbPoller,
-    BlessingPoller,
-    BossRewardPoller,
+from dctq_auto.tasks.common.guild.running.daily_check_in_runner import (
+    DailyCheckInRunner,
 )
-from .daily_check_in_runner import DailyCheckInRunner
-from .lucky_bag_runner import LuckyBagRunner
-from .rations_runner import RationsRunner
-from .knb_runner import KnbRunner
-from .blessing_runner import BlessingRunner
-from .boss_reward_runner import BossRewardRunner
-
-
-_RUNNERS_BY_POLLER = {
-    DailyCheckInPoller: DailyCheckInRunner,
-    LuckyBagPoller: LuckyBagRunner,
-    RationsPoller: RationsRunner,
-    KnbPoller: KnbRunner,
-    BlessingPoller: BlessingRunner,
-    BossRewardPoller: BossRewardRunner,
-}
-
-
-def create_runner(poller):
-    runner_type = _RUNNERS_BY_POLLER.get(type(poller))
-    if runner_type is None:
-        raise ValueError(f"Chưa có Runner cho {type(poller).__name__}")
-    return runner_type(poller)
-
+from dctq_auto.tasks.common.guild.running.lucky_bag_runner import LuckyBagRunner
+from dctq_auto.tasks.common.guild.running.rations_runner import RationsRunner
+from dctq_auto.tasks.common.guild.running.knb_runner import KnbRunner
+from dctq_auto.tasks.common.guild.running.blessing_runner import BlessingRunner
+from dctq_auto.tasks.common.guild.running.boss_reward_runner import BossRewardRunner
 
 __all__ = [
-    "BlessingRunner",
-    "BossRewardRunner",
     "DailyCheckInRunner",
-    "KnbRunner",
     "LuckyBagRunner",
     "RationsRunner",
-    "create_runner",
+    "KnbRunner",
+    "BlessingRunner",
+    "BossRewardRunner",
 ]
