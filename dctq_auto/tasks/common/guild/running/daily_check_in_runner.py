@@ -42,6 +42,9 @@ class DailyCheckInRunner:
             if observation.get("transitioned"):
                 continue
 
+            if context["state"] == "exiting":
+                continue
+
             if context["state"] == "check_in":
                 if observation.get("match") is not None:
                     x, y = click_match(context["device"], observation["match"])
@@ -51,12 +54,6 @@ class DailyCheckInRunner:
                     )
                     context["state"] = "exiting"
                 continue
-
-            if context["state"] == "exiting":
-                raise ValueError(
-                    "Poller Báo danh trả observation thay vì completed "
-                    "trong state exiting."
-                )
 
         log(
             f"[{account.display_name}] [Quân đoàn] [Báo danh] "
