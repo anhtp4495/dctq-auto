@@ -90,18 +90,9 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             )
             continue
 
-        poller_context = {
-            "worker": worker,
-            "account": account,
-            "device": device,
-            "log": log,
-            "label": label,
-            "process_id": process_ids.get(step),
-            "log_poller_lifecycle": True,
-        }
         succeeded = False
         try:
-            poller.start(poller_context)
+            poller.start(context)
             succeeded = runner_type(poller).run(context)
         except Exception as exc:
             poller_logger.log_format(
