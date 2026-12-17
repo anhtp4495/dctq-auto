@@ -896,6 +896,30 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "tui_phuc_tuong": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Túi phúc tướng",
+          "rect": { "top": 421, "left": 463, "right": 603, "bottom": 544},
+          "search_rect": { "top": 205, "left": 277, "right": 664, "bottom": 750},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tui_phuc_truong_thanh": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Túi phúc trưởng thành",
+          "rect": { "top": 418, "left": 942, "right": 1087, "bottom": 545},
+          "search_rect": { "top": 205, "left": 754, "right": 1136, "bottom": 750},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tui_phuc_knb": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Túi phúc knb",
+          "rect": { "top": 426, "left": 1437, "right": 1575, "bottom": 538},
+          "search_rect": { "top": 205, "left": 1249, "right": 1611, "bottom": 750},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "chi_tiet": {
           "description": "[Quân Đoàn] - [Túi Phúc] - [Chi tiết].",
           "rect": { "top": 970, "left": 750, "right": 1166, "bottom": 1035},
