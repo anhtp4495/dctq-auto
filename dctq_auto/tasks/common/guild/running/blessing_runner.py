@@ -1,6 +1,6 @@
 """Runner Cầu vận."""
 
-from .runner_utils import _run_blessing_poller
+from .runner_utils import _run_remaining_poller
 
 
 class BlessingRunner:
@@ -8,4 +8,4 @@ class BlessingRunner:
         self.poller = poller
 
     def run(self, context):
-        return _run_blessing_poller(self.poller, context)
+        return _run_remaining_poller(self.poller, context)
