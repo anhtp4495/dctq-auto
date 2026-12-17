@@ -1,7 +1,5 @@
 """Điều phối Poller và Runner thuộc màn hình [Quân đoàn]."""
 
-import logging
-
 from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_BAO_DANH,
     _STEP_QUAN_DOAN_CAU_VAN,
