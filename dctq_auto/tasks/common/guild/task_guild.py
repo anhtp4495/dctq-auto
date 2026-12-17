@@ -10,8 +10,8 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
     _STEP_QUAN_DOAN_TUI_PHUC,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
-    _TEMPLATE_QUAN_DOAN_CHUA_BAO_DANH,
     _TEMPLATE_QUAN_DOAN_CAU_VAN,
     _TEMPLATE_QUAN_DOAN_CO_THE_CAU_VAN,
     _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN1,
@@ -38,7 +38,6 @@ from dctq_auto.tasks.common.guild.polling.knb_poller import (
     _RUN_TEMPLATES as _KNB_RUN_TEMPLATES,
     _CLOSE_TEMPLATES as _KNB_CLOSE_TEMPLATES,
 )
-from dctq_auto.vision.template_matching import TemplateMatch
 from dctq_auto.vision.template_store import get_templates
 
 
@@ -71,10 +70,12 @@ def _build_poller_context(poller, context, templates=None, template_names=None):
     return poller_context
 
 
-def _observe_poller(poller, context, templates, template_names):
+def _observe_poller(poller, context, templates, template_names, state=None):
     poller_context = _build_poller_context(
         poller, context, templates, template_names
     )
+    if state is not None:
+        poller_context["state"] = state
     return poller.poll(poller_context)
 
 
@@ -316,63 +317,6 @@ def _run_knb_poller(poller, context):
     )
     return False
 
-def _handle_daily_check_in_observation(observation, context, phase, templates):
-    """Xử lý observation báo danh; Poller chỉ nhận diện trạng thái."""
-    account = context["account"]
-    device = context["device"]
-    log = context["log"]
-    state = observation["state"]
-
-    if state == "checked_in":
-        if phase == "run":
-            log(
-                f"[{account.display_name}] Đã báo danh Quân đoàn; "
-                "chờ xác nhận màn hình chính."
-            )
-            return "close"
-    elif state == "not_checked_in":
-        if phase == "run":
-            x, y = click_match(device, observation["match"])
-            log(
-                f"[{account.display_name}] Click trung điểm template chưa báo danh "
-                f"tại ({x}, {y}); chờ xác nhận màn hình chính."
-            )
-            return "close"
-    elif state == "guild_main":
-        if phase == "close":
-            log(
-                f"[{account.display_name}] Đã xác nhận màn hình chính Quân đoàn "
-                "sau thao tác báo danh; hoàn tất."
-            )
-            return "completed"
-        try:
-            search_top, search_left, search_right, search_bottom = (
-                templates[_TEMPLATE_QUAN_DOAN_CHUA_BAO_DANH].search_rect
-            )
-            search_match = TemplateMatch(
-                search_top,
-                search_left,
-                search_right,
-                search_bottom,
-                1.0,
-            )
-            x, y = click_match(device, search_match)
-            log(
-                f"[{account.display_name}] Màn hình chính Quân đoàn đang hiển thị; "
-                f"click trung điểm vùng search_rect của template chưa báo danh "
-                f"tại ({x}, {y}); chờ nhận diện lại màn hình chính để kết thúc."
-            )
-            return "close"
-        except Exception as exc:
-            log(
-                f"[{account.display_name}] Không click được trung điểm vùng "
-                f"search_rect của template chưa báo danh: {exc}"
-            )
-            return "failed"
-
-    return "continue"
-
-
 def _handle_blessing_observation(observation, context, phase):
     """Xử lý observation Cầu vận; trả về kết quả, phase và bộ template tiếp theo."""
     account = context["account"]
@@ -546,6 +490,7 @@ def _run_remaining_poller(poller, context):
     templates = get_templates(template_names)
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
     phase = "run"
+    daily_check_in_state = "entry"
     lucky_positions = None
     lucky_closed = False
     boss_reward_clicked = False
@@ -564,8 +509,8 @@ def _run_remaining_poller(poller, context):
         templates = get_templates(template_names)
     elif isinstance(poller, DailyCheckInPoller):
         template_names = (
-            *[name for name in template_names if state_by_template[name] != "guild_main"],
-            *[name for name in template_names if state_by_template[name] == "guild_main"],
+            _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
+            _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
         )
         templates = get_templates(template_names)
     elif isinstance(poller, LuckyBagPoller):
@@ -580,32 +525,47 @@ def _run_remaining_poller(poller, context):
             log(f"[{account.display_name}] Tác vụ {poller.category_key} đã dừng theo yêu cầu.")
             return False
 
-        observation = _observe_poller(poller, context, templates, template_names)
+        observation = _observe_poller(
+            poller,
+            context,
+            templates,
+            template_names,
+            state=(daily_check_in_state if isinstance(poller, DailyCheckInPoller) else None),
+        )
         if observation is None:
             return False
+        if isinstance(poller, DailyCheckInPoller) and observation == "completed":
+            return True
+
         state = observation["state"]
         match = observation.get("match")
 
         if isinstance(poller, DailyCheckInPoller):
-            result = _handle_daily_check_in_observation(
-                observation,
-                context,
-                phase,
-                templates,
-            )
-            if result == "close":
-                phase = "close"
-                # Sau khi đã click CHƯA BÁO DANH (hoặc xác nhận ĐÃ BÁO DANH),
-                # không dò lại template này; chỉ chờ màn hình chính xuất hiện.
-                template_names = tuple(
-                    name for name in state_by_template
-                    if state_by_template[name] == "guild_main"
+            observation_state = observation["state"]
+            if daily_check_in_state == "entry":
+                if observation_state == "check_in":
+                    daily_check_in_state = "check_in"
+                continue
+
+            if daily_check_in_state == "check_in":
+                if observation_state == "exiting":
+                    daily_check_in_state = "exiting"
+                    continue
+
+                if match is not None:
+                    x, y = click_match(device, match)
+                    log(
+                        f"[{account.display_name}] Click trung điểm search_rect "
+                        f"template đã báo danh tại ({x}, {y})."
+                    )
+                    daily_check_in_state = "exiting"
+                continue
+
+            if daily_check_in_state == "exiting":
+                raise ValueError(
+                    "Poller Báo danh trả observation thay vì completed "
+                    "trong state exiting."
                 )
-                templates = get_templates(template_names)
-            elif result == "completed":
-                return True
-            elif result == "failed":
-                return False
 
         elif isinstance(poller, BlessingPoller):
             result, phase, next_template_names, next_templates = (
