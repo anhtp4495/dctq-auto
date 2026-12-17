@@ -7,8 +7,30 @@ from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 from dctq_auto.vision.template_store import get_templates
 
-from .runner_utils import _POLL_TIMEOUT_SECONDS, _observe_poller
 
+
+
+
+_POLL_TIMEOUT_SECONDS = 60
+
+
+def _observe_poller(poller, context, templates, template_names, state=None):
+    """Poller uchun runner kontekstini tayyorlab, bitta observation oladi."""
+    poller_context = {
+        "worker": context["worker"],
+        "account": context["account"],
+        "device": context["device"],
+        "log": context["log"],
+        "label": poller.category_key,
+        "process_id": getattr(context["worker"], "_current_process_ids", {}).get(
+            poller.step_id
+        ),
+        "templates": templates,
+        "template_names": template_names,
+    }
+    if state is not None:
+        poller_context["state"] = state
+    return poller.poll(poller_context)
 
 def _handle_observation(
     observation,
