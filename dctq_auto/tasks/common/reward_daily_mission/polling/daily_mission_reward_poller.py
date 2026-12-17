@@ -46,7 +46,7 @@ class DailyMissionRewardPoller(BaseDailyMissionPoller):
 
     def __init__(self):
         super().__init__()
-        self.poll_interval = 0.3
+        self.poll_interval = 0.8
         self.stage = "entry"
         self.loaded_templates = get_templates(self.templates)
         missing = [
