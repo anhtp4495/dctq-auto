@@ -18,6 +18,7 @@ from dctq_auto.tasks.common.guild.polling import (
     KnbPoller,
     BlessingPoller,
     BossRewardPoller,
+    create_pollers,
 )
 from dctq_auto.tasks.common.guild.running import (
     DailyCheckInRunner,
@@ -27,7 +28,6 @@ from dctq_auto.tasks.common.guild.running import (
     BlessingRunner,
     BossRewardRunner,
 )
-from dctq_auto.tasks.common.guild.running.runner_utils import _build_poller_context
 
 
 _RUNNER_BY_STEP = {
@@ -74,13 +74,42 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             )
             return steps
 
+        pollers = create_pollers(context)
+
         for step in selected_steps:
             poller_type, runner_type = _RUNNER_BY_STEP[step]
-            poller = poller_type()
-            poller_context = _build_poller_context(poller, context)
-            poller_context["log_poller_lifecycle"] = True
-            label = poller.category_key
-            poller_context["process_id"] = process_ids.get(step)
+            poller = next(
+                (
+                    candidate
+                    for candidate in pollers
+                    if isinstance(candidate, poller_type)
+                ),
+                None,
+            )
+            label = poller_type.category_key
+            if poller is None:
+                poller_logger.log_format(
+                    logging.ERROR,
+                    serial,
+                    account.display_name,
+                    label,
+                    "Kết thúc: failed - không tạo được poller",
+                )
+                log(
+                    f"[{account.display_name}] Không tạo được poller cho step "
+                    f"{step}; giữ nguyên step."
+                )
+                continue
+
+            poller_context = {
+                "worker": worker,
+                "account": account,
+                "device": device,
+                "log": log,
+                "label": label,
+                "process_id": process_ids.get(step),
+                "log_poller_lifecycle": True,
+            }
             poller.start(poller_context)
             succeeded = False
             try:
