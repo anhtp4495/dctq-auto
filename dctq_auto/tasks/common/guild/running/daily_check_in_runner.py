@@ -29,9 +29,13 @@ class DailyCheckInRunner:
         context["state"] = "entry"
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
-        while time.monotonic() < deadline:
+        while True:
             if context["state"] == "exiting":
                 return True
+
+            if time.monotonic() >= deadline:
+                context["state"] = "exiting"
+                continue
 
             if not worker._wait_if_paused():
                 log(f"[{account.display_name}] Tác vụ Báo danh đã dừng theo yêu cầu.")
@@ -58,9 +62,3 @@ class DailyCheckInRunner:
                         f"[{account.display_name}] Click trung điểm search_rect "
                         f"template chưa báo danh tại ({x}, {y})."
                     )
-
-        log(
-            f"[{account.display_name}] [Quân đoàn] [Báo danh] "
-            "Quá thời gian polling tối đa 3 phút; giữ nguyên step."
-        )
-        return False
