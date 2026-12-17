@@ -18,7 +18,7 @@ _POLL_TIMEOUT_SECONDS = 60
 
 
 def _observe_poller(poller, context, templates, template_names, state=None):
-    """Poller uchun runner kontekstini tayyorlab, bitta observation oladi."""
+    """Tạo context cho Poller và lấy một observation."""
     poller_context = {
         "worker": context["worker"],
         "account": context["account"],
