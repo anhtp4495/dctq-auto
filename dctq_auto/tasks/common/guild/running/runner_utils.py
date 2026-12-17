@@ -20,7 +20,6 @@ from dctq_auto.config.constants import (
 )
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
-from dctq_auto.tasks.common.guild import task_close_guild, task_open_guild
 from dctq_auto.tasks.common.guild.polling import (
     DailyCheckInPoller,
     LuckyBagPoller,
@@ -28,7 +27,6 @@ from dctq_auto.tasks.common.guild.polling import (
     KnbPoller,
     BlessingPoller,
     BossRewardPoller,
-    create_pollers,
 )
 from dctq_auto.tasks.common.guild.polling.rations_poller import (
     _RUN_TEMPLATES as _RATION_RUN_TEMPLATES,
@@ -42,15 +40,6 @@ from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 60
-
-_GUILD_STEP_IDS = {
-    _STEP_QUAN_DOAN_BAO_DANH,
-    _STEP_QUAN_DOAN_TUI_PHUC,
-    _STEP_QUAN_DOAN_CAU_VAN,
-    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
-    _STEP_QUAN_DOAN_DONG_GOP_KNB,
-    _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
-}
 
 def _build_poller_context(poller, context, templates=None, template_names=None):
     poller_context = {
