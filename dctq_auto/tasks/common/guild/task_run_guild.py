@@ -96,9 +96,9 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             "process_id": process_ids.get(step),
             "log_poller_lifecycle": True,
         }
-        poller.start(poller_context)
         succeeded = False
         try:
+            poller.start(poller_context)
             succeeded = runner_type(poller).run(context)
         except Exception as exc:
             poller_logger.log_format(
@@ -108,8 +108,6 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
                 label,
                 f"Kết thúc: failed - {exc}",
             )
-            log(f"[{account.display_name}] [Quân đoàn] [Lỗi: {exc}]")
-            continue
         else:
             poller_logger.log_format(
                 logging.INFO if succeeded else logging.ERROR,
