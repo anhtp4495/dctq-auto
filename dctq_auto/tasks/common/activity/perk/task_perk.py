@@ -53,8 +53,6 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
         "ocr_client": ocr_client,
         "log": log,
     }
-    collect_tribute_poller = None
-    has_collect_tribute_step = _STEP_TRUNG_THU_THUE in selected_steps
     process_ids = getattr(worker, "_current_process_ids", None) or {}
     serial = (
         getattr(device, "_serial", None)
@@ -70,14 +68,6 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
         context["process_id"] = process_id
         poller_type, runner_type = _RUNNER_BY_STEP[step]
         pollers = create_pollers(step, context)
-        if collect_tribute_poller is None and not has_collect_tribute_step:
-            collect_tribute_poller = next(
-                (
-                    candidate for candidate in pollers
-                    if isinstance(candidate, CollectTributePoller)
-                ),
-                None,
-            )
         poller = next(
             (candidate for candidate in pollers if isinstance(candidate, poller_type)),
             None,
@@ -119,29 +109,5 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
 
         if succeeded and step in steps:
             steps.remove(step)
-
-    if collect_tribute_poller is not None and not has_collect_tribute_step:
-        context["process_id"] = None
-        tribute_label = "Trưng thu thuế"
-        context["label"] = tribute_label
-        try:
-            collect_tribute_poller.start(context)
-            succeeded = CollectTributeRunner(collect_tribute_poller).run(context)
-        except Exception as exc:
-            poller_logger.log_format(
-                logging.ERROR,
-                serial,
-                account.display_name,
-                tribute_label,
-                f"Kết thúc: failed - {exc}",
-            )
-        else:
-            poller_logger.log_format(
-                logging.INFO if succeeded else logging.ERROR,
-                serial,
-                account.display_name,
-                tribute_label,
-                f"Kết thúc: {'success' if succeeded else 'failed'}",
-            )
 
     return steps
