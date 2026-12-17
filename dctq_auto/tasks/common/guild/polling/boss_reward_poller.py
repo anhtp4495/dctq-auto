@@ -42,9 +42,16 @@ class BossRewardPoller(BasePoller):
         )
         template, matched = found if found is not None else (None, None)
         template_name = template.id if template is not None else None
+        template_key = next(
+            (
+                name for name, loaded_template in context["templates"].items()
+                if loaded_template is template
+            ),
+            None,
+        )
         observation = {
             "category": self.category_key,
-            "state": self.state_by_template.get(template_name, "not_found"),
+            "state": self.state_by_template.get(template_key, "not_found"),
             "template_name": template_name,
             "template": template,
             "match": matched,
