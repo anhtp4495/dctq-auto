@@ -82,6 +82,10 @@ class KnbRunner:
                     context["state"] = "exiting"
                     continue
 
+                if donate_count >= MAX_DONATE:
+                    context["state"] = "exiting"
+                    continue
+
                 donate_match = observation.get("donate")
                 if donate_match is not None:
                     x, y = click_match(device, donate_match)
@@ -91,8 +95,6 @@ class KnbRunner:
                         f"Click trung điểm nút đóng góp tại ({x}, {y}); "
                         f"lần {donate_count}/{MAX_DONATE}."
                     )
-                    if donate_count >= MAX_DONATE:
-                        context["state"] = "exiting"
                 continue
 
             if context["state"] == "exiting":
