@@ -28,15 +28,6 @@ from dctq_auto.tasks.common.guild.running import (
 from dctq_auto.tasks.common.guild.running.runner_utils import _build_poller_context
 
 
-_GUILD_STEP_IDS = {
-    _STEP_QUAN_DOAN_BAO_DANH,
-    _STEP_QUAN_DOAN_TUI_PHUC,
-    _STEP_QUAN_DOAN_CAU_VAN,
-    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
-    _STEP_QUAN_DOAN_DONG_GOP_KNB,
-    _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
-}
-
 _RUNNER_BY_STEP = {
     _STEP_QUAN_DOAN_BAO_DANH: (DailyCheckInPoller, DailyCheckInRunner),
     _STEP_QUAN_DOAN_TUI_PHUC: (LuckyBagPoller, LuckyBagRunner),
