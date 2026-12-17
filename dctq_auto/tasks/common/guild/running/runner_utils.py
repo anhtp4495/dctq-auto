@@ -12,11 +12,6 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
     _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
-    _TEMPLATE_QUAN_DOAN_CAU_VAN,
-    _TEMPLATE_QUAN_DOAN_CO_THE_CAU_VAN,
-    _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN1,
-    _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN2,
-    _TEMPLATE_QUAN_DOAN_THOAT_MAN_HINH_CAU_VAN,
 )
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
@@ -25,7 +20,6 @@ from dctq_auto.tasks.common.guild.polling import (
     LuckyBagPoller,
     RationsPoller,
     KnbPoller,
-    BlessingPoller,
     BossRewardPoller,
 )
 from dctq_auto.tasks.common.guild.polling.rations_poller import (
@@ -306,53 +300,6 @@ def _run_knb_poller(poller, context):
     )
     return False
 
-def _handle_blessing_observation(observation, context, phase):
-    """Xử lý observation Cầu vận; trả về kết quả, phase và bộ template tiếp theo."""
-    account = context["account"]
-    log = context["log"]
-    device = context["device"]
-    state = observation["state"]
-    match = observation.get("match")
-
-    if state == "entry":
-        x, y = click_match(device, match)
-        log(f"[{account.display_name}] Mở lối vào Cầu vận tại ({x}, {y}).")
-        # Template màn hình chính cùng xuất hiện với lối vào, chỉ bật sau click.
-        template_names = (
-            _TEMPLATE_QUAN_DOAN_CO_THE_CAU_VAN,
-            _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN1,
-            _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN2,
-            _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
-        )
-        return "continue", phase, template_names, get_templates(template_names)
-
-    if state == "can_bless":
-        x, y = click_match(device, match)
-        log(f"[{account.display_name}] Thực hiện Cầu vận tại ({x}, {y}).")
-    elif state in {"no_turns_1", "no_turns_2"}:
-        phase = "close"
-        log(f"[{account.display_name}] Đã xác nhận Cầu vận hết lượt.")
-        template_names = (
-            _TEMPLATE_QUAN_DOAN_THOAT_MAN_HINH_CAU_VAN,
-            _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
-        )
-        return "continue", phase, template_names, get_templates(template_names)
-    elif state == "exit_blessing":
-        x, y = click_match(device, match)
-        log(f"[{account.display_name}] Thoát màn hình Cầu vận tại ({x}, {y}).")
-        template_names = (_TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,)
-        return "continue", phase, template_names, get_templates(template_names)
-    elif state == "guild_main":
-        log(
-            f"[{account.display_name}] Đã xác nhận màn hình chính Quân đoàn; "
-            "hoàn tất Cầu vận."
-        )
-        return "completed", phase, None, None
-
-    return "continue", phase, None, None
-
-
-
 def _handle_boss_reward_observation(
     observation,
     context,
@@ -486,17 +433,7 @@ def _run_remaining_poller(poller, context):
     boss_empty_swipes = 0
     boss_guild_main_swipes = 0
 
-    if isinstance(poller, BlessingPoller):
-        # Ban đầu chỉ nhận diện lối vào và trạng thái Cầu vận; chưa xét
-        # guild_main vì template này cùng xuất hiện với lối vào.
-        template_names = (
-            _TEMPLATE_QUAN_DOAN_CAU_VAN,
-            _TEMPLATE_QUAN_DOAN_CO_THE_CAU_VAN,
-            _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN1,
-            _TEMPLATE_QUAN_DOAN_HET_LUOT_CAU_VAN2,
-        )
-        templates = get_templates(template_names)
-    elif isinstance(poller, DailyCheckInPoller):
+    if isinstance(poller, DailyCheckInPoller):
         template_names = (
             _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
             _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
@@ -555,16 +492,6 @@ def _run_remaining_poller(poller, context):
                     "Poller Báo danh trả observation thay vì completed "
                     "trong state exiting."
                 )
-
-        elif isinstance(poller, BlessingPoller):
-            result, phase, next_template_names, next_templates = (
-                _handle_blessing_observation(observation, context, phase)
-            )
-            if result == "completed":
-                return True
-            if next_template_names is not None:
-                template_names = next_template_names
-                templates = next_templates
 
         elif isinstance(poller, LuckyBagPoller):
             if state in {"already_received", "not_received"}:
