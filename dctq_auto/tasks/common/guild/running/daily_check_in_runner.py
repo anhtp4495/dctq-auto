@@ -1,6 +1,6 @@
 """Runner báo danh Quân đoàn."""
 
-from .runner_utils import _run_daily_check_in_poller
+from .runner_utils import _run_remaining_poller
 
 
 class DailyCheckInRunner:
@@ -8,4 +8,4 @@ class DailyCheckInRunner:
         self.poller = poller
 
     def run(self, context):
-        return _run_daily_check_in_poller(self.poller, context)
+        return _run_remaining_poller(self.poller, context)
