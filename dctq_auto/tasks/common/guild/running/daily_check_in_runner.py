@@ -1,5 +1,6 @@
 """Runner báo danh Quân đoàn."""
 
+import logging
 import time
 
 from dctq_auto.config.constants import (
@@ -21,6 +22,13 @@ class DailyCheckInRunner:
         account = context["account"]
         log = context["log"]
         worker = context["worker"]
+        device = context["device"]
+        serial = (
+            getattr(device, "_serial", None)
+            or getattr(worker, "_serial", None)
+            or "unknown-device"
+        )
+        poller_logger = logging.getLogger("dctq_auto.guild")
         template_names = (
             _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
             _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
@@ -34,6 +42,13 @@ class DailyCheckInRunner:
                 return True
 
             if time.monotonic() >= deadline:
+                poller_logger.log_format(
+                    logging.ERROR,
+                    serial,
+                    account.display_name,
+                    context["label"],
+                    f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
+                )
                 context["state"] = "exiting"
                 continue
 
@@ -57,7 +72,7 @@ class DailyCheckInRunner:
 
                 not_checked_in = observation.get("not_checked_in")
                 if not_checked_in is not None:
-                    x, y = click_match(context["device"], not_checked_in)
+                    x, y = click_match(device, not_checked_in)
                     log(
                         f"[{account.display_name}] Click trung điểm search_rect "
                         f"template chưa báo danh tại ({x}, {y})."
