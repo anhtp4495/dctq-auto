@@ -1,49 +1,22 @@
 """Runner đóng góp KNB."""
 
+import logging
 import time
 
-from dctq_auto.config.constants import _STEP_QUAN_DOAN_DONG_GOP_KNB
-from dctq_auto.tasks.common.battle.battle_utils import click_match
-from dctq_auto.tasks.common.guild.polling.knb_poller import (
-    _RUN_TEMPLATES,
-    _CLOSE_TEMPLATES,
+from dctq_auto.config.constants import (
+    _STEP_QUAN_DOAN_DONG_GOP_KNB,
+    _TEMPLATE_QUAN_DOAN_CHUA_DU_DIEU_KIEN_DONG_GOP_KNB,
+    _TEMPLATE_QUAN_DOAN_DONG_GOP_10_KNB,
+    _TEMPLATE_QUAN_DOAN_DONG_GOP_20_KNB,
+    _TEMPLATE_QUAN_DOAN_DONG_GOP_KNB,
+    _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_GOP_KNB,
+    _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
 )
+from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.vision.template_store import get_templates
 
 
-
-
-
 _POLL_TIMEOUT_SECONDS = 60
-
-
-def _observe_poller(poller, context, templates, template_names, state=None):
-    """Tạo context cho Poller và lấy một observation."""
-    poller_context = {
-        "worker": context["worker"],
-        "account": context["account"],
-        "device": context["device"],
-        "log": context["log"],
-        "label": poller.category_key,
-        "process_id": getattr(context["worker"], "_current_process_ids", {}).get(
-            poller.step_id
-        ),
-        "templates": templates,
-        "template_names": template_names,
-    }
-    if state is not None:
-        poller_context["state"] = state
-    return poller.poll(poller_context)
-
-def _update_process_info(context, current):
-    """Cập nhật tiến độ đóng góp KNB theo hai mốc 10 và 20 KNB."""
-    worker = context["worker"]
-    process_id = getattr(worker, "_current_process_ids", {}).get(
-        _STEP_QUAN_DOAN_DONG_GOP_KNB
-    )
-    if process_id is None:
-        return
-    worker.UpdateProcessInfo(process_id=process_id, current=min(current, 2), total=2)
 
 
 class KnbRunner:
@@ -53,78 +26,81 @@ class KnbRunner:
     def run(self, context):
         account = context["account"]
         log = context["log"]
-        donation_counts = {"donate_10": 0, "donate_20": 0}
-        template_names = _RUN_TEMPLATES
-        templates = get_templates(template_names)
+        worker = context["worker"]
+        device = context["device"]
+        serial = (
+            getattr(device, "_serial", None)
+            or getattr(worker, "_serial", None)
+            or "unknown-device"
+        )
+        poller_logger = logging.getLogger("dctq_auto.guild")
+
+        template_names = (
+            _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
+            _TEMPLATE_QUAN_DOAN_CHUA_DU_DIEU_KIEN_DONG_GOP_KNB,
+            _TEMPLATE_QUAN_DOAN_DONG_GOP_10_KNB,
+            _TEMPLATE_QUAN_DOAN_DONG_GOP_20_KNB,
+            _TEMPLATE_QUAN_DOAN_DONG_GOP_KNB,
+            _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_GOP_KNB,
+        )
+        context["templates"] = get_templates(template_names)
+        context["state"] = "entry"
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
-        while time.monotonic() < deadline:
-            if not context["worker"]._wait_if_paused():
+        while True:
+            if time.monotonic() >= deadline:
+                poller_logger.log_format(
+                    logging.ERROR,
+                    serial,
+                    account.display_name,
+                    context["label"],
+                    f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
+                )
+                return False
+
+            if not worker._wait_if_paused():
                 log(f"[{account.display_name}] Đóng góp KNB đã dừng theo yêu cầu.")
                 return False
 
-            observation = _observe_poller(self.poller, context, templates, template_names)
+            observation = self.poller.poll(context)
             if observation is None:
                 return False
 
-            state = observation["state"]
-            if state == "entry":
-                x, y = click_match(context["device"], observation["match"])
-                log(
-                    f"[{account.display_name}] [Quân đoàn] [KNB] "
-                    f"Click trung tâm nút đóng góp KNB tại ({x}, {y})."
-                )
-            elif state in {"donate_10", "donate_20"}:
-                count = donation_counts[state]
-                level = 10 if state == "donate_10" else 20
-                if count >= 3:
-                    template_names = _CLOSE_TEMPLATES
-                    templates = get_templates(template_names)
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [KNB] "
-                        f"Mức {level} KNB đã đủ 3 lần; chuyển sang tìm nút đóng màn hình."
-                    )
-                else:
-                    x, y = click_match(context["device"], observation["match"])
-                    donation_counts[state] += 1
-                    count = donation_counts[state]
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [KNB] "
-                        f"Click mức {level} KNB tại ({x}, {y}); lần {count}/3."
-                    )
-                    if count == 3:
-                        _update_process_info(
-                            context,
-                            sum(value >= 3 for value in donation_counts.values()),
-                        )
-            elif state == "close_donation_screen":
-                x, y = click_match(context["device"], observation["match"])
-                log(
-                    f"[{account.display_name}] [Quân đoàn] [KNB] "
-                    f"Click trung tâm nút đóng màn hình đóng góp tại ({x}, {y})."
-                )
-                template_names = _CLOSE_TEMPLATES
-                templates = get_templates(template_names)
-            elif state == "insufficient_conditions":
-                log(
-                    f"[{account.display_name}] Không đủ điều kiện đóng góp KNB; "
-                    "hoàn tất tác vụ."
-                )
-                return True
-            elif state == "guild_main":
-                log(
-                    f"[{account.display_name}] Đã xác nhận màn hình chính Quân đoàn; "
-                    "hoàn tất đóng góp KNB."
-                )
-                return True
-            else:
-                log(
-                    f"[{account.display_name}] [Quân đoàn] [KNB] "
-                    f"Chưa nhận diện được trạng thái đóng góp ({state})."
-                )
+            if context["state"] == "entry":
+                if observation.get("entry_match") is not None:
+                    context["state"] = "donate"
+                continue
 
-        log(
-            f"[{account.display_name}] [Quân đoàn] [KNB] "
-            "Quá thời gian polling tối đa 3 phút; giữ nguyên step."
-        )
-        return False
+            if context["state"] == "donate":
+                if observation.get("insufficient_conditions") is not None:
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [KNB] "
+                        "Không đủ điều kiện đóng góp; chuyển sang thoát màn hình."
+                    )
+                    context["state"] = "exiting"
+                    continue
+
+                donate_match = observation.get("donate")
+                if donate_match is not None:
+                    x, y = click_match(device, donate_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [KNB] "
+                        f"Click trung điểm nút đóng góp tại ({x}, {y})."
+                    )
+                continue
+
+            if context["state"] == "exiting":
+                close_match = observation.get("close_donation_screen")
+                if close_match is None:
+                    return True
+
+                x, y = click_match(device, close_match)
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [KNB] "
+                    f"Click trung điểm nút đóng màn hình đóng góp tại ({x}, {y})."
+                )
+                continue
+
+            raise ValueError(
+                f"State đóng góp KNB không hợp lệ: {context['state']}"
+            )
