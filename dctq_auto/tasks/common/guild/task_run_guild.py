@@ -2,6 +2,7 @@
 
 import logging
 
+from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_BAO_DANH,
     _STEP_QUAN_DOAN_CAU_VAN,
@@ -64,26 +65,28 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
         or "unknown-device"
     )
     poller_logger = logging.getLogger("dctq_auto.guild")
-    pollers = create_pollers(context)
 
     for step in selected_steps:
+        label = get_clone_step_registry().get_label(step)
+        context["label"] = label
+        context["process_id"] = process_ids.get(step)
         poller_type, runner_type = _RUNNER_BY_STEP[step]
+        pollers = create_pollers(context)
         poller = next(
             (candidate for candidate in pollers if isinstance(candidate, poller_type)),
             None,
         )
-        label = poller_type.category_key
         if poller is None:
+            log(
+                f"[{account.display_name}] Không tạo được poller cho step {step}; "
+                "giữ nguyên step."
+            )
             poller_logger.log_format(
                 logging.ERROR,
                 serial,
                 account.display_name,
                 label,
                 "Kết thúc: failed - không tạo được poller",
-            )
-            log(
-                f"[{account.display_name}] Không tạo được poller cho step "
-                f"{step}; giữ nguyên step."
             )
             continue
 
