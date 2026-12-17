@@ -57,6 +57,9 @@ def configure_logging(log_dir: str | Path, level: str | int = "info") -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     log_path = directory / "dctq-auto.log"
 
+    # Tắt hoàn toàn log nội bộ từ Pillow (PIL).
+    logging.getLogger("PIL").setLevel(logging.CRITICAL + 1)
+
     root = logging.getLogger()
     for handler in root.handlers[:]:
         root.removeHandler(handler)
