@@ -10,29 +10,8 @@ from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.vision.template_store import get_templates
 
 
-
-
-
 _POLL_TIMEOUT_SECONDS = 60
 
-
-def _observe_poller(poller, context, templates, template_names, state=None):
-    """Tạo context cho Poller và lấy một observation."""
-    poller_context = {
-        "worker": context["worker"],
-        "account": context["account"],
-        "device": context["device"],
-        "log": context["log"],
-        "label": poller.category_key,
-        "process_id": getattr(context["worker"], "_current_process_ids", {}).get(
-            poller.step_id
-        ),
-        "templates": templates,
-        "template_names": template_names,
-    }
-    if state is not None:
-        poller_context["state"] = state
-    return poller.poll(poller_context)
 
 class DailyCheckInRunner:
     def __init__(self, poller):
@@ -47,7 +26,8 @@ class DailyCheckInRunner:
             _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
             _TEMPLATE_QUAN_DOAN_DA_BAO_DANH,
         )
-        templates = get_templates(template_names)
+        context["templates"] = get_templates(template_names)
+        context["state"] = state
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
         while time.monotonic() < deadline:
@@ -55,9 +35,7 @@ class DailyCheckInRunner:
                 log(f"[{account.display_name}] Tác vụ Báo danh đã dừng theo yêu cầu.")
                 return False
 
-            observation = _observe_poller(
-                self.poller, context, templates, template_names, state=state
-            )
+            observation = self.poller.poll(context)
             if observation is None:
                 return False
             if observation == "completed":
@@ -67,11 +45,13 @@ class DailyCheckInRunner:
             if state == "entry":
                 if observation_state == "check_in":
                     state = "check_in"
+                    context["state"] = state
                 continue
 
             if state == "check_in":
                 if observation_state == "exiting":
                     state = "exiting"
+                    context["state"] = state
                     continue
                 if observation.get("match") is not None:
                     x, y = click_match(context["device"], observation["match"])
@@ -80,6 +60,7 @@ class DailyCheckInRunner:
                         f"template đã báo danh tại ({x}, {y})."
                     )
                     state = "exiting"
+                    context["state"] = state
                 continue
 
             if state == "exiting":
