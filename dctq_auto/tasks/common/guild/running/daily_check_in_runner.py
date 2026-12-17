@@ -30,6 +30,9 @@ class DailyCheckInRunner:
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
         while time.monotonic() < deadline:
+            if context["state"] == "exiting":
+                return True
+
             if not worker._wait_if_paused():
                 log(f"[{account.display_name}] Tác vụ Báo danh đã dừng theo yêu cầu.")
                 return False
@@ -37,23 +40,24 @@ class DailyCheckInRunner:
             observation = self.poller.poll(context)
             if observation is None:
                 return False
-            if observation == "completed":
-                return True
 
-            context["state"] = observation["state"]
+            if context["state"] == "entry":
+                if observation.get("entry_match") is not None:
+                    context["state"] = "check_in"
+                continue
 
             if context["state"] == "check_in":
-                if observation.get("match") is not None:
-                    x, y = click_match(context["device"], observation["match"])
+                if observation.get("checked_in") is not None:
+                    context["state"] = "exiting"
+                    continue
+
+                not_checked_in = observation.get("not_checked_in")
+                if not_checked_in is not None:
+                    x, y = click_match(context["device"], not_checked_in)
                     log(
                         f"[{account.display_name}] Click trung điểm search_rect "
-                        f"template đã báo danh tại ({x}, {y})."
+                        f"template chưa báo danh tại ({x}, {y})."
                     )
-                    context["state"] = "exiting"
-                continue
-
-            if context["state"] == "exiting":
-                continue
 
         log(
             f"[{account.display_name}] [Quân đoàn] [Báo danh] "
