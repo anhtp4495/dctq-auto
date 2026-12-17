@@ -88,6 +88,8 @@ def _handle_observation(
         except Exception as exc:
             log(f"[{account.display_name}] Không vuốt được danh sách thưởng Boss: {exc}")
             return "failed", phase, boss_empty_swipes, boss_guild_main_swipes
+    elif state == "ready_to_claim":
+        log(f"[{account.display_name}] Đã vào màn hình chuẩn bị nhận thưởng Boss.")
     elif state == "claim_button":
         x, y = click_match(device, match)
         boss_empty_swipes = 0
