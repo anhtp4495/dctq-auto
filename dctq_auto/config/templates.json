@@ -1245,8 +1245,8 @@
         "chua_co_chien_thuat": {
           "description": "[Giao tranh] - chưa có [Chiến thuật]",
           "rect": { "top": 938, "left": 1244, "right": 1353, "bottom": 1047},
-          "search_rect":  { "top": 884, "left": 1156, "right": 1427, "bottom": 1071},
-          "threshold": 0.95,
+          "search_rect":  { "top": 873, "left": 1180, "right": 1358, "bottom": 1031},
+          "threshold": 0.80,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
@@ -1674,7 +1674,7 @@
           "description": "[Tranh Bá] - chưa có [Chiến thuật]",
           "rect": { "top": 154, "left": 1107, "right": 1225, "bottom": 268},
           "search_rect":  { "top": 884, "left": 1156, "right": 1427, "bottom": 1071},
-          "threshold": 0.95,
+          "threshold": 0.80,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
