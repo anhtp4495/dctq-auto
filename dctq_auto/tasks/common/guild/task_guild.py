@@ -9,8 +9,22 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
 )
 from dctq_auto.tasks.common.guild import task_close_guild, task_open_guild
-from dctq_auto.tasks.common.guild.polling import create_pollers
-from dctq_auto.tasks.common.guild.running import create_runner
+from dctq_auto.tasks.common.guild.polling import (
+    DailyCheckInPoller,
+    LuckyBagPoller,
+    RationsPoller,
+    KnbPoller,
+    BlessingPoller,
+    BossRewardPoller,
+)
+from dctq_auto.tasks.common.guild.running import (
+    DailyCheckInRunner,
+    LuckyBagRunner,
+    RationsRunner,
+    KnbRunner,
+    BlessingRunner,
+    BossRewardRunner,
+)
 from dctq_auto.tasks.common.guild.running.runner_utils import _build_poller_context
 
 
@@ -23,10 +37,20 @@ _GUILD_STEP_IDS = {
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
 }
 
+_RUNNER_BY_STEP = {
+    _STEP_QUAN_DOAN_BAO_DANH: (DailyCheckInPoller, DailyCheckInRunner),
+    _STEP_QUAN_DOAN_TUI_PHUC: (LuckyBagPoller, LuckyBagRunner),
+    _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO: (RationsPoller, RationsRunner),
+    _STEP_QUAN_DOAN_DONG_GOP_KNB: (KnbPoller, KnbRunner),
+    _STEP_QUAN_DOAN_CAU_VAN: (BlessingPoller, BlessingRunner),
+    _STEP_QUAN_DOAN_NHAN_THUONG_BOSS: (BossRewardPoller, BossRewardRunner),
+}
+
 
 def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
-    """Mở Quân đoàn, chạy Runner tương ứng và đóng màn hình."""
-    if not _GUILD_STEP_IDS.intersection(steps):
+    """Mở Quân đoàn rồi chạy Poller/Runner theo từng step được chọn."""
+    selected_steps = [step for step in _RUNNER_BY_STEP if step in steps]
+    if not selected_steps:
         return steps
 
     context = {
@@ -49,21 +73,22 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             )
             return steps
 
-        for poller in create_pollers(context):
+        for step in selected_steps:
+            poller_type, runner_type = _RUNNER_BY_STEP[step]
+            poller = poller_type()
             poller_context = _build_poller_context(poller, context)
             poller_context["log_poller_lifecycle"] = True
             poller.start(poller_context)
             succeeded = False
             try:
-                runner = create_runner(poller)
-                succeeded = runner.run(context)
+                succeeded = runner_type(poller).run(context)
             except Exception as exc:
                 log(f"[{account.display_name}] [Quân đoàn] [Lỗi: {exc}]")
                 poller.finish(poller_context, "failed", str(exc))
                 continue
 
-            if succeeded and poller.step_id in steps:
-                steps.remove(poller.step_id)
+            if succeeded and step in steps:
+                steps.remove(step)
 
             poller.finish(
                 poller_context,
