@@ -39,11 +39,8 @@ class DailyCheckInRunner:
                 return False
             if observation == "completed":
                 return True
-            if observation.get("transitioned"):
-                continue
 
-            if context["state"] == "exiting":
-                continue
+            context["state"] = observation["state"]
 
             if context["state"] == "check_in":
                 if observation.get("match") is not None:
@@ -53,6 +50,9 @@ class DailyCheckInRunner:
                         f"template đã báo danh tại ({x}, {y})."
                     )
                     context["state"] = "exiting"
+                continue
+
+            if context["state"] == "exiting":
                 continue
 
         log(
