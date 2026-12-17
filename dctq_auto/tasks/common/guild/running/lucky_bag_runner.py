@@ -1,6 +1,6 @@
 """Runner nhận Túi phúc."""
 
-from .runner_utils import _run_lucky_bag_poller
+from .runner_utils import _run_remaining_poller
 
 
 class LuckyBagRunner:
@@ -8,4 +8,4 @@ class LuckyBagRunner:
         self.poller = poller
 
     def run(self, context):
-        return _run_lucky_bag_poller(self.poller, context)
+        return _run_remaining_poller(self.poller, context)
