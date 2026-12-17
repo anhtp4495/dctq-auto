@@ -65,7 +65,13 @@ class BlessingRunner:
                 return False
 
             if context["state"] == "entry":
-                if observation.get("entry_match") is not None:
+                entry_match = observation.get("entry_match")
+                if entry_match is not None:
+                    x, y = click_match(device, entry_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Cầu vận] "
+                        f"Click lối vào Cầu vận tại ({x}, {y})."
+                    )
                     context["state"] = "bless"
                 continue
 
