@@ -85,9 +85,7 @@ def close_knowned_dialog(
         )
 
         if template_name ==_TEMPLATE_MAIN_HOAT_DONG:
-            log(
-                f"[{account.display_name}] Không có hộp thoại nào cả!"
-            )
+            log(f"[{account.display_name}] Đang ở màn hình chính!")
             return True
 
         if template_name in ( _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY, _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT, _TEMPLATE_MAIN_SU_KIEN_THOAT,):
@@ -108,6 +106,9 @@ def close_knowned_dialog(
             f"[{account.display_name}] Đã phát hiện {dialog_name}; "
             f"click đóng màn hình tại ({x}, {y})."
         )
-        break
+        return False
 
-    return False
+    log(
+        f"[{account.display_name}] Không phát hiện hộp thoại nào cả!"
+    )
+    return True
