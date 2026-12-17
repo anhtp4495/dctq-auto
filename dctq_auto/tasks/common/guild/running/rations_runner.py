@@ -1,104 +1,21 @@
 """Runner đóng góp Lương thảo."""
 
+import logging
 import time
 
-from dctq_auto.config.constants import _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH
-from dctq_auto.config.button_positions import ButtonPositions
-from dctq_auto.tasks.common.battle.battle_utils import click_match
-from dctq_auto.tasks.common.guild.polling.rations_poller import (
-    _RUN_TEMPLATES,
-    _CLOSE_TEMPLATES,
+from dctq_auto.config.constants import (
+    _TEMPLATE_QUAN_DOAN_CHUA_DONG_GOP_LUONG_THAO,
+    _TEMPLATE_QUAN_DOAN_DA_DONG_GOP_LUONG_THAO,
+    _TEMPLATE_QUAN_DOAN_LAY_THEM_LUONG_THAO_KNB,
+    _TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH,
+    _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_DONG_GOP_LUONG_THAO,
+    _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
 )
+from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.vision.template_store import get_templates
 
 
-
-
-
 _POLL_TIMEOUT_SECONDS = 60
-
-
-def _observe_poller(poller, context, templates, template_names, state=None):
-    """Tạo context cho Poller và lấy một observation."""
-    poller_context = {
-        "worker": context["worker"],
-        "account": context["account"],
-        "device": context["device"],
-        "log": context["log"],
-        "label": poller.category_key,
-        "process_id": getattr(context["worker"], "_current_process_ids", {}).get(
-            poller.step_id
-        ),
-        "templates": templates,
-        "template_names": template_names,
-    }
-    if state is not None:
-        poller_context["state"] = state
-    return poller.poll(poller_context)
-
-def _handle_observation(observation, context, phase):
-    """Xử lý observation Lương thảo; Poller chỉ nhận diện, Runner thao tác."""
-    state = observation["state"]
-    account = context["account"]
-    log = context["log"]
-
-    if phase == "run":
-        if state == "not_donated":
-            x, y = click_match(context["device"], observation["match"])
-            log(
-                f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-                f"Click nút đóng góp Lương thảo tại ({x}, {y})."
-            )
-            return "contribution_handled"
-        if state == "donated":
-            log(f"[{account.display_name}] Đã xác nhận đóng góp Lương thảo.")
-            return "success"
-        if state == "donation_screen":
-            x, y = ButtonPositions().get("quan_doan.luong_thao", "dong_gop")
-            context["device"].shell(f"input tap {x} {y}")
-            log(
-                f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-                f"Thực hiện đóng góp Lương thảo tại ({x}, {y})."
-            )
-        elif state in {"stop_quickly", "confirm_stop_quickly"}:
-            x, y = click_match(context["device"], observation["match"])
-            label = "nút Dùng nhanh" if state == "stop_quickly" else "nút xác nhận Dùng nhanh"
-            log(
-                f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-                f"Click {label} tại ({x}, {y})."
-            )
-        elif state in {"buy_rations", "close_donation_screen"}:
-            if state == "buy_rations":
-                log(
-                    f"[{account.display_name}] Xuất hiện thông báo lấy thêm "
-                    "Lương thảo bằng KNB; bỏ qua thao tác Dùng nhanh."
-                )
-            return "success"
-        else:
-            log(
-                f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-                f"Chưa nhận diện được trạng thái đóng góp ({state})."
-            )
-        return "continue"
-
-    if state == "guild_main":
-        log(
-            f"[{account.display_name}] Đã xác nhận đóng màn hình đóng góp "
-            "và trở về màn hình chính Quân đoàn."
-        )
-        return "completed"
-    if state == "close_donation_screen":
-        x, y = click_match(context["device"], observation["match"])
-        log(
-            f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-            f"Click nút đóng màn hình đóng góp tại ({x}, {y})."
-        )
-    else:
-        log(
-            f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-            f"Chưa thấy màn hình chính hoặc nút đóng ({state})."
-        )
-    return "continue"
 
 
 class RationsRunner:
@@ -108,41 +25,112 @@ class RationsRunner:
     def run(self, context):
         account = context["account"]
         log = context["log"]
-        phase = "run"
-        contribution_handled = False
-        template_names = _RUN_TEMPLATES
-        templates = get_templates(template_names)
+        worker = context["worker"]
+        device = context["device"]
+        serial = (
+            getattr(device, "_serial", None)
+            or getattr(worker, "_serial", None)
+            or "unknown-device"
+        )
+        poller_logger = logging.getLogger("dctq_auto.guild")
+
+        template_names = (
+            _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
+            _TEMPLATE_QUAN_DOAN_CHUA_DONG_GOP_LUONG_THAO,
+            _TEMPLATE_QUAN_DOAN_DA_DONG_GOP_LUONG_THAO,
+            _TEMPLATE_QUAN_DOAN_LAY_THEM_LUONG_THAO_KNB,
+            _TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH,
+            _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_DONG_GOP_LUONG_THAO,
+        )
+        context["templates"] = get_templates(template_names)
+        context["state"] = "entry"
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
-        while time.monotonic() < deadline:
-            if not context["worker"]._wait_if_paused():
-                log(f"[{account.display_name}] Đóng góp Lương thảo đã dừng theo yêu cầu.")
+        while True:
+            if time.monotonic() >= deadline:
+                poller_logger.log_format(
+                    logging.ERROR,
+                    serial,
+                    account.display_name,
+                    context["label"],
+                    f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
+                )
                 return False
 
-            observation = _observe_poller(self.poller, context, templates, template_names)
+            if not worker._wait_if_paused():
+                log(
+                    f"[{account.display_name}] "
+                    "Đóng góp Lương thảo đã dừng theo yêu cầu."
+                )
+                return False
+
+            observation = self.poller.poll(context)
             if observation is None:
                 return False
 
-            result = _handle_observation(observation, context, phase)
-            if result == "contribution_handled":
-                if not contribution_handled:
-                    contribution_handled = True
-                    template_names = (*_RUN_TEMPLATES, _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH)
-                    templates = get_templates(template_names)
-            elif result == "success":
-                if observation["state"] == "donated":
-                    contribution_handled = True
-                phase = "close"
-                template_names = (
-                    _CLOSE_TEMPLATES if contribution_handled else _CLOSE_TEMPLATES[:-1]
-                )
-                templates = get_templates(template_names)
-            elif result == "completed":
-                log(f"[{account.display_name}] Hoàn tất tác vụ đóng góp Lương thảo.")
-                return True
+            if context["state"] == "entry":
+                if observation.get("entry_match") is not None:
+                    context["state"] = "donate"
+                continue
 
-        log(
-            f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
-            "Quá thời gian polling tối đa 3 phút; giữ nguyên step."
-        )
-        return False
+            if context["state"] == "donate":
+                if observation.get("donated") is not None:
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        "Đã đóng góp Lương thảo; chuyển sang thoát màn hình."
+                    )
+                    context["state"] = "exiting"
+                    continue
+
+                if observation.get("buy_rations") is not None:
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        "Xuất hiện lựa chọn lấy thêm Lương thảo bằng KNB; "
+                        "chuyển sang thoát màn hình."
+                    )
+                    context["state"] = "exiting"
+                    continue
+
+                not_donated = observation.get("not_donated")
+                if not_donated is not None:
+                    x, y = click_match(device, not_donated)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        f"Click trung điểm nút đóng góp tại ({x}, {y})."
+                    )
+
+                confirm_match = observation.get("confirm_stop_quickly")
+                if confirm_match is not None:
+                    x, y = click_match(device, confirm_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        f"Click trung điểm xác nhận Dùng nhanh tại ({x}, {y})."
+                    )
+                continue
+
+            if context["state"] == "exiting":
+                close_match = observation.get("close_donation_screen")
+                if close_match is not None:
+                    x, y = click_match(device, close_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        f"Click trung điểm nút đóng màn hình tại ({x}, {y})."
+                    )
+                    continue
+
+                if observation.get("donated") is not None:
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        "Đã xác nhận đóng góp và hoàn tất thoát màn hình."
+                    )
+                    return True
+
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                    "Không tìm thấy nút đóng hoặc trạng thái đã đóng góp."
+                )
+                return False
+
+            raise ValueError(
+                f"State đóng góp Lương thảo không hợp lệ: {context['state']}"
+            )
