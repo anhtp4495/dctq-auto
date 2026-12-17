@@ -1,5 +1,7 @@
 """Điều phối Poller và Runner thuộc màn hình [Quân đoàn]."""
 
+import logging
+
 from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_BAO_DANH,
     _STEP_QUAN_DOAN_CAU_VAN,
@@ -44,6 +46,14 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
     if not selected_steps:
         return steps
 
+    process_ids = getattr(worker, "_current_process_ids", None) or {}
+    serial = (
+        getattr(device, "_serial", None)
+        or getattr(worker, "_serial", None)
+        or "unknown-device"
+    )
+    poller_logger = logging.getLogger("dctq_auto.guild")
+
     context = {
         "worker": worker,
         "account": account,
@@ -69,14 +79,31 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             poller = poller_type()
             poller_context = _build_poller_context(poller, context)
             poller_context["log_poller_lifecycle"] = True
+            label = poller.category_key
+            poller_context["process_id"] = process_ids.get(step)
             poller.start(poller_context)
             succeeded = False
             try:
                 succeeded = runner_type(poller).run(context)
             except Exception as exc:
+                poller_logger.log_format(
+                    logging.ERROR,
+                    serial,
+                    account.display_name,
+                    label,
+                    f"Kết thúc: failed - {exc}",
+                )
                 log(f"[{account.display_name}] [Quân đoàn] [Lỗi: {exc}]")
                 poller.finish(poller_context, "failed", str(exc))
                 continue
+            else:
+                poller_logger.log_format(
+                    logging.INFO if succeeded else logging.ERROR,
+                    serial,
+                    account.display_name,
+                    label,
+                    f"Kết thúc: {'success' if succeeded else 'failed'}",
+                )
 
             if succeeded and step in steps:
                 steps.remove(step)
