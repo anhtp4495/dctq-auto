@@ -17,6 +17,7 @@ from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 60
+MAX_DONATE = 6
 
 
 class KnbRunner:
@@ -45,6 +46,7 @@ class KnbRunner:
         )
         context["templates"] = get_templates(template_names)
         context["state"] = "entry"
+        donate_count = 0
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
         while True:
@@ -83,10 +85,14 @@ class KnbRunner:
                 donate_match = observation.get("donate")
                 if donate_match is not None:
                     x, y = click_match(device, donate_match)
+                    donate_count += 1
                     log(
                         f"[{account.display_name}] [Quân đoàn] [KNB] "
-                        f"Click trung điểm nút đóng góp tại ({x}, {y})."
+                        f"Click trung điểm nút đóng góp tại ({x}, {y}); "
+                        f"lần {donate_count}/{MAX_DONATE}."
                     )
+                    if donate_count >= MAX_DONATE:
+                        context["state"] = "exiting"
                 continue
 
             if context["state"] == "exiting":
