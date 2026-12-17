@@ -62,3 +62,4 @@ class DailyCheckInRunner:
                         f"[{account.display_name}] Click trung điểm search_rect "
                         f"template chưa báo danh tại ({x}, {y})."
                     )
+                    )
