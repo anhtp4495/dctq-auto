@@ -109,7 +109,6 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
                 f"Kết thúc: failed - {exc}",
             )
             log(f"[{account.display_name}] [Quân đoàn] [Lỗi: {exc}]")
-            poller.finish(poller_context, "failed", str(exc))
             continue
         else:
             poller_logger.log_format(
@@ -123,10 +122,5 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
         if succeeded and step in steps:
             steps.remove(step)
 
-        poller.finish(
-            poller_context,
-            "success" if succeeded else "failed",
-            "" if succeeded else "Tác vụ Quân đoàn không hoàn tất",
-        )
 
     return steps
