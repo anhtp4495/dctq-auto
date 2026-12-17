@@ -1,7 +1,5 @@
 """Các hàm dùng chung cho Guild Runner."""
 
-from dctq_auto.tasks.common.poller import BasePoller
-
 _POLL_TIMEOUT_SECONDS = 60
 
 
