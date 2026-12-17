@@ -63,6 +63,7 @@ class BossRewardRunner:
                     f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
                 )
                 context["state"] = "exiting"
+                deadline = float("inf")
                 continue
 
             if not worker._wait_if_paused():
