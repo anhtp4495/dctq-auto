@@ -7,6 +7,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC,
     _TEMPLATE_QUAN_DOAN_CHUA_NHAN_TUI_PHUC,
+    _TEMPLATE_QUAN_DOAN_DA_NHAN_TUI_PHUC,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
@@ -39,6 +40,7 @@ class LuckyBagRunner:
         template_names = (
             _TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC,
             _TEMPLATE_QUAN_DOAN_CHUA_NHAN_TUI_PHUC,
+            _TEMPLATE_QUAN_DOAN_DA_NHAN_TUI_PHUC,
             _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
             _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
             _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
@@ -79,12 +81,12 @@ class LuckyBagRunner:
                     context["state"] = "receive_knb"
                     continue
 
-                not_received = observation.get("not_received")
-                if not_received is not None:
-                    x, y = click_match(device, not_received)
+                entry_luckybag = observation.get("not_received") or observation.get("received")
+                if entry_luckybag is not None:
+                    x, y = click_match(device, entry_luckybag)
                     log(
                         f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-                        f"Click trung điểm Túi phúc chưa nhận tại ({x}, {y})."
+                        f"Click trung điểm lối vào Túi phúc tại ({x}, {y})."
                     )
                 continue
 

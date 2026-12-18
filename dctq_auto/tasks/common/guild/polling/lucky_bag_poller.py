@@ -5,6 +5,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC,
     _TEMPLATE_QUAN_DOAN_CHUA_NHAN_TUI_PHUC,
+    _TEMPLATE_QUAN_DOAN_DA_NHAN_TUI_PHUC,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
@@ -28,6 +29,7 @@ class LuckyBagPoller(BasePoller):
             "entry": (
                 (_TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC, "receive_screen"),
                 (_TEMPLATE_QUAN_DOAN_CHUA_NHAN_TUI_PHUC, "not_received"),
+                (_TEMPLATE_QUAN_DOAN_DA_NHAN_TUI_PHUC, "received"),
             ),
             "receive_knb": (
                 (_TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB, "tui_phuc_knb"),
