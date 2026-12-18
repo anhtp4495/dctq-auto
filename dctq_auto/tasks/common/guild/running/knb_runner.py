@@ -118,6 +118,8 @@ class KnbRunner:
             if context["state"] == "exiting":
                 close_match = observation.get("close_donation_screen")
                 if close_match is None:
+                    self.poller.finish(context, "success", "Đã hoàn thành")
+                    log(f"[{account.display_name}] [Quân đoàn] [KNB] đóng góp hoàn tất.")
                     return True
 
                 x, y = click_match(device, close_match)

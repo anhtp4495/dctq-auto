@@ -155,6 +155,7 @@ class BossRewardRunner:
                     )
                     continue
 
+                self.poller.finish(context, "success", "Đã hoàn thành")
                 log(
                     f"[{account.display_name}] [Quân đoàn] [Boss] "
                     "Đã thoát các màn hình nhận thưởng Boss."

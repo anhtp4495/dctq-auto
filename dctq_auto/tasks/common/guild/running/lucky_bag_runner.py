@@ -127,6 +127,7 @@ class LuckyBagRunner:
 
             if state == "exiting":
                 if observation.get("guild_main") is not None:
+                    self.poller.finish(context, "success", "Đã hoàn thành")
                     log(
                         f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
                         "Đã trở về màn hình chính Quân đoàn."

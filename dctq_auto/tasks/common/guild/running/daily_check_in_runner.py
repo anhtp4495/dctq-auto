@@ -39,6 +39,7 @@ class DailyCheckInRunner:
 
         while True:
             if context["state"] == "exiting":
+                self.poller.finish(context, "success", "Đã hoàn thành")
                 return True
 
             if time.monotonic() >= deadline:

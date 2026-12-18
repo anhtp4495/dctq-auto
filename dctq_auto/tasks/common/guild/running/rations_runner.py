@@ -132,6 +132,7 @@ class RationsRunner:
                     continue
 
                 if observation.get("donated") is not None:
+                    self.poller.finish(context, "success", "Đã hoàn thành")
                     log(
                         f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
                         "Đã xác nhận đóng góp và hoàn tất thoát màn hình."

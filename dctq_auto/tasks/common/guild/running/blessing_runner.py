@@ -106,6 +106,7 @@ class BlessingRunner:
                     )
                     continue
 
+                self.poller.finish(context, "success", "Đã hoàn thành")
                 log(
                     f"[{account.display_name}] [Quân đoàn] [Cầu vận] "
                     "Đã thoát màn hình Cầu vận."
