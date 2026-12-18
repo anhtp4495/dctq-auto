@@ -17,7 +17,7 @@ from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 60
-MAX_DONATE = 6
+MAX_DONATE = 3
 
 
 class KnbRunner:
@@ -58,7 +58,9 @@ class KnbRunner:
                     context["label"],
                     f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
                 )
-                return False
+                context["state"] = "exiting"
+                deadline = float("inf")
+                continue
 
             if not worker._wait_if_paused():
                 log(f"[{account.display_name}] Đóng góp KNB đã dừng theo yêu cầu.")
@@ -86,15 +88,31 @@ class KnbRunner:
                     context["state"] = "exiting"
                     continue
 
-                donate_match = observation.get("donate")
-                if donate_match is not None:
-                    x, y = click_match(device, donate_match)
+                entry_donate = observation.get("entry_donate")
+                if entry_donate is not None:
+                    x, y = click_match(device, entry_donate)
                     donate_count += 1
                     log(
                         f"[{account.display_name}] [Quân đoàn] [KNB] "
                         f"Click trung điểm nút đóng góp tại ({x}, {y}); "
                         f"lần {donate_count}/{MAX_DONATE}."
                     )
+                    continue
+
+                donate_match = observation.get("donate")
+                if donate_match is not None:
+                    x, y = click_match(device, donate_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [KNB] "
+                        f"Click trung điểm nút xác nhận tại ({x}, {y}); "
+                        f"lần {donate_count}/{MAX_DONATE}."
+                    )
+                    continue
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [KNB] "
+                    f"Số KNB yêu cầu vượt quá 10, 20; chuyển sang state exiting."
+                )
+                context["state"] = "exiting"
                 continue
 
             if context["state"] == "exiting":

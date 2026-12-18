@@ -797,6 +797,13 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "dong_gop": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - Đóng góp ",
+          "rect": { "top": 758, "left": 1020, "right": 1060, "bottom": 809},
+          "search_rect": { "top": 733, "left": 829, "right": 1080, "bottom": 838},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "dung_nhanh": {
           "description": "[Quân Đoàn] - [Lương Thảo] - [Dùng nhanh]",
           "rect": { "top": 410, "left": 796, "right": 1094, "bottom": 476},

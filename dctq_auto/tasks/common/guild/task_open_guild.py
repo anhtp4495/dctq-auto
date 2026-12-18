@@ -16,7 +16,7 @@ from dctq_auto.vision.template_store import get_templates
 
 
 # Số lần tối đa xác định game đã tải thành công
-_MAX_TRY_DETECT_MAIN_SCREEN = 3
+_MAX_TRY_DETECT_MAIN_SCREEN = 10
 
 def open_guild(
     self, account, device, ocr_client, log, screenshot=None, current_try: int = 1

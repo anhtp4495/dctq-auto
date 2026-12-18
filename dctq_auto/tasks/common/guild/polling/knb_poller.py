@@ -57,25 +57,15 @@ class KnbPoller(BasePoller):
             if insufficient_conditions is not None:
                 return {"insufficient_conditions": insufficient_conditions}
 
-            for template_name in (
-                _TEMPLATE_QUAN_DOAN_DONG_GOP_10_KNB,
-                _TEMPLATE_QUAN_DOAN_DONG_GOP_20_KNB,
-                _TEMPLATE_QUAN_DOAN_DONG_GOP_KNB,
-            ):
-                template = context["templates"].get(template_name)
-                if template is None:
-                    raise ValueError(f"Thiếu template {template_name}")
+            template_10knb = context["templates"].get(_TEMPLATE_QUAN_DOAN_DONG_GOP_10_KNB)
+            template_20knb = context["templates"].get(_TEMPLATE_QUAN_DOAN_DONG_GOP_20_KNB)
+            donate_match = match(screen, template_10knb, account=context["account"], log=context["log"]) or match(screen, template_20knb, account=context["account"], log=context["log"])
+            if donate_match is not None:
+                return {"donate": donate_match}
 
-                donate_match = match(
-                    screen,
-                    template,
-                    account=context["account"],
-                    log=context["log"],
-                )
-                if donate_match is not None:
-                    return {"donate": donate_match}
+            template_entry_donate = context["templates"].get(_TEMPLATE_QUAN_DOAN_DONG_GOP_KNB)
+            return {"entry_donate": match(screen, template_entry_donate, account=context["account"], log=context["log"])}
 
-            return {"donate": None}
 
         if state == "exiting":
             template = context["templates"].get(

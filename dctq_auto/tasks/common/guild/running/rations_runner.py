@@ -8,6 +8,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_DA_DONG_GOP_LUONG_THAO,
     _TEMPLATE_QUAN_DOAN_LAY_THEM_LUONG_THAO_KNB,
     _TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH,
+    _TEMPLATE_QUAN_DOAN_LUONG_THAO_DONG_GOP,
     _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_DONG_GOP_LUONG_THAO,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
 )
@@ -40,6 +41,7 @@ class RationsRunner:
             _TEMPLATE_QUAN_DOAN_DA_DONG_GOP_LUONG_THAO,
             _TEMPLATE_QUAN_DOAN_LAY_THEM_LUONG_THAO_KNB,
             _TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH,
+            _TEMPLATE_QUAN_DOAN_LUONG_THAO_DONG_GOP,
             _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_DONG_GOP_LUONG_THAO,
         )
         context["templates"] = get_templates(template_names)
@@ -88,6 +90,16 @@ class RationsRunner:
                         f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
                         "Xuất hiện lựa chọn lấy thêm Lương thảo bằng KNB; "
                         "chuyển sang thoát màn hình."
+                    )
+                    context["state"] = "exiting"
+                    continue
+
+                donate = observation.get("donate")
+                if donate is not None:
+                    x, y = click_match(device, donate)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        f"Click trung điểm xác nhận Đóng góp tại ({x}, {y})."
                     )
                     context["state"] = "exiting"
                     continue

@@ -6,6 +6,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_DA_DONG_GOP_LUONG_THAO,
     _TEMPLATE_QUAN_DOAN_LAY_THEM_LUONG_THAO_KNB,
     _TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH,
+    _TEMPLATE_QUAN_DOAN_LUONG_THAO_DONG_GOP,
     _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_DONG_GOP_LUONG_THAO,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
 )
@@ -42,6 +43,7 @@ class RationsPoller(BasePoller):
             for template_name, result_key in (
                 (_TEMPLATE_QUAN_DOAN_CHUA_DONG_GOP_LUONG_THAO, "not_donated"),
                 (_TEMPLATE_QUAN_DOAN_DA_DONG_GOP_LUONG_THAO, "donated"),
+                (_TEMPLATE_QUAN_DOAN_LUONG_THAO_DONG_GOP, "donate"),
                 (_TEMPLATE_QUAN_DOAN_LAY_THEM_LUONG_THAO_KNB, "buy_rations"),
                 (_TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH, "confirm_stop_quickly"),
             ):
