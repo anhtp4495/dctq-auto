@@ -295,6 +295,9 @@ _TEMPLATE_QUAN_DOAN_DONG_GOP_20_KNB = "quan_doan.knb/quan_doan_dong_gop_20_knb"
 _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_GOP_KNB = "quan_doan.knb/quan_doan_dong_man_hinh_gop_knb"
 
 # Template dùng bên trong màn hình nhận túi phúc.
+_TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG = "quan_doan.tui_phuc/tui_phuc_tuong"
+_TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH = "quan_doan.tui_phuc/tui_phuc_truong_thanh"
+_TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB = "quan_doan.tui_phuc/tui_phuc_knb"
 _TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC = "quan_doan.tui_phuc/man_hinh_nhan_tui_phuc"
 _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET = "quan_doan.tui_phuc/chi_tiet"
 
