@@ -59,6 +59,22 @@ class RationsPoller(BasePoller):
 
             return template_matches
 
+        if state == "post_donate":
+            screen = screen_bgr(context["device"])
+            confirm_stop_quickly = context["templates"].get(
+                _TEMPLATE_QUAN_DOAN_XAC_NHAN_DUNG_NHANH
+            )
+
+            confirm_stop_quickly_match = match(
+                screen,
+                confirm_stop_quickly,
+                account=context["account"],
+                log=context["log"],
+            )
+            return {
+                "confirm_stop_quickly": confirm_stop_quickly_match,
+            }
+
         if state == "exiting":
             screen = screen_bgr(context["device"])
             close_template = context["templates"].get(

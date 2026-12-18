@@ -101,7 +101,7 @@ class RationsRunner:
                         f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
                         f"Click trung điểm xác nhận Đóng góp tại ({x}, {y})."
                     )
-                    context["state"] = "exiting"
+                    context["state"] = "post_donate"
                     continue
 
                 not_donated = observation.get("not_donated")
@@ -119,6 +119,18 @@ class RationsRunner:
                         f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
                         f"Click trung điểm xác nhận Dùng nhanh tại ({x}, {y})."
                     )
+                continue
+
+            if context["state"] == "post_donate":
+                confirm_match = observation.get("confirm_stop_quickly")
+                if confirm_match is not None:
+                    x, y = click_match(device, confirm_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Lương thảo] "
+                        f"Click trung điểm xác nhận Dùng nhanh tại ({x}, {y})."
+                    )
+                    continue
+                context["state"] = "exiting"
                 continue
 
             if context["state"] == "exiting":
