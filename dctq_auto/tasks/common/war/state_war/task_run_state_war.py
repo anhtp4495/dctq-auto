@@ -272,11 +272,8 @@ def run(worker, account, device, log) -> bool:
 
             if selected == _TEMPLATE_QUOC_CHIEN_XUAT_CHIEN:
                 pre_scouting_0_try_count = 0
-                x, y = click_match(device, matches[selected])
-                log(
-                    f"[{account.display_name}] Nhận diện xuất chiến; "
-                    f"đã click trung điểm ({x}, {y}); chuyển sang state battle."
-                )
+                #x, y = click_match(device, matches[selected])
+                log(f"[{account.display_name}] Nhận diện [Quốc chiến] Xuất chiến; chuyển sang state battle.")
                 state = "battle"
                 context["state"] = state
                 state_started_at = time.monotonic()
