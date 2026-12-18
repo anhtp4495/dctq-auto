@@ -1,49 +1,23 @@
-"""Runner nhận Túi phúc."""
+"""Runner nhận Túi phúc Quân đoàn."""
 
+import logging
 import time
 
 from dctq_auto.config.constants import (
-    _STEP_QUAN_DOAN_TUI_PHUC,
     _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
+    _TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC,
+    _TEMPLATE_QUAN_DOAN_CHUA_NHAN_TUI_PHUC,
+    _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
+    _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
+    _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
+    _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET,
+    _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC,
 )
-from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.tasks.common.battle.battle_utils import click_match
 from dctq_auto.vision.template_store import get_templates
 
 
-
-
-
 _POLL_TIMEOUT_SECONDS = 60
-
-
-def _observe_poller(poller, context, templates, template_names, state=None):
-    """Tạo context cho Poller và lấy một observation."""
-    poller_context = {
-        "worker": context["worker"],
-        "account": context["account"],
-        "device": context["device"],
-        "log": context["log"],
-        "label": poller.category_key,
-        "process_id": getattr(context["worker"], "_current_process_ids", {}).get(
-            poller.step_id
-        ),
-        "templates": templates,
-        "template_names": template_names,
-    }
-    if state is not None:
-        poller_context["state"] = state
-    return poller.poll(poller_context)
-
-def _update_process_info(context, current):
-    """Cập nhật tiến độ nhận Túi phúc theo ba lượt nhận."""
-    worker = context["worker"]
-    process_id = getattr(worker, "_current_process_ids", {}).get(
-        _STEP_QUAN_DOAN_TUI_PHUC
-    )
-    if process_id is None:
-        return
-    worker.UpdateProcessInfo(process_id=process_id, current=min(current, 3), total=3)
 
 
 class LuckyBagRunner:
@@ -53,80 +27,118 @@ class LuckyBagRunner:
     def run(self, context):
         account = context["account"]
         log = context["log"]
-        state_by_template = self.poller.state_by_template
-        template_names = tuple(
-            name for name in state_by_template
-            if state_by_template[name] != "guild_main"
-        ) + tuple(
-            name for name in state_by_template
-            if state_by_template[name] == "guild_main"
+        worker = context["worker"]
+        device = context["device"]
+        serial = (
+            getattr(device, "_serial", None)
+            or getattr(worker, "_serial", None)
+            or "unknown-device"
         )
-        templates = get_templates(template_names)
-        deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
-        lucky_positions = [
-            ButtonPositions().get("quan_doan.tui_phuc", "tuong"),
-            ButtonPositions().get("quan_doan.tui_phuc", "truong_thanh"),
-            ButtonPositions().get("quan_doan.tui_phuc", "knb"),
-        ]
-        lucky_closed = False
+        poller_logger = logging.getLogger("dctq_auto.guild")
 
-        while time.monotonic() < deadline:
-            if not context["worker"]._wait_if_paused():
-                log(f"[{account.display_name}] Tác vụ Túi phúc đã dừng theo yêu cầu.")
+        template_names = (
+            _TEMPLATE_QUAN_DOAN_MAN_HINH_NHAN_TUI_PHUC,
+            _TEMPLATE_QUAN_DOAN_CHUA_NHAN_TUI_PHUC,
+            _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
+            _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
+            _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
+            _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET,
+            _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC,
+            _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
+        )
+        context["templates"] = get_templates(template_names)
+        context["state"] = "entry"
+        deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
+
+        while True:
+            if time.monotonic() >= deadline:
+                poller_logger.log_format(
+                    logging.ERROR,
+                    serial,
+                    account.display_name,
+                    context["label"],
+                    f"Kết thúc: failed - quá thời gian polling {_POLL_TIMEOUT_SECONDS} giây",
+                )
+                context["state"] = "exiting"
+                deadline = float("inf")
+                continue
+
+            if not worker._wait_if_paused():
+                log(f"[{account.display_name}] Túi phúc đã dừng theo yêu cầu.")
                 return False
 
-            observation = _observe_poller(self.poller, context, templates, template_names)
+            observation = self.poller.poll(context)
             if observation is None:
                 return False
 
-            state = observation["state"]
-            match = observation.get("match")
-            if state in {"already_received", "not_received"}:
-                x, y = click_match(context["device"], match)
-                log(f"[{account.display_name}] Mở Túi phúc tại ({x}, {y}).")
-            elif state == "detail":
-                try:
-                    x, y = ButtonPositions().get("quan_doan.tui_phuc", "dong_man_hinh")
-                    context["device"].shell(f"input tap {x} {y}")
-                    log(f"[{account.display_name}] Đóng chi tiết Túi phúc tại ({x}, {y}).")
-                except Exception as exc:
-                    log(f"[{account.display_name}] Không đóng được chi tiết Túi phúc: {exc}")
-                    return False
-            elif state == "receive_screen":
-                if lucky_positions:
-                    x, y = lucky_positions.pop(0)
-                    try:
-                        context["device"].shell(f"input tap {x} {y}")
-                        _update_process_info(context, 3 - len(lucky_positions))
-                        log(
-                            f"[{account.display_name}] Nhận Túi phúc "
-                            f"({3 - len(lucky_positions)}/3) tại ({x}, {y})."
-                        )
-                    except Exception as exc:
-                        log(f"[{account.display_name}] Không nhận được Túi phúc: {exc}")
-                        return False
-                else:
-                    try:
-                        x, y = ButtonPositions().get("quan_doan.tui_phuc", "dong_man_hinh")
-                        context["device"].shell(f"input tap {x} {y}")
-                        lucky_closed = True
-                        template_names = tuple(
-                            name for name in state_by_template
-                            if state_by_template[name] == "guild_main"
-                        )
-                        templates = get_templates(template_names)
-                        log(
-                            f"[{account.display_name}] Đóng màn hình nhận Túi phúc "
-                            f"tại ({x}, {y}); chờ màn hình chính Quân đoàn."
-                        )
-                    except Exception as exc:
-                        log(f"[{account.display_name}] Không đóng được màn hình Túi phúc: {exc}")
-                        return False
-            elif state == "guild_main" and lucky_closed:
-                return True
+            state = context["state"]
 
-        log(
-            f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-            "Quá thời gian polling tối đa 3 phút; giữ nguyên step."
-        )
-        return False
+            if state == "entry":
+                receive_screen = observation.get("receive_screen")
+                if receive_screen is not None:
+                    context["state"] = "receive_knb"
+                    continue
+
+                not_received = observation.get("not_received")
+                if not_received is not None:
+                    x, y = click_match(device, not_received)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        f"Click trung điểm Túi phúc chưa nhận tại ({x}, {y})."
+                    )
+                continue
+
+            if state in {"receive_knb", "receive_weapon", "receive_champion"}:
+                receive_key_by_state = {
+                    "receive_knb": ("tui_phuc_knb", "receive_weapon"),
+                    "receive_weapon": ("tui_phuc_truong_thanh", "receive_champion"),
+                    "receive_champion": ("tui_phuc_tuong", "exiting"),
+                }
+                receive_key, next_state = receive_key_by_state[state]
+                receive_match = observation.get(receive_key)
+                if receive_match is not None:
+                    x, y = click_match(device, receive_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        f"Click nhận {receive_key} tại ({x}, {y})."
+                    )
+                    context["state"] = next_state
+                    continue
+
+                detail_match = observation.get("chi_tiet")
+                if detail_match is not None:
+                    x, y = click_match(device, detail_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        f"Click trung điểm Chi tiết tại ({x}, {y})."
+                    )
+                    continue
+
+                close_match = observation.get("dong_man_hinh_tui_phuc")
+                if close_match is not None:
+                    x, y = click_match(device, close_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        f"Click trung điểm đóng màn hình Túi phúc tại ({x}, {y})."
+                    )
+                continue
+
+            if state == "exiting":
+                if observation.get("guild_main") is not None:
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        "Đã trở về màn hình chính Quân đoàn."
+                    )
+                    return True
+
+                close_match = observation.get("dong_man_hinh_tui_phuc")
+                if close_match is not None:
+                    x, y = click_match(device, close_match)
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        f"Click trung điểm đóng màn hình Túi phúc tại ({x}, {y})."
+                    )
+                    continue
+                continue
+
+            raise ValueError(f"State Túi phúc không hợp lệ: {state}")
