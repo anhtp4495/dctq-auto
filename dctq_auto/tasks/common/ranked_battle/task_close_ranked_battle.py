@@ -59,7 +59,7 @@ def run(self, account, device, ocr_client, log, current_try=1) -> bool:
             _TEMPLATE_QUAN_SU_TRANH_BA_TIM_DOI_THU,
             _TEMPLATE_QUAN_SU_TRANH_BA_XUAT_CHIEN,
         ):
-            x, y = positions.get("quan_su.tranh_ba", "dong_man_hanh")
+            x, y = positions.get("quan_su.tranh_ba", "dong_man_hinh")
             device.shell(f"input tap {x} {y}")
             log(f"[{account.display_name}] Đóng giao diện Tranh Bá tại ({x}, {y}).")
             time.sleep(1)
