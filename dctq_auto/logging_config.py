@@ -7,6 +7,8 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 TRACE_LEVEL = 5
+_LOG_MAX_BYTES = 50 * 1024 * 1024
+_LOG_BACKUP_COUNT = 1
 logging.addLevelName(TRACE_LEVEL, "TRACE")
 logging.addLevelName(logging.WARNING, "WARN")
 logging.addLevelName(logging.ERROR, "ERRO")
@@ -44,21 +46,6 @@ if not hasattr(logging.Logger, "log_format"):
     logging.Logger.log_format = _log_format
 
 
-class _TruncatingRotatingFileHandler(RotatingFileHandler):
-    """Clear the active log when it reaches its size limit, without backups."""
-
-    def doRollover(self) -> None:
-        if self.stream:
-            self.stream.close()
-            self.stream = None
-
-        with open(self.baseFilename, "w", encoding=self.encoding):
-            pass
-
-        if not self.delay:
-            self.stream = self._open()
-
-
 def configure_logging(log_dir: str | Path, level: str | int = "info") -> Path:
     """Configure a size-limited UTF-8 log file and remove all console handlers."""
     if isinstance(level, str):
@@ -83,10 +70,10 @@ def configure_logging(log_dir: str | Path, level: str | int = "info") -> Path:
             pass
 
     root.setLevel(level)
-    file_handler = _TruncatingRotatingFileHandler(
+    file_handler = RotatingFileHandler(
         log_path,
-        maxBytes=50 * 1024 * 1024,
-        backupCount=0,
+        maxBytes=_LOG_MAX_BYTES,
+        backupCount=_LOG_BACKUP_COUNT,
         encoding="utf-8",
         delay=True,
     )
