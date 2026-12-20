@@ -6,11 +6,14 @@ from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
 from dctq_auto.tasks.common.battle.battle_utils import screen_bgr
 
 
+_MAX_TRIES = 60
+
+
 def run(self, account, device, ocr_client, log) -> bool:
     """Chờ close_knowned_dialog đóng xong các dialog đã biết."""
     log(f"[{account.display_name}] Bắt đầu đóng màn hình Tranh Bá.")
 
-    while True:
+    for current_try in range(1, _MAX_TRIES + 1):
         if not self._wait_if_paused():
             log(f"[{account.display_name}] Đã dừng khi đang đóng Tranh Bá.")
             return False
@@ -30,4 +33,11 @@ def run(self, account, device, ocr_client, log) -> bool:
             log(f"[{account.display_name}] Đã đóng xong các dialog Tranh Bá.")
             return True
 
-        time.sleep(1)
+        if current_try < _MAX_TRIES:
+            time.sleep(1)
+
+    log(
+        f"[{account.display_name}] Đóng Tranh Bá thất bại: "
+        f"quá {_MAX_TRIES} lần kiểm tra."
+    )
+    return False
