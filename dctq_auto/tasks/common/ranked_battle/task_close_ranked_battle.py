@@ -5,16 +5,15 @@ import time
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
     _TEMPLATE_MAIN_QUAN_SU,
-    _TEMPLATE_QUAN_SU_TRANH_BA_HOI_THANH,
     _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO,
     _TEMPLATE_QUAN_SU_TRANH_BA_TIM_DOI_THU,
     _TEMPLATE_QUAN_SU_TRANH_BA_XUAT_CHIEN,
 )
 from dctq_auto.vision.template_store import get_templates
+from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
 from dctq_auto.tasks.common.battle.battle_utils import click_match, match, screen_bgr
 
 _CLOSE_TEMPLATES = (
-    _TEMPLATE_QUAN_SU_TRANH_BA_HOI_THANH,
     _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO,
     _TEMPLATE_MAIN_QUAN_SU,
     _TEMPLATE_QUAN_SU_TRANH_BA_TIM_DOI_THU,
@@ -40,6 +39,12 @@ def run(self, account, device, ocr_client, log, current_try=1) -> bool:
     except Exception as exc:
         log(f"[{account.display_name}] Không chụp được màn hình để đóng Tranh Bá: {exc}")
         return False
+
+    if not close_knowned_dialog(
+        self, account, device, ocr_client, log, screen_bgr=screen
+    ):
+        time.sleep(1)
+        return run(self, account, device, ocr_client, log, current_try + 1)
 
     positions = ButtonPositions()
     for name in _CLOSE_TEMPLATES:
