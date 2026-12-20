@@ -81,51 +81,25 @@ class LuckyBagRunner:
                     context["state"] = "receive_knb"
                     continue
 
-                entry_luckybag = observation.get("not_received") or observation.get("received")
-                if entry_luckybag is not None:
-                    x, y = click_match(device, entry_luckybag)
+                entry_match = observation.get("not_received") or observation.get("received")
+                if entry_match is not None:
+                    x, y = click_match(device, entry_match)
                     log(
                         f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
                         f"Click trung điểm lối vào Túi phúc tại ({x}, {y})."
                     )
                 continue
 
-            if state in {"receive_knb", "receive_weapon", "receive_champion"}:
-                receive_key_by_state = {
-                    "receive_knb": ("tui_phuc_knb", "receive_weapon"),
-                    "receive_weapon": ("tui_phuc_truong_thanh", "receive_champion"),
-                    "receive_champion": ("tui_phuc_tuong", "exiting"),
-                }
-                receive_key, next_state = receive_key_by_state[state]
-                receive_match = observation.get(receive_key)
-                if receive_match is not None:
-                    x, y = click_match(device, receive_match)
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-                        f"Click nhận {receive_key} tại ({x}, {y})."
-                    )
-                    context["state"] = next_state
-                    continue
-
-                detail_match = observation.get("chi_tiet")
-                if detail_match is not None:
-                    x, y = click_match(device, detail_match)
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-                        f"Click trung điểm Chi tiết tại ({x}, {y})."
-                    )
-                    continue
-
-                close_match = observation.get("dong_man_hinh_tui_phuc")
-                if close_match is not None:
-                    x, y = click_match(device, close_match)
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-                        f"Click trung điểm đóng màn hình Túi phúc tại ({x}, {y})."
-                    )
-                continue
-
-            if state == "exiting":
+            if state == "receive_knb":
+                receive_match = observation.get("tui_phuc_knb")
+                next_state = "receive_weapon"
+            elif state == "receive_weapon":
+                receive_match = observation.get("tui_phuc_truong_thanh")
+                next_state = "receive_champion"
+            elif state == "receive_champion":
+                receive_match = observation.get("tui_phuc_tuong")
+                next_state = "exiting"
+            elif state == "exiting":
                 if observation.get("guild_main") is not None:
                     self.poller.finish(context, "success", "Đã hoàn thành")
                     log(
@@ -143,5 +117,31 @@ class LuckyBagRunner:
                     )
                     continue
                 continue
+            else:
+                raise ValueError(f"State Túi phúc không hợp lệ: {state}")
 
-            raise ValueError(f"State Túi phúc không hợp lệ: {state}")
+            if receive_match is not None:
+                x, y = click_match(device, receive_match)
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                    f"Click nhận tại ({x}, {y})."
+                )
+                context["state"] = next_state
+                continue
+
+            detail_match = observation.get("chi_tiet")
+            if detail_match is not None:
+                x, y = click_match(device, detail_match)
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                    f"Click trung điểm Chi tiết tại ({x}, {y})."
+                )
+                continue
+
+            close_match = observation.get("dong_man_hinh_tui_phuc")
+            if close_match is not None:
+                x, y = click_match(device, close_match)
+                log(
+                    f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                    f"Click trung điểm đóng màn hình Túi phúc tại ({x}, {y})."
+                )
