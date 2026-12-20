@@ -98,14 +98,6 @@ class LuckyBagRunner:
                 receive_match = observation.get("tui_phuc_tuong")
                 next_state = "exiting"
             elif state == "exiting":
-                if observation.get("guild_main") is not None:
-                    self.poller.finish(context, "success", "Đã hoàn thành")
-                    log(
-                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-                        "Đã trở về màn hình chính Quân đoàn."
-                    )
-                    return True
-
                 close_match = observation.get("dong_man_hinh_tui_phuc")
                 if close_match is not None:
                     x, y = click_match(device, close_match)
@@ -114,6 +106,15 @@ class LuckyBagRunner:
                         f"Click trung điểm đóng màn hình Túi phúc tại ({x}, {y})."
                     )
                     continue
+                    
+                if observation.get("guild_main") is not None:
+                    self.poller.finish(context, "success", "Đã hoàn thành")
+                    log(
+                        f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
+                        "Đã trở về màn hình chính Quân đoàn."
+                    )
+                    return True
+
                 continue
             else:
                 raise ValueError(f"State Túi phúc không hợp lệ: {state}")
