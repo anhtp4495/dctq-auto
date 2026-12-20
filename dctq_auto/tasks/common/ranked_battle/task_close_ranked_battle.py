@@ -51,11 +51,6 @@ def run(self, account, device, ocr_client, log, current_try=1) -> bool:
         found = match(screen, templates.get(name), account=account, log=log)
         if found is None:
             continue
-        if name == _TEMPLATE_QUAN_SU_TRANH_BA_HOI_THANH:
-            x, y = click_match(device, found)
-            log(f"[{account.display_name}] Click Hồi thành Tranh Bá tại ({x}, {y}).")
-            time.sleep(1)
-            return run(self, account, device, ocr_client, log, current_try + 1)
         if name == _TEMPLATE_MAIN_QUAN_SU:
             log(f"[{account.display_name}] Đã trở về màn hình chính Quân Sự.")
             return True
