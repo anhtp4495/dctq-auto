@@ -112,12 +112,13 @@ def run(self, account, device, ocr_client, log, current_try=1) -> bool:
                 or self._config.get("mua_luot_knb")
             ):
                 x, y = positions.get("quan_su.tranh_ba", "xac_nhan_mua_the_luc")
-                action = "xác nhận mua thể lực bằng KNB"
+                device.shell(f"input tap {x} {y}")
+                log(f"[{account.display_name}] Phát hiện hộp thoại mua thể lực; xác nhận mua thể lực bằng KNB tại ({x}, {y}).")
             else:
                 x, y = positions.get("quan_su.tranh_ba", "huy_mua_the_luc")
-                action = "hủy mua thể lực"
-            device.shell(f"input tap {x} {y}")
-            log(f"[{account.display_name}] Phát hiện hộp thoại mua thể lực; {action} tại ({x}, {y}).")
+                log(f"[{account.display_name}] Phát hiện hộp thoại mua thể lực; hủy mua thể lực tại ({x}, {y}). Kết thúc chiến đấu.")
+                device.shell(f"input tap {x} {y}")
+                return True
         elif name == _TEMPLATE_QUAN_SU_TRANH_BA_TIM_DOI_THU:
             x, y = click_match(device, found)
             log(f"[{account.display_name}] Click Tìm đối thủ Tranh Bá tại ({x}, {y}).")
