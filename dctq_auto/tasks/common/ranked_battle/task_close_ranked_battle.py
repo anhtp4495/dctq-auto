@@ -5,9 +5,7 @@ import time
 from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
 from dctq_auto.tasks.common.battle.battle_utils import screen_bgr
 
-
-_MAX_TRIES = 60
-
+_MAX_TRIES = 6
 
 def run(self, account, device, ocr_client, log) -> bool:
     """Chờ close_knowned_dialog đóng xong các dialog đã biết."""
