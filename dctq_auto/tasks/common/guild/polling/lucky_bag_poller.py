@@ -9,7 +9,6 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
-    _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET,
     _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC,
 )
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
@@ -71,20 +70,16 @@ class LuckyBagPoller(BasePoller):
             receive_match = match(
                 screen, template, account=context["account"], log=context["log"]
             )
-            detail_template = context["templates"].get(
-                _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET
-            )
             close_template = context["templates"].get(
                 _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC
             )
-            if detail_template is None or close_template is None:
-                raise ValueError("Thiếu template Chi tiết hoặc đóng màn hình Túi phúc")
+            if close_template is None:
+                raise ValueError(
+                    f"Thiếu template {_TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC}"
+                )
 
             return {
                 "tui_phuc_knb": receive_match,
-                "chi_tiet": match(
-                    screen, detail_template, account=context["account"], log=context["log"]
-                ),
                 "dong_man_hinh_tui_phuc": match(
                     screen, close_template, account=context["account"], log=context["log"]
                 ),
@@ -102,20 +97,16 @@ class LuckyBagPoller(BasePoller):
             receive_match = match(
                 screen, template, account=context["account"], log=context["log"]
             )
-            detail_template = context["templates"].get(
-                _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET
-            )
             close_template = context["templates"].get(
                 _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC
             )
-            if detail_template is None or close_template is None:
-                raise ValueError("Thiếu template Chi tiết hoặc đóng màn hình Túi phúc")
+            if close_template is None:
+                raise ValueError(
+                    f"Thiếu template {_TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC}"
+                )
 
             return {
                 "tui_phuc_truong_thanh": receive_match,
-                "chi_tiet": match(
-                    screen, detail_template, account=context["account"], log=context["log"]
-                ),
                 "dong_man_hinh_tui_phuc": match(
                     screen, close_template, account=context["account"], log=context["log"]
                 ),
@@ -129,20 +120,16 @@ class LuckyBagPoller(BasePoller):
             receive_match = match(
                 screen, template, account=context["account"], log=context["log"]
             )
-            detail_template = context["templates"].get(
-                _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET
-            )
             close_template = context["templates"].get(
                 _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC
             )
-            if detail_template is None or close_template is None:
-                raise ValueError("Thiếu template Chi tiết hoặc đóng màn hình Túi phúc")
+            if close_template is None:
+                raise ValueError(
+                    f"Thiếu template {_TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC}"
+                )
 
             return {
                 "tui_phuc_tuong": receive_match,
-                "chi_tiet": match(
-                    screen, detail_template, account=context["account"], log=context["log"]
-                ),
                 "dong_man_hinh_tui_phuc": match(
                     screen, close_template, account=context["account"], log=context["log"]
                 ),
