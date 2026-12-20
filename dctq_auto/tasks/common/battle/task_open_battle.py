@@ -306,9 +306,7 @@ def run(
         f"[{account.display_name}] Mở Giao Tranh — chưa nhận diện được trạng thái "
         f"(lần {current_try}/{_MAX_TRIES}); sẽ thử lại."
     )
-    close_knowned_dialog(
-        self, account, device, ocr_client, log, screen_bgr
-    )
+    #close_knowned_dialog(self, account, device, ocr_client, log, screen_bgr)
     time.sleep(1)
     return run(
         self, account, device, ocr_client, log,
