@@ -118,7 +118,7 @@ def run(self, account, device, ocr_client, log, current_try=1) -> bool:
                 x, y = positions.get("quan_su.tranh_ba", "huy_mua_the_luc")
                 log(f"[{account.display_name}] Phát hiện hộp thoại mua thể lực; hủy mua thể lực tại ({x}, {y}). Kết thúc chiến đấu.")
                 device.shell(f"input tap {x} {y}")
-                return True
+                return False
         elif name == _TEMPLATE_QUAN_SU_TRANH_BA_TIM_DOI_THU:
             x, y = click_match(device, found)
             log(f"[{account.display_name}] Click Tìm đối thủ Tranh Bá tại ({x}, {y}).")
