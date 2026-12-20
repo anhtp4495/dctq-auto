@@ -11,7 +11,6 @@ from dctq_auto.config.constants import (
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
     _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
-    _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET,
     _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match
@@ -44,7 +43,6 @@ class LuckyBagRunner:
             _TEMPLATE_QUAN_DOAN_TUI_PHUC_KNB,
             _TEMPLATE_QUAN_DOAN_TUI_PHUC_TRUONG_THANH,
             _TEMPLATE_QUAN_DOAN_TUI_PHUC_TUONG,
-            _TEMPLATE_QUAN_DOAN_TUI_PHUC_CHI_TIET,
             _TEMPLATE_QUAN_DOAN_DONG_MAN_HINH_TUI_PHUC,
             _TEMPLATE_QUAN_DOAN_MAN_HINH_CHINH,
         )
@@ -127,15 +125,6 @@ class LuckyBagRunner:
                     f"Click nhận tại ({x}, {y})."
                 )
                 context["state"] = next_state
-                continue
-
-            detail_match = observation.get("chi_tiet")
-            if detail_match is not None:
-                x, y = click_match(device, detail_match)
-                log(
-                    f"[{account.display_name}] [Quân đoàn] [Túi phúc] "
-                    f"Click trung điểm Chi tiết tại ({x}, {y})."
-                )
                 continue
 
             close_match = observation.get("dong_man_hinh_tui_phuc")
