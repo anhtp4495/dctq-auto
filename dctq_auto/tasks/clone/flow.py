@@ -126,12 +126,12 @@ _COLLECT_TRIBUTE_WINDOWS = (
 
 def create_scheduled_steps(steps):
     """Áp dụng các điều kiện thời gian và trả về danh sách step cần chạy."""
+    selected_steps = list(steps)
 
     # Sự kiện - Nhận quà hằng ngày
     selected_steps.append(_STEP_SU_KIEN_TANG_QUA_HANG_NGAY)
 
     # Trung thu thuế
-    selected_steps = list(steps)
     current_time = datetime.now().time()
     is_collect_tribute_time = any(
         start <= current_time < end
