@@ -52,10 +52,11 @@ class CloneStepRegistry:
         return step["display_name"] if step and step["display_name"] else default_value
 
     def get_enabled_steps(self, config: dict[str, Any]) -> list[str]:
-        """Return enabled step IDs ordered by priority."""
+        """Return enabled step IDs ordered by priority, excluding negative priorities."""
         enabled = (
             step for step in self._steps.values()
-            if bool(config.get(step["id"], False))
+            if step["priority"] >= 0
+            and bool(config.get(step["id"], False))
         )
         return [
             step["id"]
