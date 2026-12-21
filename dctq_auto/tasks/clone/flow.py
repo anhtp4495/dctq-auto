@@ -38,6 +38,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_SU_TRANH_BA,
     _STEP_QUOC_VAN,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+    _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
     _STEP_TRUONG_THANH,
 )
 from dctq_auto.progress import ProgressStatus
@@ -171,7 +172,10 @@ def create_common_tasks(steps):
         ("Quốc chiến", "state_war", {_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN}),
         ("Tam Quốc Lệnh", "three_kingdom", {_STEP_NHAN_THUONG_TAM_QUOC_LENH}),
         ("Trưởng Thành", "maturity", {_STEP_TRUONG_THANH}),
-        ("Sự kiện - Sa bàn diễn võ", "event", {_STEP_SU_KIEN_SA_BAN_DIEN_VO}),
+        ("Sự kiện", "event", {
+            _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+            _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
+        }),
         ("Nhận Thưởng - Nhiệm vụ hằng ngày", "reward_daily_mission", {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
     )
     return [task for task in common_tasks if task[2].intersection(selected_steps)]
