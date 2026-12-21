@@ -296,6 +296,9 @@ def run(worker, account, device, log) -> bool:
         cache["top_positions"] = _load_top_positions(top_count)
         cache["top_positions_count"] = top_count
         cache["top_positions_logged"] = False
+        cache.pop("prediction_rects", None)
+        cache.pop("prediction_positions", None)
+        cache.pop("prediction_logged", None)
     top_positions = cache["top_positions"]
     top_positions_logged = cache.get("top_positions_logged", False)
     target_table = prediction_config.get("regional_ranked_battle_prediction_table")
