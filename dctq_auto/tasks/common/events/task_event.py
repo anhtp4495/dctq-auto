@@ -4,14 +4,11 @@ from dctq_auto.config.constants import (
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
     _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
 )
-from dctq_auto.tasks.common.events import task_run_event
 from dctq_auto.tasks.common.events.polling import create_poller
-from dctq_auto.tasks.common.events.running import DailyGiftRunner
-
-
-_EVENT_RUNNERS = {
-    _STEP_SU_KIEN_SA_BAN_DIEN_VO: task_run_event.run,
-}
+from dctq_auto.tasks.common.events.running import (
+    DailyGiftRunner,
+    MilitaryTerrainModelRunner,
+)
 
 
 def run(worker, account, steps, device, ocr_client, log) -> list[str]:
@@ -39,9 +36,7 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
                 poller.start(context)
                 completed = DailyGiftRunner(poller).run(context)
             else:
-                completed = _EVENT_RUNNERS[step](
-                    worker, account, device, log, poller
-                )
+                completed = MilitaryTerrainModelRunner(poller).run(context)
         except Exception as exc:
             log(f"[{account.display_name}] [{label}] Task phát sinh lỗi: {exc}")
             continue
