@@ -17,6 +17,7 @@ class DailyGiftRunner:
         account = context["account"]
         device = context["device"]
         log = context["log"]
+        self.poller.start(context)
         context["state"] = "waiting_entry"
         deadline = None
 
