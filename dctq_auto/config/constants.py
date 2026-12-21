@@ -85,8 +85,12 @@ _TEMPLATE_SA_BAN_DIEN_VO_THOAT = "su_kien.sa_ban_dien_vo/thoat"
 _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH = "su_kien.sa_ban_dien_vo/hoi_thanh"
 
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO = "su_kien.noel.nhiem_vu_hang_ngay/loi_vao"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO_NHIEM_VU = "su_kien.noel.nhiem_vu_hang_ngay/loi_vao_nhiem_vu"
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_MAN_HINH_CHINH = "su_kien.noel.nhiem_vu_hang_ngay/man_hinh_chinh"
-_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_MIEN_PHI = "su_kien.noel.nhiem_vu_hang_ngay/mien_phi"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHAN_THUONG = "su_kien.noel.nhiem_vu_hang_ngay/nhan_thuong"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CHUA_DAT = "su_kien.noel.nhiem_vu_hang_ngay/chua_dat"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_AN_CHO_TRONG_DE_THOAT = "su_kien.noel.nhiem_vu_hang_ngay/an_cho_trong_de_thoat"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_HOI_THANH = "su_kien.noel.nhiem_vu_hang_ngay/hoi_thanh"
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THOAT = "su_kien.noel.nhiem_vu_hang_ngay/thoat"
 
 # Step được chọn từ cấu hình tác vụ.
