@@ -4,7 +4,7 @@ import time
 
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.config.constants import (
-    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
+    _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _TEMPLATE_CHIEN_TRANH3_QUOC_CHIEN,
     _TEMPLATE_QUOC_CHIEN_LOI_VAO,
 )
@@ -113,7 +113,7 @@ def open_state_war(worker, account, device, log) -> bool:
 
 def run(worker, account, steps: list[str], device, log) -> list[str]:
     """Chạy Quốc chiến và luôn gỡ step sau khi xử lý."""
-    if _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN not in steps:
+    if _STEP_CHIEN_TRANH_QUOC_CHIEN not in steps:
         return steps
 
     success = False
@@ -125,7 +125,7 @@ def run(worker, account, steps: list[str], device, log) -> list[str]:
     finally:
         steps[:] = [
             step for step in steps
-            if step != _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN
+            if step != _STEP_CHIEN_TRANH_QUOC_CHIEN
         ]
         if success:
             log(f"[{account.display_name}] Quốc chiến hoàn tất.")

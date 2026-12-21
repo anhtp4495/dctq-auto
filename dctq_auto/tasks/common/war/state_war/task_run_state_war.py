@@ -3,7 +3,7 @@
 import time
 
 from dctq_auto.config.constants import (
-    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
+    _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _TEMPLATE_QUOC_CHIEN_TAT_HUONG_DAN,
     _TEMPLATE_QUOC_CHIEN_CHON_TAT_HUONG_DAN,
     _TEMPLATE_QUOC_CHIEN_THANH_PHAI_CHIEN_DAU1,
@@ -84,7 +84,7 @@ def run(worker, account, device, log) -> bool:
         "device": device,
         "log": log,
         "process_id": getattr(worker, "_current_process_ids", {}).get(
-            _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN
+            _STEP_CHIEN_TRANH_QUOC_CHIEN
         ),
         "state": "entry",
     }

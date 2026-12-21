@@ -95,7 +95,7 @@
     "priority": 1
   },
   {
-    "id": "clone_chien_tranh_quoc_chien",
+    "id": "chien_tranh_quoc_chien",
     "display_name": "Quốc chiến",
     "priority": 10500
   },
@@ -120,7 +120,7 @@
     "priority": 13001
   },
   {
-    "id": "chien_tranh_quoc_chien",
+    "id": "custom_chien_tranh_quoc_chien",
     "display_name": "Quốc Chiến",
     "priority": 14001
   },

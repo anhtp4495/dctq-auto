@@ -531,12 +531,12 @@ class MainWindow(QMainWindow):
             self.tabs.setCurrentIndex(max(0, min(tab_index, self.tabs.count() - 1)))
 
         if hasattr(self, "general_tab"):
-            account_files = self._ui_settings.value("clone/account_files", [])
+            account_files = self._ui_settings.value("general/account_files", [])
             if isinstance(account_files, str):
                 account_files = [account_files] if account_files else []
             account_file = self._ui_settings.value("clone/account_file", "")
             self.general_tab.set_account_files(list(account_files or []), str(account_file or ""))
-            for step_id, widget in self._clone_settings_widgets().items():
+            for step_id, widget in self._general_settings_widgets().items():
                 key = f"clone/controls/{step_id}"
                 if self._ui_settings.contains(key):
                     value = self._ui_settings.value(key)
@@ -569,8 +569,8 @@ class MainWindow(QMainWindow):
                 # hiện tại thì mặc định Top 1.
                 rank_combo.setCurrentIndex(rank_index if rank_index >= 0 else 0)
 
-    def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
-        """Return Clone task toggles keyed by their steps.json IDs."""
+    def _general_settings_widgets(self) -> dict[str, QCheckBox]:
+        """Return General tab task toggles keyed by their steps.json IDs."""
         if not hasattr(self, "general_tab"):
             return {}
         return {
@@ -589,7 +589,7 @@ class MainWindow(QMainWindow):
                 widget.currentIndexChanged.connect(self._save_settings)
             elif isinstance(widget, QLineEdit):
                 widget.editingFinished.connect(self._save_settings)
-        for widget in self._clone_settings_widgets().values():
+        for widget in self._general_settings_widgets().values():
             widget.toggled.connect(self._save_settings)
         if hasattr(self, "general_tab"):
             self.general_tab.clone_regional_ranked_battle_table.currentIndexChanged.connect(
@@ -621,9 +621,9 @@ class MainWindow(QMainWindow):
                 "clone/account_file", self.general_tab.account_file()
             )
             self._ui_settings.setValue(
-                "clone/account_files", self.general_tab.account_files()
+                "general/account_files", self.general_tab.account_files()
             )
-            for step_id, widget in self._clone_settings_widgets().items():
+            for step_id, widget in self._general_settings_widgets().items():
                 self._ui_settings.setValue(f"clone/controls/{step_id}", widget.isChecked())
             mode = self.general_tab._regional_prediction_mode[0]
             if mode == "tables":
@@ -1275,7 +1275,7 @@ class MainWindow(QMainWindow):
         accounts = []
         clone_total = 0
         if clone:
-            account_file = config.get("clone_account_file", "")
+            account_file = config.get("general_account_file", "")
             if account_file == CURRENT_ACCOUNT:
                 accounts = [GameAccount("", "", True, _CURRENT_ACCOUNT_DISPLAY_NAME)]
                 config["clone_login"] = config["clone_logout"] = False

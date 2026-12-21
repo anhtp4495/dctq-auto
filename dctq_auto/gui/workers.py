@@ -430,12 +430,12 @@ class BotWorker(
             device = client.connect()
             self.log_message.emit(f"Đã kết nối ADB: {self._serial}")
             if self._config.get("state_war_mode"):
-                from dctq_auto.config.constants import _STEP_CHIEN_TRANH_QUOC_CHIEN
+                from dctq_auto.config.constants import _STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN
                 from dctq_auto.tasks.common.state_war.task_state_war import (
                     run_state_war,
                 )
                 account = SimpleNamespace(username="Quốc chiến", display_name="Quốc chiến")
-                steps = [_STEP_CHIEN_TRANH_QUOC_CHIEN]
+                steps = [_STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN]
                 run_state_war(
                     self,
                     account,

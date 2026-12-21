@@ -95,7 +95,7 @@ _STEP_TRUONG_THANH = "truong_thanh"
 _STEP_SU_KIEN_DONG_NGO_MAT_KHO = "su_kien_dong_ngo_mat_kho"
 _STEP_SU_KIEN_SA_BAN_DIEN_VO = "su_kien_sa_ban_dien_vo"
 _STEP_SU_KIEN_TANG_QUA_HANG_NGAY = "su_kien_tang_qua_hang_ngay"
-_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN = "clone_chien_tranh_quoc_chien"
+_STEP_CHIEN_TRANH_QUOC_CHIEN = "chien_tranh_quoc_chien"
 
 _BATTLE_STRATEGY_CO_CHIEN_THUAT = "co_chien_thuat"
 _BATTLE_STRATEGY_KHONG_CHIEN_THUAT = "khong_chien_thuat"
@@ -116,7 +116,7 @@ _TEMPLATE_QUAN_SU_TRANH_BA_MUA_THE_LUC = "quan_su.tranh_ba/mua_the_luc"
 
 # Step và template dùng trong quy trình Chiến Tranh.
 _STEP_CHIEN_TRANH_MUU_BINH = "chien_tranh_muu_binh"
-_STEP_CHIEN_TRANH_QUOC_CHIEN = "chien_tranh_quoc_chien"
+_STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN = "custom_chien_tranh_quoc_chien"
 _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG = "chien_tranh_quan_doan_nhan_thuong"
 _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU = "chien_tranh_quan_doan_bo_sung_phong_thu"
 _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN = "chien_tranh_tranh_ba_khu_vuc_du_doan"

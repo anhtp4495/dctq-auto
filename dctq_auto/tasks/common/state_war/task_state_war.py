@@ -1,6 +1,6 @@
 """Điều phối chiến thuật Quốc chiến theo step được chọn."""
 
-from dctq_auto.config.constants import _STEP_CHIEN_TRANH_QUOC_CHIEN
+from dctq_auto.config.constants import _STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN
 from dctq_auto.tasks.common.battle.battle_strategies.custom_battle import (
     CustomBattle,
     load_strategy,
@@ -14,7 +14,7 @@ def pre_state_war(
     add_progress_item=None,
 ) -> bool:
     """Kiểm tra step Quốc chiến và xác thực chiến thuật JSON."""
-    if _STEP_CHIEN_TRANH_QUOC_CHIEN not in steps:
+    if _STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN not in steps:
         log("Quốc chiến: không có step Quốc chiến trong danh sách; bỏ qua.")
         return False
 
@@ -34,8 +34,8 @@ def pre_state_war(
 
 def post_state_war(steps, log) -> None:
     """Gỡ step Quốc chiến khỏi danh sách sau khi hoàn tất quy trình."""
-    if _STEP_CHIEN_TRANH_QUOC_CHIEN in steps:
-        steps.remove(_STEP_CHIEN_TRANH_QUOC_CHIEN)
+    if _STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN in steps:
+        steps.remove(_STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN)
         log("Quốc chiến: đã gỡ step Quốc chiến khỏi danh sách steps.")
 
 

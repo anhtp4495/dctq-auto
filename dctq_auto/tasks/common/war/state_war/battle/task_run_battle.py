@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dctq_auto.config.constants import (
-    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
+    _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_QUAN_SU_GIAO_TRANH,
 )
 from dctq_auto.tasks.common.battle.battle_config import BattleConfig
@@ -49,7 +49,7 @@ def run(worker, account, device, ocr_client, log) -> bool:
         # Ánh xạ tạm sang process ID của bước Quốc chiến hiện tại.
         process_ids = dict(original_process_ids or {})
         war_process_id = process_ids.get(
-            _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN
+            _STEP_CHIEN_TRANH_QUOC_CHIEN
         )
         if war_process_id is not None:
             process_ids[_STEP_QUAN_SU_GIAO_TRANH] = war_process_id

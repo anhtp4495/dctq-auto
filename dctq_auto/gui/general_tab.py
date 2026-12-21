@@ -22,7 +22,7 @@ from dctq_auto.config.constants import (
     _STEP_TRUONG_THANH,
     _STEP_SU_KIEN_DONG_NGO_MAT_KHO,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
-    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
+    _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_QUOC_VAN,
@@ -310,7 +310,7 @@ class GeneralTab(QWidget):
         event_layout.addWidget(self.clone_su_kien_sa_ban_dien_vo)
         layout.addWidget(event_group)
 
-        self.clone_quoc_chien = self._create_step_checkbox(_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN)
+        self.clone_quoc_chien = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUOC_CHIEN)
         layout.addWidget(self.clone_quoc_chien)
         reward_group = QGroupBox("Nhận thưởng")
         reward_layout = QVBoxLayout(reward_group)
@@ -515,7 +515,7 @@ class GeneralTab(QWidget):
         """Lấy cấu hình clone; không đưa mật khẩu vào cấu hình hoặc nhật ký."""
         return {
             "clone_mode": True,
-            "clone_account_file": self.account_file(),
+            "general_account_file": self.account_file(),
             "clone_login": True,
             _STEP_DIEM_DANH: self.clone_daily_check_in.isChecked(),
             _STEP_QUOC_VAN: self.clone_receive_quoc_van.isChecked(),
@@ -552,7 +552,7 @@ class GeneralTab(QWidget):
                 time_limit_seconds=self.clone_ranked_battle_time_limit.value(),
                 refill=self.clone_ranked_battle_refill.isChecked(),
             ),
-            _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
+            _STEP_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG: self.clone_reward_guild.isChecked(),
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN: self.clone_regional_ranked_battle_prediction.isChecked(),
             "regional_ranked_battle_prediction_target": (

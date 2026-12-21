@@ -24,7 +24,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
-    _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN,
+    _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_DIEM_DANH,
     _STEP_TRUNG_THU_THUE,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
@@ -174,7 +174,7 @@ def create_common_tasks(steps):
         ("Cửa hàng", "shop", {_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH}),
         ("Chiến tranh - Giao tranh", "raid_battle", {_STEP_QUAN_SU_GIAO_TRANH}),
         ("Chiến tranh - Tranh bá", "ranked_battle", {_STEP_QUAN_SU_TRANH_BA}),
-        ("Quốc chiến", "state_war", {_STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN}),
+        ("Quốc chiến", "state_war", {_STEP_CHIEN_TRANH_QUOC_CHIEN}),
         ("Tam Quốc Lệnh", "three_kingdom", {_STEP_NHAN_THUONG_TAM_QUOC_LENH}),
         ("Trưởng Thành", "maturity", {_STEP_TRUONG_THANH}),
         ("Sự kiện", "event", {
@@ -190,7 +190,7 @@ def run_general_flow(self, device) -> None:
     config = _get_general_config(self)
     # Keep the GUI snapshot (including BattleConfig) available to task runners.
     self._config.update(config)
-    account_file = str(config.get("clone_account_file", "") or "").strip()
+    account_file = str(config.get("general_account_file", "") or "").strip()
     if not account_file:
         self._emit_overall_progress(0, 0, "Chưa chọn file tài khoản Clone")
         return
