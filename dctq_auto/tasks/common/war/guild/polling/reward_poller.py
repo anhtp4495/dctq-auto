@@ -49,9 +49,17 @@ class GuildWarRewardPoller(BasePoller):
         )
         template, matched = found if found is not None else (None, None)
         template_name = template.id if template is not None else None
+        template_path = next(
+            (
+                name
+                for name in context["template_names"]
+                if context["templates"].get(name) is template
+            ),
+            None,
+        )
         return {
             "category": self.category_key,
-            "state": self.state_by_template.get(template_name, "not_found"),
+            "state": self.state_by_template.get(template_path, "not_found"),
             "template_name": template_name,
             "template": template,
             "match": matched,
