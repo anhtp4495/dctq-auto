@@ -21,8 +21,6 @@ from .polling import RegionalRankedBattlePredictionPoller
 _ENTRY_MISSING_LIMIT = 3
 _PREDICTION_TIMEOUT = 120
 _TOP_COORDINATE_SCREEN = "tranh_ba_the_gioi.du_doan"
-_LEFT_TOPS = tuple(range(1, 9))
-_RIGHT_TOPS = tuple(range(9, 17))
 _PREDICTION_SEARCH_RECT = {"top": 194, "left": 81, "right": 1839, "bottom": 967}
 _RIGHT_COLUMN_THRESHOLD = (_PREDICTION_SEARCH_RECT["left"] + _PREDICTION_SEARCH_RECT["right"]) / 2
 
@@ -72,19 +70,30 @@ def _prediction_positions_from_rects(rects):
     )
 
 
-def _load_top_positions():
-    """Đọc tọa độ tâm của Top 1–16 từ button_positions.json."""
+def _prediction_top_count(config):
+    """Số Top thuộc giai đoạn dự đoán hiện tại."""
+    return 4 if config.get("regional_ranked_battle_prediction_target") == "top4" else 16
+
+
+def _load_top_positions(top_count):
+    """Đọc tọa độ tâm các Top cần dự đoán từ button_positions.json."""
     positions = ButtonPositions()
+    if top_count == 4:
+        source_ranks = (1, 8, 9, 16)
+    else:
+        source_ranks = tuple(range(1, 17))
     return {
-        rank: positions.get(_TOP_COORDINATE_SCREEN, f"top_{rank}")
-        for rank in range(1, 17)
+        rank: positions.get(_TOP_COORDINATE_SCREEN, f"top_{source_rank}")
+        for rank, source_rank in enumerate(source_ranks, start=1)
     }
 
 
-def _log_top_positions(account, log, top_positions):
+def _log_top_positions(account, log, top_positions, top_count):
     """Ghi tọa độ Top theo hai cột trái/phải."""
-    log(f"[{account.display_name}] Nhận diện 16 top dự đoán:")
-    for left_rank, right_rank in zip(_LEFT_TOPS, _RIGHT_TOPS):
+    log(f"[{account.display_name}] Nhận diện {top_count} top dự đoán:")
+    for row in range(top_count // 2):
+        left_rank = row + 1
+        right_rank = row + 1 + top_count // 2
         left_x, left_y = top_positions[left_rank]
         right_x, right_y = top_positions[right_rank]
         log(
@@ -95,14 +104,14 @@ def _log_top_positions(account, log, top_positions):
         )
 
 
-def _prediction_group_ranks(prediction_index, prediction_count):
-    """Phân bổ 16 Top thành hai nhóm đều nhau cho từng ô dự đoán."""
-    if prediction_count <= 0 or 16 % (prediction_count * 2) != 0:
+def _prediction_group_ranks(prediction_index, prediction_count, top_count):
+    """Phân bổ các Top thành hai nhóm đều nhau cho từng ô dự đoán."""
+    if prediction_count <= 0 or top_count % (prediction_count * 2) != 0:
         return None
     if not 1 <= prediction_index <= prediction_count:
         return None
 
-    tops_per_choice = 16 // (prediction_count * 2)
+    tops_per_choice = top_count // (prediction_count * 2)
     first_rank = (prediction_index - 1) * tops_per_choice * 2 + 1
     group_a = tuple(
         range(first_rank, first_rank + tops_per_choice)
@@ -113,9 +122,11 @@ def _prediction_group_ranks(prediction_index, prediction_count):
     return group_a, group_b
 
 
-def _prediction_groups(prediction_index, prediction_count):
-    """Tạo nội dung log hai nhóm dự đoán theo số ô được nhận diện."""
-    groups = _prediction_group_ranks(prediction_index, prediction_count)
+def _prediction_groups(prediction_index, prediction_count, top_count):
+    """Tạo nội dung log hai nhóm dự đoán theo số Top và ô được nhận diện."""
+    groups = _prediction_group_ranks(
+        prediction_index, prediction_count, top_count
+    )
     if groups is None:
         return None
 
@@ -128,6 +139,7 @@ def _prediction_groups(prediction_index, prediction_count):
 def _resolve_target_choice(config, positions, top_positions):
     """Chọn du_doan1/du_doan2 theo nhóm Top của ô dự đoán mục tiêu."""
     prediction_count = len(positions)
+    top_count = _prediction_top_count(config)
     target = _resolve_target_prediction(config, prediction_count)
     if target is None:
         return None
@@ -137,7 +149,9 @@ def _resolve_target_choice(config, positions, top_positions):
     if target_rank is None:
         return None
 
-    groups = _prediction_group_ranks(prediction_index, prediction_count)
+    groups = _prediction_group_ranks(
+        prediction_index, prediction_count, top_count
+    )
     if groups is None:
         return None
 
@@ -148,11 +162,11 @@ def _resolve_target_choice(config, positions, top_positions):
         return _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_CHON_DU_DOAN2, "du_doan2"
     return None
 
-def _log_prediction_positions(account, log, positions):
+def _log_prediction_positions(account, log, positions, top_count):
     prediction_count = len(positions)
     tops_per_choice = (
-        16 // (prediction_count * 2)
-        if prediction_count and 16 % (prediction_count * 2) == 0
+        top_count // (prediction_count * 2)
+        if prediction_count and top_count % (prediction_count * 2) == 0
         else None
     )
     log(
@@ -160,11 +174,11 @@ def _log_prediction_positions(account, log, positions):
         + (
             f"; mỗi lựa chọn gồm {tops_per_choice} Top:"
             if tops_per_choice is not None
-            else "; số ô không hợp lệ để phân bổ 16 Top:"
+            else f"; số ô không hợp lệ để phân bổ {top_count} Top:"
         )
     )
     for index, (x, y) in enumerate(positions, start=1):
-        groups = _prediction_groups(index, prediction_count)
+        groups = _prediction_groups(index, prediction_count, top_count)
         suffix = f" {groups}" if groups else ""
         log(
             f"[{account.display_name}] "
@@ -198,16 +212,17 @@ def _target_local_rank(config):
 
 
 def _resolve_target_prediction(config, prediction_count):
-    """Xác định ô dự đoán dựa trên số template du_doan nhận diện được."""
+    """Xác định ô dự đoán dựa trên số Top và template du_doan nhận diện."""
     target_rank = _target_local_rank(config)
+    top_count = _prediction_top_count(config)
     if (
         target_rank is None
         or prediction_count <= 0
-        or 16 % (prediction_count * 2) != 0
+        or top_count % (prediction_count * 2) != 0
     ):
         return None
 
-    tops_per_choice = 16 // (prediction_count * 2)
+    tops_per_choice = top_count // (prediction_count * 2)
     prediction_index = (target_rank - 1) // (tops_per_choice * 2) + 1
 
     if config.get("regional_ranked_battle_prediction_target") == "top64":
@@ -274,12 +289,15 @@ def run(worker, account, device, log) -> bool:
     missing_entry_scans = 0
     prediction_started_at = None
     last_prediction_positions = None
-    if "top_positions" not in cache:
-        cache["top_positions"] = _load_top_positions()
-    top_positions = cache["top_positions"]
-    top_positions_logged = cache.get("top_positions_logged", False)
     prediction_config = getattr(worker, "_config", {}) or {}
     target_mode = prediction_config.get("regional_ranked_battle_prediction_target")
+    top_count = _prediction_top_count(prediction_config)
+    if cache.get("top_positions_count") != top_count:
+        cache["top_positions"] = _load_top_positions(top_count)
+        cache["top_positions_count"] = top_count
+        cache["top_positions_logged"] = False
+    top_positions = cache["top_positions"]
+    top_positions_logged = cache.get("top_positions_logged", False)
     target_table = prediction_config.get("regional_ranked_battle_prediction_table")
     if target_mode == "top64" and not target_table:
         global_rank = prediction_config.get("regional_ranked_battle_prediction_global_rank")
@@ -513,7 +531,7 @@ def run(worker, account, device, log) -> bool:
             positions = _prediction_positions(prediction_matches)
             if positions and positions != last_prediction_positions:
                 if not top_positions_logged:
-                    _log_top_positions(account, log, top_positions)
+                    _log_top_positions(account, log, top_positions, top_count)
                     top_positions_logged = True
                     cache["top_positions_logged"] = True
                 if "choice_template" not in context:
@@ -534,7 +552,7 @@ def run(worker, account, device, log) -> bool:
                         )
                 prediction_rects = _prediction_rects(prediction_matches)
                 if not cache.get("prediction_logged", False):
-                    _log_prediction_positions(account, log, positions)
+                    _log_prediction_positions(account, log, positions, top_count)
                     target_rect = _log_target_prediction(
                         account,
                         log,
