@@ -13,10 +13,11 @@ class NoelDailyMissionRunner:
         self.poller = poller
 
     def run(self, context) -> bool:
-        """Vào sự kiện, nhận hết quà miễn phí rồi thoát và xác nhận đóng màn hình."""
+        """Vào sự kiện, nhận thưởng rồi thoát về màn hình Hoạt động."""
         account = context["account"]
         device = context["device"]
         log = context["log"]
+        context["state"] = "entry"
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
 
         log(
@@ -24,7 +25,14 @@ class NoelDailyMissionRunner:
             "Bắt đầu xử lý."
         )
 
-        while time.monotonic() < deadline:
+        while True:
+            if context["state"] != "exiting" and time.monotonic() >= deadline:
+                context["state"] = "exiting"
+                log(
+                    f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+                    "Quá thời gian polling tối đa 3 phút; chuyển sang exiting."
+                )
+
             observation = self.poller.poll(context)
             if observation is None:
                 log(
@@ -33,72 +41,82 @@ class NoelDailyMissionRunner:
                 )
                 return False
 
-            if self.poller.state == "waiting_entry":
+            state = context["state"]
+
+            if state == "entry":
                 if observation.get("man_hinh_chinh") is not None:
-                    self.poller.state = "waiting_main"
+                    context["state"] = "nhan_thuong"
                     continue
 
-                found = observation.get("loi_vao")
-                if found is not None:
+                for key in ("loi_vao", "loi_vao_nhiem_vu"):
+                    found = observation.get(key)
+                    if found is None:
+                        continue
+
                     x, y = click_match(device, found)
                     log(
                         f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                        f"Click Lối vào tại ({x}, {y})."
+                        f"Click {key} tại ({x}, {y})."
                     )
+                    break
                 continue
 
-            if self.poller.state == "waiting_main":
-                if observation.get("man_hinh_chinh") is None:
-                    continue
-
-                mien_phi = observation.get("mien_phi")
-                if mien_phi is not None:
-                    x, y = click_match(device, mien_phi)
-                    self.poller.record_action("mien_phi", context)
+            if state == "nhan_thuong":
+                nhan_thuong = observation.get("nhan_thuong")
+                if nhan_thuong is not None:
+                    x, y = click_match(device, nhan_thuong)
                     log(
                         f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                        f"Click Miễn phí tại ({x}, {y})."
+                        f"Click nhan_thuong tại ({x}, {y})."
                     )
                     continue
 
-                thoat = observation.get("thoat")
-                if thoat is not None:
-                    x, y = click_match(device, thoat)
+                an_cho_trong_de_thoat = observation.get("an_cho_trong_de_thoat")
+                if an_cho_trong_de_thoat is not None:
+                    x, y = click_match(device, an_cho_trong_de_thoat)
                     log(
                         f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                        f"Click Thoát tại ({x}, {y}); chờ đóng màn hình sự kiện."
-                    )
-                    self.poller.state = "waiting_exit_disappear"
-                continue
-
-            if self.poller.state == "waiting_exit_disappear":
-                thoat = observation.get("thoat")
-                if thoat is not None:
-                    x, y = click_match(device, thoat)
-                    log(
-                        f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                        f"Click Thoát tại ({x}, {y}); chờ đóng màn hình sự kiện."
+                        f"Click an_cho_trong_de_thoat tại ({x}, {y})."
                     )
                     continue
 
-                if observation.get("man_hinh_chinh") is not None:
+                if observation.get("chua_dat") is not None:
+                    context["state"] = "exiting"
+                    log(
+                        f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+                        "Chỉ nhận diện chua_dat; chuyển sang exiting."
+                    )
                     continue
 
-                self.poller.finish(context, "success", "Hoàn thành")
+                context["state"] = "exiting"
                 log(
                     f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                    "Đã xác nhận thoát màn hình sự kiện. Task thành công."
+                    "Không nhận diện được template nhận thưởng; chuyển sang exiting."
                 )
-                return True
+                continue
+
+            if state == "exiting":
+                if observation.get("main_hoat_dong") is not None:
+                    self.poller.finish(context, "success", "Hoàn thành")
+                    log(
+                        f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+                        "Đã xác nhận về màn hình Hoạt động. Task thành công."
+                    )
+                    return True
+
+                for key in ("hoi_thanh", "thoat"):
+                    found = observation.get(key)
+                    if found is None:
+                        continue
+
+                    x, y = click_match(device, found)
+                    log(
+                        f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+                        f"Click {key} tại ({x}, {y})."
+                    )
+                    break
+                continue
 
             raise ValueError(
-                f"State Giáng sinh - Nhiệm vụ hằng ngày không hợp lệ: "
-                f"{self.poller.state}"
+                f"State Giáng sinh - Nhiệm vụ hằng ngày không hợp lệ: {state}"
             )
-
-        self.poller.finish(context, "failed", "Quá thời gian polling")
-        log(
-            f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-            "Quá thời gian polling tối đa 3 phút; task thất bại."
-        )
-        return False
