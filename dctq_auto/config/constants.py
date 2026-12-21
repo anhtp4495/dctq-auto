@@ -94,6 +94,7 @@ _STEP_QUAN_SU_GIAO_TRANH = "quan_su_giao_tranh"
 _STEP_TRUONG_THANH = "truong_thanh"
 _STEP_SU_KIEN_DONG_NGO_MAT_KHO = "su_kien_dong_ngo_mat_kho"
 _STEP_SU_KIEN_SA_BAN_DIEN_VO = "su_kien_sa_ban_dien_vo"
+_STEP_SU_KIEN_TANG_QUA_HANG_NGAY = "su_kien_tang_qua_hang_ngay"
 _STEP_CLONE_CHIEN_TRANH_QUOC_CHIEN = "clone_chien_tranh_quoc_chien"
 
 _BATTLE_STRATEGY_CO_CHIEN_THUAT = "co_chien_thuat"
