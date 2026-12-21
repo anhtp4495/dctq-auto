@@ -2256,6 +2256,71 @@
         }
       }
     },
+    "su_kien.noel.nhiem_vu_hang_ngay": {
+      "source_image": "resources/screens/su_kien/noel/nhiem_vu_hang_ngay.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Giáng Sinh] - Lối vào",
+          "rect": { "top": 38, "left": 596, "right": 649, "bottom": 100},
+          "search_rect": { "top": 100, "left": 800, "right": 1500, "bottom": 350},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao_nhiem_vu": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Lối vào",
+          "rect": { "top": 858, "left": 1618, "right": 1769, "bottom": 909},
+          "search_rect": { "top": 762, "left": 1547, "right": 1833, "bottom": 1024},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "man_hinh_chinh": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Màn hình chính",
+          "rect": { "top": 829, "left": 869, "right": 1040, "bottom": 956},
+          "search_rect": { "top": 776, "left": 720, "right": 1258, "bottom": 1018},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Nhận thưởng",
+          "rect": { "top": 367, "left": 1222, "right": 1413, "bottom": 431},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_dat": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Ấn chỗ trống để thoát",
+          "rect": { "top": 340, "left": 680, "right": 1111, "bottom": 402},
+          "search_rect": { "top": 762, "left": 571, "right": 1378, "bottom": 1004},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Thoát",
+          "rect": { "top": 207, "left": 1222, "right": 1280, "bottom": 269},
+          "search_rect": { "top": 0, "left": 1562, "right": 1918, "bottom": 200},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Hồi thành",
+          "rect": { "top": 22, "left": 1833, "right": 1887, "bottom": 76},
+          "search_rect": { "top": 0, "left": 1562, "right": 1918, "bottom": 200},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "chien_tranh.quoc_chien": {
       "source_image": "resources/screens/quoc_chien/man_hinh_chinh.png",
       "templates": {

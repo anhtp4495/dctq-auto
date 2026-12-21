@@ -90,6 +90,11 @@
     "priority": 10451
   },
   {
+    "id": "su_kien_noel_nhiem_vu_hang_ngay",
+    "display_name": "Sự kiện - Giáng sinh (Nhiệm vụ hằng ngày)",
+    "priority": 10452
+  },
+  {
     "id": "su_kien_tang_qua_hang_ngay",
     "display_name": "Sự kiện - Tặng quà hằng ngày",
     "priority": 1

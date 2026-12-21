@@ -6,5 +6,12 @@ from dctq_auto.tasks.common.events.running.daily_gift_runner import (
 from dctq_auto.tasks.common.events.running.military_terrain_model_runner import (
     MilitaryTerrainModelRunner,
 )
+from dctq_auto.tasks.common.events.running.noel_daily_mission_runner import (
+    NoelDailyMissionRunner,
+)
 
-__all__ = ["DailyGiftRunner", "MilitaryTerrainModelRunner"]
+__all__ = [
+    "DailyGiftRunner",
+    "MilitaryTerrainModelRunner",
+    "NoelDailyMissionRunner",
+]

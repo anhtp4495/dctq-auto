@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 from dctq_auto.config.constants import (
     _STEP_TRUONG_THANH,
     _STEP_SU_KIEN_DONG_NGO_MAT_KHO,
+    _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
     _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
@@ -306,8 +307,10 @@ class GeneralTab(QWidget):
         event_layout = QVBoxLayout(event_group)
         self.clone_su_kien_dong_ngo_mat_kho = self._create_step_checkbox(_STEP_SU_KIEN_DONG_NGO_MAT_KHO)
         self.clone_su_kien_sa_ban_dien_vo = self._create_step_checkbox(_STEP_SU_KIEN_SA_BAN_DIEN_VO)
+        self.noel_daily_mission = self._create_step_checkbox(_STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY)
         event_layout.addWidget(self.clone_su_kien_dong_ngo_mat_kho)
         event_layout.addWidget(self.clone_su_kien_sa_ban_dien_vo)
+        event_layout.addWidget(self.noel_daily_mission)
         layout.addWidget(event_group)
 
         self.clone_quoc_chien = self._create_step_checkbox(_STEP_CHIEN_TRANH_QUOC_CHIEN)
@@ -542,6 +545,7 @@ class GeneralTab(QWidget):
             _STEP_QUAN_SU_TRANH_BA: self.clone_quan_su_tranh_ba.isChecked(),
             _STEP_SU_KIEN_DONG_NGO_MAT_KHO: self.clone_su_kien_dong_ngo_mat_kho.isChecked(),
             _STEP_SU_KIEN_SA_BAN_DIEN_VO: self.clone_su_kien_sa_ban_dien_vo.isChecked(),
+            _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY: self.noel_daily_mission.isChecked(),
             "ranked_battle_config": BattleConfig(
                 battle_count=self.clone_ranked_battle_count.value(),
                 mode={

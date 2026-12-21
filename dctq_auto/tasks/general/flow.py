@@ -37,6 +37,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_SU_GIAO_TRANH,
     _STEP_QUAN_SU_TRANH_BA,
     _STEP_QUOC_VAN,
+    _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
     _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
     _STEP_TRUONG_THANH,
@@ -179,6 +180,7 @@ def create_common_tasks(steps):
         ("Trưởng Thành", "maturity", {_STEP_TRUONG_THANH}),
         ("Sự kiện", "event", {
             _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+            _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
             _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
         }),
         ("Nhận Thưởng - Nhiệm vụ hằng ngày", "reward_daily_mission", {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),

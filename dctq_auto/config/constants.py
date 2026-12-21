@@ -84,6 +84,11 @@ _TEMPLATE_SA_BAN_DIEN_VO_MIEN_PHI = "su_kien.sa_ban_dien_vo/mien_phi"
 _TEMPLATE_SA_BAN_DIEN_VO_THOAT = "su_kien.sa_ban_dien_vo/thoat"
 _TEMPLATE_SA_BAN_DIEN_VO_HOI_THANH = "su_kien.sa_ban_dien_vo/hoi_thanh"
 
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO = "su_kien.noel.nhiem_vu_hang_ngay/loi_vao"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_MAN_HINH_CHINH = "su_kien.noel.nhiem_vu_hang_ngay/man_hinh_chinh"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_MIEN_PHI = "su_kien.noel.nhiem_vu_hang_ngay/mien_phi"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THOAT = "su_kien.noel.nhiem_vu_hang_ngay/thoat"
+
 # Step được chọn từ cấu hình tác vụ.
 _STEP_NHAN_THUONG_TAM_QUOC_LENH = "hoat_dong_nhan_thuong_tam_quoc_lenh"
 _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY = "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay"
@@ -94,6 +99,7 @@ _STEP_QUAN_SU_GIAO_TRANH = "quan_su_giao_tranh"
 _STEP_TRUONG_THANH = "truong_thanh"
 _STEP_SU_KIEN_DONG_NGO_MAT_KHO = "su_kien_dong_ngo_mat_kho"
 _STEP_SU_KIEN_SA_BAN_DIEN_VO = "su_kien_sa_ban_dien_vo"
+_STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY = "su_kien_noel_nhiem_vu_hang_ngay"
 _STEP_SU_KIEN_TANG_QUA_HANG_NGAY = "su_kien_tang_qua_hang_ngay"
 _STEP_CHIEN_TRANH_QUOC_CHIEN = "chien_tranh_quoc_chien"
 
