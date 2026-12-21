@@ -50,14 +50,20 @@ class DailyGiftPoller(BasePoller):
             )
             return None
 
-        if state == "waiting_entry":
+        if state == "entry":
             return {
                 "tang_qua_hang_ngay": match(
                     screen,
                     self._templates[_TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY],
                     account=account,
                     log=log,
-                )
+                ),
+                "main_hoat_dong": match(
+                    screen,
+                    self._templates[_TEMPLATE_MAIN_HOAT_DONG],
+                    account=account,
+                    log=log,
+                ),
             }
 
         if state == "mien_phi":
@@ -83,6 +89,14 @@ class DailyGiftPoller(BasePoller):
                 "thoat": match(
                     screen,
                     self._templates[_TEMPLATE_MAIN_SU_KIEN_THOAT],
+                    account=account,
+                    log=log,
+                ),
+                "an_cho_trong_de_thoat": match(
+                    screen,
+                    self._templates[
+                        _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT
+                    ],
                     account=account,
                     log=log,
                 ),

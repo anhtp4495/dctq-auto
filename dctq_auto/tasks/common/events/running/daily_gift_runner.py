@@ -17,7 +17,7 @@ class DailyGiftRunner:
         account = context["account"]
         device = context["device"]
         log = context["log"]
-        context["state"] = "waiting_entry"
+        context["state"] = "entry"
         deadline = None
 
         log(f"[{account.display_name}] [Tặng quà hằng ngày] Bắt đầu xử lý.")
@@ -40,7 +40,11 @@ class DailyGiftRunner:
 
             state = context["state"]
 
-            if state == "waiting_entry":
+            if state == "entry":
+                if observation.get("tang_qua_hang_ngay") is None and observation.get("main_hoat_dong") is not None:
+                    context["state"] = "exiting"
+                    continue
+
                 if observation.get("tang_qua_hang_ngay") is None:
                     continue
 
@@ -63,6 +67,7 @@ class DailyGiftRunner:
                         f"[{account.display_name}] [Tặng quà hằng ngày] "
                         f"Click {key} tại ({x}, {y})."
                     )
+                context["state"] = "exiting"
                 continue
 
             if state == "exiting":
@@ -74,7 +79,7 @@ class DailyGiftRunner:
                     )
                     return True
 
-                found = observation.get("thoat")
+                found = observation.get("thoat") or observation.get("an_cho_trong_de_thoat")
                 if found is not None:
                     x, y = click_match(device, found)
                     log(
