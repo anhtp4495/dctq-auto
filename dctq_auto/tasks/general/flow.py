@@ -129,9 +129,6 @@ def create_scheduled_steps(steps):
     """Áp dụng các điều kiện thời gian và trả về danh sách step cần chạy."""
     selected_steps = list(steps)
 
-    # Sự kiện - Nhận quà hằng ngày
-    #selected_steps.append(_STEP_SU_KIEN_TANG_QUA_HANG_NGAY)
-
     # Trung thu thuế
     current_time = datetime.now().time()
     is_collect_tribute_time = any(
@@ -181,7 +178,6 @@ def create_common_tasks(steps):
         ("Sự kiện", "event", {
             _STEP_SU_KIEN_SA_BAN_DIEN_VO,
             _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
-            _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
         }),
         ("Nhận Thưởng - Nhiệm vụ hằng ngày", "reward_daily_mission", {_STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY}),
     )
