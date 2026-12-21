@@ -67,7 +67,12 @@ class DailyCheckInRunner:
                 continue
 
             if context["state"] == "check_in":
-                if observation.get("checked_in") is not None:
+                checked_in = observation.get("checked_in")
+                if checked_in is not None:
+                    x, y = click_match(device, checked_in)
+                    log(
+                        f"[{account.display_name}] Click trung điểm Báo danh tại ({x}, {y})."
+                    )
                     context["state"] = "exiting"
                     continue
 
