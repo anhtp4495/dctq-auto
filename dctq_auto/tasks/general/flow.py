@@ -49,9 +49,9 @@ def getProcessIdOfAccount(self, account) -> str | None:
     return self._progress_accounts.get(account.display_name)
 
 
-def _get_clone_optimize_config(self) -> dict:
-    """Đọc snapshot cấu hình Clone, bao gồm trạng thái các checkbox trên GUI."""
-    # _config được tạo từ CloneTab.current_config(), nên các giá trị checkbox
+def _get_general_config(self) -> dict:
+    """Đọc snapshot cấu hình Tổng hợp, bao gồm trạng thái các checkbox trên GUI."""
+    # _config được tạo từ GeneralTab.current_config(), nên các giá trị checkbox
     # đã được chuyển thành bool trước khi worker bắt đầu chạy.
     config = dict(self._config)
     from dctq_auto.tasks.common.battle.battle_config import get_battle_config
@@ -185,9 +185,9 @@ def create_common_tasks(steps):
     )
     return [task for task in common_tasks if task[2].intersection(selected_steps)]
 
-def run_clone_flow_optimize(self, device) -> None:
-    """Điều phối toàn bộ Clone Optimize: đọc config một lần rồi xử lý từng account."""
-    config = _get_clone_optimize_config(self)
+def run_general_flow(self, device) -> None:
+    """Điều phối toàn bộ luồng Tổng hợp: đọc config một lần rồi xử lý từng account."""
+    config = _get_general_config(self)
     # Keep the GUI snapshot (including BattleConfig) available to task runners.
     self._config.update(config)
     account_file = str(config.get("clone_account_file", "") or "").strip()
@@ -282,7 +282,7 @@ def run_clone_flow_optimize(self, device) -> None:
 
         # Mỗi account cần danh sách step riêng vì các task sẽ loại step đã hoàn tất.
         self._current_process_ids.clear()
-        result = run_clone_flow_optimize_account(
+        result = run_general_flow_account(
             self,
             account,
             list(selected_steps),
@@ -332,7 +332,7 @@ def run_clone_flow_optimize(self, device) -> None:
     )
 
 
-def run_clone_flow_optimize_account(
+def run_general_flow_account(
     self, account, steps: list[str], device, index: int, total: int,
     common_tasks: list,
     _ocr_client=None, _tat_ca_thanh_cong: bool = True,
@@ -340,7 +340,7 @@ def run_clone_flow_optimize_account(
     _common_tasks_done: bool = False,
     _account_started_at: float | None = None,
 ) -> bool | None:
-    """Chạy đệ quy từng bước Clone Optimize; bước đã xử lý sẽ bị xóa khỏi steps."""
+    """Chạy đệ quy từng bước Tổng hợp; bước đã xử lý sẽ bị xóa khỏi steps."""
     if _account_started_at is None:
         _account_started_at = time.monotonic()
 
@@ -540,7 +540,7 @@ def run_clone_flow_optimize_account(
                     f"[{account.display_name}] Task {task_label} gặp lỗi: {exc}; tiếp tục task kế tiếp."
                 )
 
-        return run_clone_flow_optimize_account(
+        return run_general_flow_account(
             self,
             account,
             steps,

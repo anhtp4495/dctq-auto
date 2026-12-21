@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
 from dctq_auto.adb.client import AdbClient
 from dctq_auto.config.constants import _CURRENT_ACCOUNT_DISPLAY_NAME
 from dctq_auto.config.settings import Settings
-from dctq_auto.gui.clone_tab import CloneTab
+from dctq_auto.gui.general_tab import GeneralTab
 from dctq_auto.gui.screenshot_annotator import ScreenshotAnnotator
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_accounts
 from dctq_auto.tasks.common.state_war.task_run_state_war import list_battle_strategies
@@ -351,8 +351,8 @@ class MainWindow(QMainWindow):
         self.tranh_ba_group = QGroupBox("Tranh bá")
         self.tranh_ba_group.setCheckable(True)
         self.tranh_ba_group.setChecked(True)
-        self.clone_tab = CloneTab()
-        self.tabs.addTab(self.clone_tab, "Tổng hợp")
+        self.general_tab = GeneralTab()
+        self.tabs.addTab(self.general_tab, "Tổng hợp")
         self.tabs.addTab(self._build_strategy_tab(), "Mưu Binh")
         self.tabs.addTab(self._build_war_tab(), "Quốc chiến")
 
@@ -405,7 +405,7 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(0, self._restore_window_geometry_after_show)
         self._connect_settings_persistence()
         self.tabs.currentChanged.connect(self._save_settings)
-        self.clone_tab.account_file_combo.currentIndexChanged.connect(self._save_settings)
+        self.general_tab.account_file_combo.currentIndexChanged.connect(self._save_settings)
         self._on_device_changed()
         self._log(
             "Ứng dụng đã khởi động. Quét thiết bị ADB và chọn thiết bị cần chạy."
@@ -530,12 +530,12 @@ class MainWindow(QMainWindow):
         if hasattr(self, "tabs") and self.tabs.count():
             self.tabs.setCurrentIndex(max(0, min(tab_index, self.tabs.count() - 1)))
 
-        if hasattr(self, "clone_tab"):
+        if hasattr(self, "general_tab"):
             account_files = self._ui_settings.value("clone/account_files", [])
             if isinstance(account_files, str):
                 account_files = [account_files] if account_files else []
             account_file = self._ui_settings.value("clone/account_file", "")
-            self.clone_tab.set_account_files(list(account_files or []), str(account_file or ""))
+            self.general_tab.set_account_files(list(account_files or []), str(account_file or ""))
             for step_id, widget in self._clone_settings_widgets().items():
                 key = f"clone/controls/{step_id}"
                 if self._ui_settings.contains(key):
@@ -543,9 +543,9 @@ class MainWindow(QMainWindow):
                     widget.setChecked(str(value).lower() in {"true", "1", "yes"})
 
             # Xác định giai đoạn theo ngày hiện tại trước khi khôi phục lựa chọn.
-            table_combo = self.clone_tab.clone_regional_ranked_battle_table
-            rank_combo = self.clone_tab.clone_regional_ranked_battle_rank
-            mode = self.clone_tab._regional_prediction_mode[0]
+            table_combo = self.general_tab.clone_regional_ranked_battle_table
+            rank_combo = self.general_tab.clone_regional_ranked_battle_rank
+            mode = self.general_tab._regional_prediction_mode[0]
             if mode in {"tables", "regional_champion", "world_champion"}:
                 saved_global_rank = self._ui_settings.value(
                     "clone/regional_prediction_global_rank"
@@ -571,11 +571,11 @@ class MainWindow(QMainWindow):
 
     def _clone_settings_widgets(self) -> dict[str, QCheckBox]:
         """Return Clone task toggles keyed by their steps.json IDs."""
-        if not hasattr(self, "clone_tab"):
+        if not hasattr(self, "general_tab"):
             return {}
         return {
             str(widget.property("step_id")): widget
-            for widget in self.clone_tab.findChildren(QCheckBox)
+            for widget in self.general_tab.findChildren(QCheckBox)
             if widget.property("step_id")
         }
 
@@ -591,11 +591,11 @@ class MainWindow(QMainWindow):
                 widget.editingFinished.connect(self._save_settings)
         for widget in self._clone_settings_widgets().values():
             widget.toggled.connect(self._save_settings)
-        if hasattr(self, "clone_tab"):
-            self.clone_tab.clone_regional_ranked_battle_table.currentIndexChanged.connect(
+        if hasattr(self, "general_tab"):
+            self.general_tab.clone_regional_ranked_battle_table.currentIndexChanged.connect(
                 self._save_settings
             )
-            self.clone_tab.clone_regional_ranked_battle_rank.currentIndexChanged.connect(
+            self.general_tab.clone_regional_ranked_battle_rank.currentIndexChanged.connect(
                 self._save_settings
             )
 
@@ -616,22 +616,22 @@ class MainWindow(QMainWindow):
             self._ui_settings.setValue(f"controls/{name}", value)
         if hasattr(self, "tabs"):
             self._ui_settings.setValue("ui/selected_tab", self.tabs.currentIndex())
-        if hasattr(self, "clone_tab"):
+        if hasattr(self, "general_tab"):
             self._ui_settings.setValue(
-                "clone/account_file", self.clone_tab.account_file()
+                "clone/account_file", self.general_tab.account_file()
             )
             self._ui_settings.setValue(
-                "clone/account_files", self.clone_tab.account_files()
+                "clone/account_files", self.general_tab.account_files()
             )
             for step_id, widget in self._clone_settings_widgets().items():
                 self._ui_settings.setValue(f"clone/controls/{step_id}", widget.isChecked())
-            mode = self.clone_tab._regional_prediction_mode[0]
+            mode = self.general_tab._regional_prediction_mode[0]
             if mode == "tables":
-                global_rank = self.clone_tab.current_config().get(
+                global_rank = self.general_tab.current_config().get(
                     "regional_ranked_battle_prediction_global_rank"
                 )
             elif mode in {"regional_champion", "world_champion"}:
-                global_rank = self.clone_tab.clone_regional_ranked_battle_rank.currentData()
+                global_rank = self.general_tab.clone_regional_ranked_battle_rank.currentData()
             else:
                 global_rank = None
 
@@ -1149,8 +1149,8 @@ class MainWindow(QMainWindow):
             self.device_combo.setEnabled(True)
 
     def _current_config(self) -> dict:
-        if self.tabs.currentWidget() is self.clone_tab:
-            return self.clone_tab.current_config()
+        if self.tabs.currentWidget() is self.general_tab:
+            return self.general_tab.current_config()
         if self.tabs.tabText(self.tabs.currentIndex()) == "Mưu Binh":
             config = self._game_config()
             config.update({

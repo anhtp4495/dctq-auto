@@ -1,4 +1,4 @@
-"""Giao diện cấu hình chạy lần lượt các tài khoản clone."""
+"""Giao diện cấu hình tab Tổng hợp (chạy lần lượt các tài khoản)."""
 
 from pathlib import Path
 
@@ -47,7 +47,7 @@ from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_config import BattleConfig
 
 
-class CloneTab(QWidget):
+class GeneralTab(QWidget):
     """Chọn file tài khoản và các nhiệm vụ cần thực hiện cho mỗi tài khoản."""
 
     def __init__(self, parent=None) -> None:

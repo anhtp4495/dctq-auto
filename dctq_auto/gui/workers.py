@@ -383,10 +383,10 @@ class BotWorker(
         BotWorker._input_text(device, value)
 
     def _run_clone_login(self, device) -> None:
-        """Run the optimized Clone flow for the configured accounts."""
-        from dctq_auto.tasks.clone.flow import run_clone_flow_optimize
+        """Run the General (Tổng hợp) flow for the configured accounts."""
+        from dctq_auto.tasks.general.flow import run_general_flow
 
-        run_clone_flow_optimize(self, device)
+        run_general_flow(self, device)
 
 
     def run(self) -> None:
