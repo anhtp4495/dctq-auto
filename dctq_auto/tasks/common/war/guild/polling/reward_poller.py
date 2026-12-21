@@ -24,13 +24,15 @@ class GuildWarRewardPoller(BasePoller):
     step_id = _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG
     category_key = "guild_war_reward"
 
+    # Ưu tiên phần thưởng chưa nhận để không kết thúc sớm khi trên màn hình
+    # đồng thời có cả phần thưởng đã nhận và chưa nhận.
     state_by_template = {
-        _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DA_NHAN_THUONG1: "reward_claimed",
-        _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DA_NHAN_THUONG2: "reward_claimed",
-        _TEMPLATE_CHIEN_TRANH_TAM_QUAN_DA_NHAN_THUONG: "reward_claimed",
         _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG1: "reward_available",
         _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_CHUA_NHAN_THUONG2: "reward_available",
         _TEMPLATE_CHIEN_TRANH_TAM_QUAN_CHUA_NHAN_THUONG: "reward_available",
+        _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DA_NHAN_THUONG1: "reward_claimed",
+        _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DA_NHAN_THUONG2: "reward_claimed",
+        _TEMPLATE_CHIEN_TRANH_TAM_QUAN_DA_NHAN_THUONG: "reward_claimed",
         _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_AN_CHO_TRONG_DE_NHAN_THUONG: "tap_blank_to_claim",
         _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_AN_CHO_TRONG_DE_THOAT: "tap_blank_to_exit",
         _TEMPLATE_CHIEN_TRANH_DOAN_CHIEN_DONG_TONG_KET: "close_summary",
