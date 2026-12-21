@@ -130,7 +130,7 @@ def create_scheduled_steps(steps):
     selected_steps = list(steps)
 
     # Sự kiện - Nhận quà hằng ngày
-    selected_steps.append(_STEP_SU_KIEN_TANG_QUA_HANG_NGAY)
+    #selected_steps.append(_STEP_SU_KIEN_TANG_QUA_HANG_NGAY)
 
     # Trung thu thuế
     current_time = datetime.now().time()
