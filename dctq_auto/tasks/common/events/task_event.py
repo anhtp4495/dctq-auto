@@ -11,8 +11,14 @@ from dctq_auto.tasks.common.events.running import (
 )
 
 
+_EVENT_RUNNERS = {
+    _STEP_SU_KIEN_SA_BAN_DIEN_VO: MilitaryTerrainModelRunner,
+    _STEP_SU_KIEN_TANG_QUA_HANG_NGAY: DailyGiftRunner,
+}
+
+
 def run(worker, account, steps, device, ocr_client, log) -> list[str]:
-    """Chạy các sự kiện đã được chọn và chỉ loại step khi hoàn tất thành công."""
+    """Chạy các sự kiện đã chọn và chỉ loại step khi hoàn tất thành công."""
     for step in (_STEP_SU_KIEN_SA_BAN_DIEN_VO, _STEP_SU_KIEN_TANG_QUA_HANG_NGAY):
         if step not in steps:
             continue
@@ -30,13 +36,11 @@ def run(worker, account, steps, device, ocr_client, log) -> list[str]:
         )
         context["label"] = label
         log(f"[{account.display_name}] Bắt đầu task Sự kiện - {label}.")
+
         try:
             poller = create_poller(step, context)
-            if step == _STEP_SU_KIEN_TANG_QUA_HANG_NGAY:
-                poller.start(context)
-                completed = DailyGiftRunner(poller).run(context)
-            else:
-                completed = MilitaryTerrainModelRunner(poller).run(context)
+            runner = _EVENT_RUNNERS[step](poller)
+            completed = runner.run(context)
         except Exception as exc:
             log(f"[{account.display_name}] [{label}] Task phát sinh lỗi: {exc}")
             continue
