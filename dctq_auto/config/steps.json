@@ -92,7 +92,7 @@
   {
     "id": "su_kien_tang_qua_hang_ngay",
     "display_name": "Sự kiện - Tặng quà hằng ngày",
-    "priority": 10452
+    "priority": 1
   },
   {
     "id": "clone_chien_tranh_quoc_chien",
