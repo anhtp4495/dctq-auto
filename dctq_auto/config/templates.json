@@ -2275,8 +2275,8 @@
         },
         "man_hinh_chinh": {
           "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Màn hình chính",
-          "rect": { "top": 829, "left": 869, "right": 1040, "bottom": 956},
-          "search_rect": { "top": 776, "left": 720, "right": 1258, "bottom": 1018},
+          "rect": { "top": 186, "left": 664, "right": 1059, "bottom": 250},
+          "search_rect": { "top": 0, "left": 464, "right": 1580, "bottom": 342},
           "threshold": 0.70,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
