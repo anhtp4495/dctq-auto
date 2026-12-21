@@ -69,7 +69,7 @@ class NoelDailyMissionPoller(BasePoller):
                     account=account, log=log,
                 ),
                 "loi_vao_nhiem_vu": match(
-                    screen, self._templates[_TEMPLATE_NOEL_NHIEM_VU_HANG_NAY_LOI_VAO_NHIEM_VU],
+                    screen, self._templates[_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO_NHIEM_VU],
                     account=account, log=log,
                 ),
                 "man_hinh_chinh": match(
