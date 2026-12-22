@@ -5,6 +5,9 @@ from dctq_auto.config.constants import (
     _STEP_QUOC_VAN,
     _STEP_TRUNG_THU_THUE,
 )
+from dctq_auto.tasks.common.activity.perk.polling.giftcode_poller import (
+    GiftcodePoller,
+)
 from dctq_auto.tasks.common.activity.perk.polling.collect_tribute_poller import (
     CollectTributePoller,
 )
