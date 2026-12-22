@@ -3,6 +3,9 @@
 import logging
 import time
 
+from dctq_auto.config.constants import (
+    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_NHAN_THUONG,
+)
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 
 
@@ -113,7 +116,7 @@ class RewardRegionalRankedBattlePredictionRunner:
                     continue
 
                 template = self.poller._templates[
-                    "_TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_NHAN_THUONG"
+                    _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_NHAN_THUONG
                 ]
                 search_rect = template.search_rect
                 if search_rect is None:
