@@ -50,6 +50,11 @@
     "priority": 10105
   },
   {
+    "id": "quan_doan_anh_hung_liet_truyen",
+    "display_name": "Anh hùng liệt truyện",
+    "priority": 10106
+  },
+  {
     "id": "quan_doan_lanh_dia_chien_muu_ke",
     "display_name": "Lãnh địa chiến - Mưu kế",
     "priority": 10108
