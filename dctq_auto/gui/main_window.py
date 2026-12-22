@@ -406,6 +406,7 @@ class MainWindow(QMainWindow):
         self._connect_settings_persistence()
         self.tabs.currentChanged.connect(self._save_settings)
         self.general_tab.account_file_combo.currentIndexChanged.connect(self._save_settings)
+        self.general_tab.giftcode_file_edit.textChanged.connect(self._save_settings)
         self._on_device_changed()
         self._log(
             "Ứng dụng đã khởi động. Quét thiết bị ADB và chọn thiết bị cần chạy."
@@ -536,6 +537,8 @@ class MainWindow(QMainWindow):
                 account_files = [account_files] if account_files else []
             account_file = self._ui_settings.value("clone/account_file", "")
             self.general_tab.set_account_files(list(account_files or []), str(account_file or ""))
+            giftcode_file = self._ui_settings.value("clone/giftcode_file", "")
+            self.general_tab.set_giftcode_file(str(giftcode_file or ""))
             for step_id, widget in self._general_settings_widgets().items():
                 key = f"clone/controls/{step_id}"
                 if self._ui_settings.contains(key):
@@ -622,6 +625,9 @@ class MainWindow(QMainWindow):
             )
             self._ui_settings.setValue(
                 "general/account_files", self.general_tab.account_files()
+            )
+            self._ui_settings.setValue(
+                "clone/giftcode_file", self.general_tab.giftcode_file()
             )
             for step_id, widget in self._general_settings_widgets().items():
                 self._ui_settings.setValue(f"clone/controls/{step_id}", widget.isChecked())
