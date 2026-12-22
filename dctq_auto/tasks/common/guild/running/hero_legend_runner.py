@@ -20,13 +20,6 @@ class HeroLegendRunner:
             or "unknown-device"
         )
         poller_logger = logging.getLogger("dctq_auto.guild")
-
-        state_transitions = {
-            "entry": "battle",
-            "battle": "reward",
-            "reward": "exiting",
-            "exiting": None,
-        }
         context["state"] = "entry"
 
         while True:
@@ -41,22 +34,24 @@ class HeroLegendRunner:
             if observation is None:
                 return False
 
-            state = context["state"]
-            next_state = state_transitions.get(state)
-            if state not in state_transitions:
-                raise ValueError(
-                    f"State Anh hùng liệt truyện không hợp lệ: {state}"
-                )
-
-            if next_state is None:
+            if context["state"] == "entry":
+                context["state"] = "battle"
+            elif context["state"] == "battle":
+                context["state"] = "reward"
+            elif context["state"] == "reward":
+                context["state"] = "exiting"
+            elif context["state"] == "exiting":
                 self.poller.finish(context, "success", "Đã hoàn thành")
                 return True
+            else:
+                raise ValueError(
+                    f"State Anh hùng liệt truyện không hợp lệ: {context['state']}"
+                )
 
-            context["state"] = next_state
             poller_logger.log_format(
                 logging.INFO,
                 serial,
                 account.display_name,
                 context["label"],
-                f"Chuyển state: {state} -> {next_state}",
+                f"Chuyển state: {context['state']}",
             )
