@@ -747,6 +747,72 @@
         }
       }
     },
+    "quan_doan.anh_hung_liet_truyen": {
+      "source_image": "resources/screens/quan_doan/anh_hung_liet_truyen.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Màn hình chính",
+          "rect": { "top": 890, "left": 1505, "right": 1537, "bottom": 916},
+          "search_rect": { "top": 880, "left": 1333, "right": 1545, "bottom": 961},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Lối vào",
+          "rect": { "top": 47, "left": 734, "right": 1162, "bottom": 119},
+          "search_rect": { "top": 19, "left": 600, "right": 1292, "bottom": 173},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_liet_truyen": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Chọn liệt truyện",
+          "rect": { "top": 200, "left": 524, "right": 800, "bottom": 288},
+          "search_rect": { "top": 6, "left": 443, "right": 1477, "bottom": 156},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xac_nhan": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Xác nhận",
+          "rect": { "top": 462, "left": 868, "right": 1009, "bottom": 547},
+          "search_rect": { "top": 13, "left": 449, "right": 1471, "bottom": 924},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_ai": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Chọn ải khiêu chiến",
+          "rect": { "top": 901, "left": 1375, "right": 1496, "bottom": 944},
+          "search_rect": { "top": 867, "left": 1313, "right": 1560, "bottom": 969},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "vuot_ai": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Vượt ải",
+          "rect": { "top": 364, "left": 668, "right": 771, "bottom": 445},
+          "search_rect": { "top": 115, "left": 462, "right": 1450, "bottom": 910},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Nhận thưởng nhanh",
+          "rect": { "top": 462, "left": 868, "right": 1009, "bottom": 547},
+          "search_rect": { "top": 13, "left": 449, "right": 1471, "bottom": 924},
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Thoát",
+          "rect": { "top": 207, "left": 1094, "right": 1152, "bottom": 262},
+          "search_rect": { "top": 0, "left": 1356, "right": 1503, "bottom": 130},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "quan_doan.cau_van": {
       "source_image": "resources/screens/quan_doan/cau_van.png",
       "templates": {
