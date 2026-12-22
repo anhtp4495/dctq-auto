@@ -2,6 +2,7 @@
 
 from dctq_auto.config.constants import (
     _STEP_DIEM_DANH,
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
     _STEP_QUOC_VAN,
     _STEP_TRUNG_THU_THUE,
 )
@@ -23,6 +24,7 @@ _POLLERS_BY_STEP = {
     _STEP_DIEM_DANH: DailyCheckInPoller,
     _STEP_QUOC_VAN: NationalFortuneGiftPoller,
     _STEP_TRUNG_THU_THUE: CollectTributePoller,
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE: GiftcodePoller,
 }
 
 
