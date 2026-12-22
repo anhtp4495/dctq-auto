@@ -41,6 +41,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
+    _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_NHAN_THUONG,
     _STEP_QUAN_DOAN_LANH_DIA_CHIEN_MUU_KE,
     _CURRENT_ACCOUNT_DISPLAY_NAME,
 )
@@ -343,6 +344,10 @@ class GeneralTab(QWidget):
         regional_prediction_row.addWidget(self.clone_regional_ranked_battle_rank)
         regional_prediction_row.addStretch(1)
         reward_layout.addLayout(regional_prediction_row)
+        self.clone_reward_regional_ranked_battle_prediction = self._create_step_checkbox(
+            _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_NHAN_THUONG
+        )
+        reward_layout.addWidget(self.clone_reward_regional_ranked_battle_prediction)
         layout.addWidget(reward_group)
 
         self._regional_prediction_mode = None
@@ -563,6 +568,7 @@ class GeneralTab(QWidget):
             _STEP_CHIEN_TRANH_QUOC_CHIEN: self.clone_quoc_chien.isChecked(),
             _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG: self.clone_reward_guild.isChecked(),
             _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN: self.clone_regional_ranked_battle_prediction.isChecked(),
+            _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_NHAN_THUONG: self.clone_reward_regional_ranked_battle_prediction.isChecked(),
             "regional_ranked_battle_prediction_target": (
                 "top64" if self._regional_prediction_mode[0] == "tables"
                 else "top4" if self._regional_prediction_mode[0] in {
