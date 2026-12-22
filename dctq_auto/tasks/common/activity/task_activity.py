@@ -2,6 +2,7 @@
 
 from dctq_auto.config.constants import (
     _STEP_DIEM_DANH,
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
     _STEP_QUOC_VAN,
     _STEP_TRUNG_THU_THUE,
 )
@@ -21,6 +22,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
             _STEP_DIEM_DANH,
             _STEP_QUOC_VAN,
             _STEP_TRUNG_THU_THUE,
+            _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
         }.intersection(steps)
         if not selected_perk_steps:
             return steps
