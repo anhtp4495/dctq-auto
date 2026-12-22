@@ -26,6 +26,7 @@ from dctq_auto.config.constants import (
     _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _STEP_CHIEN_TRANH_QUOC_CHIEN,
     _STEP_DIEM_DANH,
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
     _STEP_TRUNG_THU_THUE,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
@@ -186,6 +187,22 @@ def create_common_tasks(steps):
 def run_general_flow(self, device) -> None:
     """Điều phối toàn bộ luồng Tổng hợp: đọc config một lần rồi xử lý từng account."""
     config = _get_general_config(self)
+    giftcode_file = str(config.get("general_giftcode_file", "") or "").strip()
+    giftcodes = []
+    if giftcode_file:
+        try:
+            giftcodes = [
+                line.strip()
+                for line in Path(giftcode_file).expanduser().read_text(
+                    encoding="utf-8-sig"
+                ).splitlines()
+                if line.strip()
+            ]
+        except (OSError, UnicodeError) as exc:
+            self.log_message.emit(
+                f"Không đọc được file Giftcode '{giftcode_file}': {exc}"
+            )
+    config["giftcodes"] = giftcodes
     # Keep the GUI snapshot (including BattleConfig) available to task runners.
     self._config.update(config)
     account_file = str(config.get("general_account_file", "") or "").strip()
@@ -218,6 +235,11 @@ def run_general_flow(self, device) -> None:
     selected_steps = create_scheduled_steps(
         step_registry.get_enabled_steps(config)
     )
+    if _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE in selected_steps and not giftcodes:
+        selected_steps.remove(_STEP_HOAT_DONG_PHUC_LOI_GIFFCODE)
+        self.log_message.emit(
+            "Không có Giftcode hợp lệ trong file; bỏ qua step Giftcode."
+        )
     common_tasks = sort_tasks_by_priority(
         create_common_tasks(selected_steps), step_registry
     )
