@@ -12,8 +12,30 @@ class NoelDailyMissionRunner:
     def __init__(self, poller):
         self.poller = poller
 
+    def _update_mission_progress(self, context, mission_key, matched) -> None:
+        """Cập nhật trạng thái tiến trình theo kết quả nhận diện nhiệm vụ."""
+        template_path = self.poller.mission_templates[mission_key]
+        description = self.poller._templates[template_path].description
+        status = "failed" if matched is not None else "success"
+        message = "Chưa hoàn thành" if matched is not None else "Đã hoàn thành"
+
+        worker = context["worker"]
+        worker.UpdateOrCreateProcessProgress(
+            name=description,
+            status=status,
+            current=1,
+            total=1,
+            message=message,
+            parent_id=context.get("process_id"),
+        )
+
+        context["log"](
+            f"[{context['account'].display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+            f"{description}: {status} - {message}."
+        )
+
     def run(self, context) -> bool:
-        """Vào sự kiện, nhận thưởng rồi thoát về màn hình Hoạt động."""
+        """Vào sự kiện, nhận thưởng, kiểm tra 6 nhiệm vụ rồi thoát."""
         account = context["account"]
         device = context["device"]
         log = context["log"]
@@ -80,18 +102,23 @@ class NoelDailyMissionRunner:
                     )
                     continue
 
-                if observation.get("chua_dat") is not None:
-                    context["state"] = "exiting"
-                    log(
-                        f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                        "Chỉ nhận diện chua_dat; chuyển sang exiting."
+                context["state"] = "checking_missions"
+                log(
+                    f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+                    "Bắt đầu kiểm tra tiến trình 6 nhiệm vụ."
+                )
+                continue
+
+            if state == "checking_missions":
+                for mission_key in self.poller.mission_templates:
+                    self._update_mission_progress(
+                        context, mission_key, observation.get(mission_key)
                     )
-                    continue
 
                 context["state"] = "exiting"
                 log(
                     f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
-                    "Không nhận diện được template nhận thưởng; chuyển sang exiting."
+                    "Đã kiểm tra đủ 6 nhiệm vụ; chuyển sang exiting."
                 )
                 continue
 
