@@ -110,6 +110,17 @@ class NoelDailyMissionRunner:
                 continue
 
             if state == "checking_missions":
+                nhan_thuong = observation.get("nhan_thuong")
+                if nhan_thuong is not None:
+                    x, y = click_match(device, nhan_thuong)
+                    context["state"] = "nhan_thuong"
+                    log(
+                        f"[{account.display_name}] [Giáng sinh - Nhiệm vụ hằng ngày] "
+                        f"Phát hiện nhan_thuong khi kiểm tra nhiệm vụ; "
+                        f"click tại ({x}, {y}), quay lại state nhan_thuong."
+                    )
+                    continue
+
                 for mission_key in self.poller.mission_templates:
                     self._update_mission_progress(
                         context, mission_key, observation.get(mission_key)
