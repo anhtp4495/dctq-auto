@@ -7,6 +7,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_DONG_GOP_KNB,
     _STEP_QUAN_DOAN_CAU_VAN,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
 )
 from .blessing_poller import BlessingPoller
 from .boss_reward_poller import BossRewardPoller
@@ -15,6 +16,7 @@ from .knb_poller import KnbPoller
 from .lucky_bag_poller import LuckyBagPoller
 from .territory_war_tactics_poller import TerritoryWarTacticsPoller
 from .rations_poller import RationsPoller
+from .hero_legend_poller import HeroLegendPoller
 
 __all__ = [
     "BlessingPoller",
@@ -22,6 +24,7 @@ __all__ = [
     "DailyCheckInPoller",
     "KnbPoller",
     "LuckyBagPoller",
+    "HeroLegendPoller",
     "RationsPoller",
     "TerritoryWarTacticsPoller",
     "create_pollers",
@@ -35,6 +38,7 @@ _POLLERS_BY_STEP = {
     _STEP_QUAN_DOAN_DONG_GOP_KNB: KnbPoller,
     _STEP_QUAN_DOAN_CAU_VAN: BlessingPoller,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS: BossRewardPoller,
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN: HeroLegendPoller,
 }
 
 
