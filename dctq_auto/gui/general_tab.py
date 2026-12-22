@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QGroupBox,
     QButtonGroup,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -113,6 +114,16 @@ class GeneralTab(QWidget):
             _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE
         )
         phuc_loi_layout.addWidget(self.clone_giftcode)
+
+        giftcode_file_row = QHBoxLayout()
+        self.giftcode_file_edit = QLineEdit()
+        self.giftcode_file_edit.setPlaceholderText("Chọn file danh sách Giftcode (.txt)")
+        self.giftcode_file_edit.setToolTip("Mỗi dòng trong file là một Giftcode.")
+        giftcode_file_row.addWidget(self.giftcode_file_edit, 1)
+        self.giftcode_file_button = QPushButton("Chọn file…")
+        self.giftcode_file_button.clicked.connect(self._browse_giftcode_file)
+        giftcode_file_row.addWidget(self.giftcode_file_button)
+        phuc_loi_layout.addLayout(giftcode_file_row)
         layout.addWidget(phuc_loi_group)
 
         maturity_group = QGroupBox("Trưởng thành")
@@ -445,6 +456,25 @@ class GeneralTab(QWidget):
         checkbox.setProperty("step_id", step_id)
         return checkbox
 
+    def _browse_giftcode_file(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(
+            self,
+            "Chọn file danh sách Giftcode",
+            str(Path.home()),
+            "Text files (*.txt);;All files (*)",
+        )
+        if filename:
+            self.set_giftcode_file(filename)
+
+    def set_giftcode_file(self, filename: str) -> None:
+        """Đặt đường dẫn file chứa danh sách Giftcode."""
+        self.giftcode_file_edit.setText(
+            str(Path(filename).expanduser()) if filename else ""
+        )
+
+    def giftcode_file(self) -> str:
+        return self.giftcode_file_edit.text().strip()
+
     def _browse_file(self) -> None:
         filename, _ = QFileDialog.getOpenFileName(
             self,
@@ -531,6 +561,7 @@ class GeneralTab(QWidget):
         return {
             "clone_mode": True,
             "general_account_file": self.account_file(),
+            "general_giftcode_file": self.giftcode_file(),
             "clone_login": True,
             _STEP_DIEM_DANH: self.clone_daily_check_in.isChecked(),
             _STEP_QUOC_VAN: self.clone_receive_quoc_van.isChecked(),
