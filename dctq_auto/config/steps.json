@@ -85,6 +85,11 @@
     "priority": 10450
   },
   {
+    "id": "chien_tranh_tranh_ba_khu_vuc_nhan_thuong",
+    "display_name": "Tranh Bá Khu Vực - Nhận thưởng",
+    "priority": 10451
+  },
+  {
     "id": "su_kien_dong_ngo_mat_kho",
     "display_name": "Sự kiện - Đông Ngô mật khố",
     "priority": 10450
