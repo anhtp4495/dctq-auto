@@ -4,6 +4,7 @@ import logging
 
 from dctq_auto.config.constants import (
     _STEP_DIEM_DANH,
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
     _STEP_QUOC_VAN,
     _STEP_TRUNG_THU_THUE,
 )
@@ -21,7 +22,11 @@ from dctq_auto.tasks.common.activity.perk.polling.national_fortune_gift_poller i
 from dctq_auto.tasks.common.activity.perk.running import (
     CollectTributeRunner,
     DailyCheckInRunner,
+    GiftcodeRunner,
     NationalFortuneGiftRunner,
+)
+from dctq_auto.tasks.common.activity.perk.polling.giftcode_poller import (
+    GiftcodePoller,
 )
 
 
@@ -29,6 +34,7 @@ _RUNNER_BY_STEP = {
     _STEP_DIEM_DANH: (DailyCheckInPoller, DailyCheckInRunner),
     _STEP_QUOC_VAN: (NationalFortuneGiftPoller, NationalFortuneGiftRunner),
     _STEP_TRUNG_THU_THUE: (CollectTributePoller, CollectTributeRunner),
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE: (GiftcodePoller, GiftcodeRunner),
 }
 
 
@@ -48,6 +54,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
         "device": device,
         "ocr_client": ocr_client,
         "log": log,
+        "giftcodes": list(getattr(worker, "_config", {}).get("giftcodes", [])),
     }
     process_ids = getattr(worker, "_current_process_ids", None) or {}
     serial = (
