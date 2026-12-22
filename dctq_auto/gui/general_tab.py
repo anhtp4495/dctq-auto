@@ -109,6 +109,10 @@ class GeneralTab(QWidget):
         self.clone_receive_quoc_van.setChecked(False)
         phuc_loi_layout.addWidget(self.clone_receive_quoc_van)
         phuc_loi_layout.addWidget(self.clone_daily_check_in)
+        self.clone_giftcode = self._create_step_checkbox(
+            _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE
+        )
+        phuc_loi_layout.addWidget(self.clone_giftcode)
         layout.addWidget(phuc_loi_group)
 
         maturity_group = QGroupBox("Trưởng thành")
@@ -530,6 +534,7 @@ class GeneralTab(QWidget):
             "clone_login": True,
             _STEP_DIEM_DANH: self.clone_daily_check_in.isChecked(),
             _STEP_QUOC_VAN: self.clone_receive_quoc_van.isChecked(),
+            _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE: self.clone_giftcode.isChecked(),
             _STEP_TRUONG_THANH: self.clone_maturity.isChecked(),
             _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY: self.clone_reward_daily_missions.isChecked(),
             _STEP_QUAN_DOAN_BAO_DANH: self.clone_guild_check_in.isChecked(),
