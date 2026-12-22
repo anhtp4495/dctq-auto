@@ -4,12 +4,18 @@ from dctq_auto.config.constants import (
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
     _TEMPLATE_MAIN_HOAT_DONG,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_BAO_DANH_QUAN_DOAN,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CHUA_DAT,
+    _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CONG_HIEN_QUAN_DOAN,
+    _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_GIAO_TRANH_CUOP_BAO_CHAU,
+    _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_GUI_TUI_PHUC,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_HOI_THANH,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO_NHIEM_VU,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_MAN_HINH_CHINH,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHAN_THUONG,
+    _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHIEM_VU_THAP_LUU_LY,
+    _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THAM_DO_LANH_DIA,
     _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THOAT,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
@@ -23,6 +29,15 @@ class NoelDailyMissionPoller(BasePoller):
 
     name = get_clone_step_registry().get_label(_STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY)
 
+    mission_templates = {
+        "tham_do_lanh_dia": _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THAM_DO_LANH_DIA,
+        "nhiem_vu_thap_luu_ly": _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHIEM_VU_THAP_LUU_LY,
+        "giao_tranh_cuop_bao_chau": _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_GIAO_TRANH_CUOP_BAO_CHAU,
+        "cong_hien_quan_doan": _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CONG_HIEN_QUAN_DOAN,
+        "gui_tui_phuc": _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_GUI_TUI_PHUC,
+        "bao_danh_quan_doan": _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_BAO_DANH_QUAN_DOAN,
+    }
+
     templates = (
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO,
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_LOI_VAO_NHIEM_VU,
@@ -30,6 +45,7 @@ class NoelDailyMissionPoller(BasePoller):
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHAN_THUONG,
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CHUA_DAT,
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_AN_CHO_TRONG_DE_THOAT,
+        *mission_templates.values(),
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_HOI_THANH,
         _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THOAT,
         _TEMPLATE_MAIN_HOAT_DONG,
@@ -92,6 +108,15 @@ class NoelDailyMissionPoller(BasePoller):
                     screen, self._templates[_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_AN_CHO_TRONG_DE_THOAT],
                     account=account, log=log,
                 ),
+            }
+
+        if state == "checking_missions":
+            return {
+                key: match(
+                    screen, self._templates[template_path],
+                    account=account, log=log,
+                )
+                for key, template_path in self.mission_templates.items()
             }
 
         if state == "exiting":
