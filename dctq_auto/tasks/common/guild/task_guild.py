@@ -7,6 +7,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
     _STEP_QUAN_DOAN_TUI_PHUC,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
 )
 from dctq_auto.tasks.common.guild import task_close_guild, task_open_guild
 from dctq_auto.tasks.common.guild.task_run_guild import run as run_guild
@@ -19,6 +20,7 @@ _GUILD_STEPS = (
     _STEP_QUAN_DOAN_DONG_GOP_KNB,
     _STEP_QUAN_DOAN_CAU_VAN,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
 )
 
 
