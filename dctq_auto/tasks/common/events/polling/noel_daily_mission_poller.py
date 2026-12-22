@@ -112,11 +112,17 @@ class NoelDailyMissionPoller(BasePoller):
 
         if state == "checking_missions":
             return {
-                key: match(
-                    screen, self._templates[template_path],
+                "nhan_thuong": match(
+                    screen, self._templates[_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHAN_THUONG],
                     account=account, log=log,
-                )
-                for key, template_path in self.mission_templates.items()
+                ),
+                **{
+                    key: match(
+                        screen, self._templates[template_path],
+                        account=account, log=log,
+                    )
+                    for key, template_path in self.mission_templates.items()
+                },
             }
 
         if state == "exiting":
