@@ -4,6 +4,7 @@ import logging
 import time
 
 from dctq_auto.config.constants import (
+    _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN,
     _TEMPLATE_TRANH_BA_THE_GIOI_DU_DOAN_NHAN_THUONG,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
@@ -142,6 +143,14 @@ class RewardRegionalRankedBattlePredictionRunner:
                 continue
 
             if state == "exiting":
+                if _STEP_CHIEN_TRANH_TRANH_BA_KHU_VUC_DU_DOAN in context.get("steps", ()):
+                    self.poller.finish(context, "success", "Đã hoàn thành")
+                    log(
+                        f"[{account.display_name}] [Tranh Bá Khu Vực] "
+                        "Giữ nguyên màn hình Dự đoán để step tiếp theo sử dụng."
+                    )
+                    return True
+
                 if observation.get("main_hoat_dong") is not None:
                     self.poller.finish(context, "success", "Đã hoàn thành")
                     log(
