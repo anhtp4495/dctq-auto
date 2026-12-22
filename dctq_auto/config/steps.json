@@ -15,6 +15,11 @@
     "priority": 10003
   },
   {
+    "id": "hoat_dong_phuc_loi_giffcode",
+    "display_name": "Hoạt động - Phúc lợi - Giftcode",
+    "priority": 10004
+  },
+  {
     "id": "truong_thanh",
     "display_name": "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
     "priority": 10901
