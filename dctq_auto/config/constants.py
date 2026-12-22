@@ -245,6 +245,7 @@ _STEP_QUAN_DOAN_CAU_VAN = "quan_doan_cau_van"
 _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO = "quan_doan_dong_gop_luong_thao"
 _STEP_QUAN_DOAN_DONG_GOP_KNB = "quan_doan_dong_gop_knb"
 _STEP_QUAN_DOAN_NHAN_THUONG_BOSS = "quan_doan_nhan_thuong_boss"
+_STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN = "quan_doan_anh_hung_liet_truyen"
 
 # Step cửa hàng
 _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH = "cua_hang_danh_vong_mua_que_lanh"
