@@ -105,6 +105,7 @@ _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY = "hoat_dong_nhan_thuong_nhiem_vu_hang_ngay
 _STEP_QUOC_VAN = "hoat_dong_phuc_loi_le_bao_quoc_van"
 _STEP_DIEM_DANH = "hoat_dong_phuc_loi_diem_danh"
 _STEP_TRUNG_THU_THUE = "hoat_dong_phuc_loi_trung_thu_thue"
+_STEP_HOAT_DONG_PHUC_LOI_GIFFCODE = "hoat_dong_phuc_loi_giffcode"
 _STEP_QUAN_SU_GIAO_TRANH = "quan_su_giao_tranh"
 _STEP_TRUONG_THANH = "truong_thanh"
 _STEP_SU_KIEN_DONG_NGO_MAT_KHO = "su_kien_dong_ngo_mat_kho"
