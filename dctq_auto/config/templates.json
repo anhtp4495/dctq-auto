@@ -2731,6 +2731,22 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "lich_su_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Lịch Sử Trợ Uy] - Lối vào",
+          "rect": { "top": 273, "left": 1196, "right": 1297, "bottom": 306},
+          "search_rect": { "top": 880, "left": 750, "right": 1238, "bottom": 937},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Lịch Sử Trợ Uy] - Nhận thưởng",
+          "rect": { "top": 273, "left": 1196, "right": 1297, "bottom": 306},
+          "search_rect": { "top": 880, "left": 750, "right": 1238, "bottom": 937},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat": {
           "description": "[Màn hình chính] - [Tranh bá thế giới] - Trở về",
           "rect": { "top": 748, "left": 1060, "right": 1154, "bottom": 795},
