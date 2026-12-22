@@ -90,6 +90,12 @@ _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_MAN_HINH_CHINH = "su_kien.noel.nhiem_vu_hang_n
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHAN_THUONG = "su_kien.noel.nhiem_vu_hang_ngay/nhan_thuong"
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CHUA_DAT = "su_kien.noel.nhiem_vu_hang_ngay/chua_dat"
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_AN_CHO_TRONG_DE_THOAT = "su_kien.noel.nhiem_vu_hang_ngay/an_cho_trong_de_thoat"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THAM_DO_LANH_DIA = "su_kien.noel.nhiem_vu_hang_ngay/tham_do_lanh_dia"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_NHIEM_VU_THAP_LUU_LY = "su_kien.noel.nhiem_vu_hang_ngay/nhiem_vu_thap_luu_ly"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_GIAO_TRANH_CUOP_BAO_CHAU = "su_kien.noel.nhiem_vu_hang_ngay/giao_tranh_cuop_bao_chau"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_CONG_HIEN_QUAN_DOAN = "su_kien.noel.nhiem_vu_hang_ngay/cong_hien_quan_doan"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_GUI_TUI_PHUC = "su_kien.noel.nhiem_vu_hang_ngay/gui_tui_phuc"
+_TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_BAO_DANH_QUAN_DOAN = "su_kien.noel.nhiem_vu_hang_ngay/bao_danh_quan_doan"
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_HOI_THANH = "su_kien.noel.nhiem_vu_hang_ngay/hoi_thanh"
 _TEMPLATE_NOEL_NHIEM_VU_HANG_NGAY_THOAT = "su_kien.noel.nhiem_vu_hang_ngay/thoat"
 
