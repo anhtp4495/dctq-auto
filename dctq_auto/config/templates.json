@@ -571,6 +571,35 @@
         }
       }
     },
+    "hoat_dong.phuc_loi.giftcode": {
+      "source_image": "resources/screens/hoat_dong/phuc_loi/giftcode.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Lối vào",
+          "rect": { "top": 775, "left": 1315, "right": 1557, "bottom": 856},
+          "search_rect": { "top": 726, "left": 1239, "right": 1635, "bottom": 919},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhap_ma": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Nhập mã",
+          "rect": { "top": 639, "left": 1311, "right": 1518, "bottom": 689},
+          "search_rect": { "top": 730, "left": 1226, "right": 1638, "bottom": 898},
+          "threshold": 0.90,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Ấn chỗ trống để thoát",
+          "rect": { "top": 494, "left": 1211, "right": 1635, "bottom": 536},
+          "search_rect": { "top": 780, "left": 615, "right": 1353, "bottom": 984},
+          "threshold": 0.90,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "quan_doan": {
       "source_image": "resources/screens/quan_doan/man_hinh_chinh.png",
       "templates": {
