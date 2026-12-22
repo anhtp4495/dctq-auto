@@ -2345,6 +2345,14 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "bao_danh_quan_doan": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Báo danh quân đoàn - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat": {
           "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Thoát",
           "rect": { "top": 207, "left": 1222, "right": 1280, "bottom": 269},
