@@ -17,6 +17,5 @@ __all__ = [
     "GiftcodeRunner",
     "CollectTributeRunner",
     "DailyCheckInRunner",
-    "GiftcodeRunner",
     "NationalFortuneGiftRunner",
 ]
