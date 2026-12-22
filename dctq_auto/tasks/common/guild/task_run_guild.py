@@ -10,6 +10,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
     _STEP_QUAN_DOAN_TUI_PHUC,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
 )
 from dctq_auto.tasks.common.guild.polling import (
     DailyCheckInPoller,
@@ -18,6 +19,7 @@ from dctq_auto.tasks.common.guild.polling import (
     KnbPoller,
     BlessingPoller,
     BossRewardPoller,
+    HeroLegendPoller,
     create_pollers,
 )
 from dctq_auto.tasks.common.guild.running import (
@@ -27,6 +29,7 @@ from dctq_auto.tasks.common.guild.running import (
     KnbRunner,
     BlessingRunner,
     BossRewardRunner,
+    HeroLegendRunner,
 )
 
 
@@ -37,6 +40,7 @@ _RUNNER_BY_STEP = {
     _STEP_QUAN_DOAN_DONG_GOP_KNB: (KnbPoller, KnbRunner),
     _STEP_QUAN_DOAN_CAU_VAN: (BlessingPoller, BlessingRunner),
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS: (BossRewardPoller, BossRewardRunner),
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN: (HeroLegendPoller, HeroLegendRunner),
 }
 
 
