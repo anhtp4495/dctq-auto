@@ -162,6 +162,7 @@ def create_common_tasks(steps):
             _STEP_QUOC_VAN,
             _STEP_DIEM_DANH,
             _STEP_TRUNG_THU_THUE,
+            _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
         }),
         ("Quân đoàn", "guild", {
             _STEP_QUAN_DOAN_BAO_DANH,
