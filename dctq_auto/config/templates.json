@@ -2305,6 +2305,46 @@
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "tham_do_lanh_dia": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Thăm dò lãnh địa - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhiem_vu_thap_luu_ly": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Nhiệm vụ tháp lưu ly - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "giao_tranh_cuop_bao_chau": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Cướp 100k bảo châu - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cong_hien_quan_doan": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Cống hiến quân đoàn - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "gui_tui_phuc": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Gửi túi phúc - Chưa đạt",
+          "rect": { "top": 522, "left": 1236, "right": 1404, "bottom": 578},
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996},
+          "threshold": 0.70,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "thoat": {
           "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Thoát",
           "rect": { "top": 207, "left": 1222, "right": 1280, "bottom": 269},
