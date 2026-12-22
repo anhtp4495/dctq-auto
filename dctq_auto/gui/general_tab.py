@@ -36,6 +36,7 @@ from dctq_auto.config.constants import (
     _STEP_QUAN_DOAN_DONG_GOP_KNB,
     _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
     _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+    _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
     _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
@@ -125,6 +126,7 @@ class GeneralTab(QWidget):
         self.clone_guild_donate_knb = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_KNB)
         self.clone_guild_donate_rations = self._create_step_checkbox(_STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO)
         self.clone_guild_boss_reward = self._create_step_checkbox(_STEP_QUAN_DOAN_NHAN_THUONG_BOSS)
+        self.clone_guild_hero_legend = self._create_step_checkbox(_STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN)
         for checkbox in (
             self.clone_guild_check_in,
             self.clone_receive_lucky_bag,
@@ -132,6 +134,7 @@ class GeneralTab(QWidget):
             self.clone_guild_donate_knb,
             self.clone_guild_donate_rations,
             self.clone_guild_boss_reward,
+            self.clone_guild_hero_legend,
         ):
             guild_layout.addWidget(checkbox)
         layout.addWidget(guild_group)
@@ -530,6 +533,7 @@ class GeneralTab(QWidget):
             _STEP_QUAN_DOAN_DONG_GOP_KNB: self.clone_guild_donate_knb.isChecked(),
             _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO: self.clone_guild_donate_rations.isChecked(),
             _STEP_QUAN_DOAN_NHAN_THUONG_BOSS: self.clone_guild_boss_reward.isChecked(),
+            _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN: self.clone_guild_hero_legend.isChecked(),
             _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH: self.clone_buy_fortune_lot.isChecked(),
             _STEP_QUAN_SU_GIAO_TRANH: self.clone_quan_su_giao_tranh.isChecked(),
             "battle_config": BattleConfig(
