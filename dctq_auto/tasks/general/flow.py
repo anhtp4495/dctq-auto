@@ -297,6 +297,14 @@ def run_general_flow(self, device) -> None:
                 self._emit_clone_account_status(account.display_name, "failed")
                 self._emit_clone_account_result(account.display_name, False)
                 failed_count += 1
+                if login_error == "Không xác định được trạng thái trước đăng nhập":
+                    alert_message = (
+                        f"Tài khoản {account.display_name}: không nhận diện được "
+                        "màn hình đăng nhập bằng template. Đã dừng luồng nhiều tài khoản."
+                    )
+                    self.log_message.emit(alert_message)
+                    self.login_template_error.emit(account.display_name, alert_message)
+                    break
                 continue
         else:
             self.log_message.emit(f"[{account.display_name}] Bắt đầu tác vụ bằng phiên đăng nhập hiện tại.")
