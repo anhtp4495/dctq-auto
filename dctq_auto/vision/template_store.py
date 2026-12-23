@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -13,7 +14,18 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_CONFIG_PATH = _REPO_ROOT / "dctq_auto" / "config" / "templates.json"
+_CONFIG_PATH = _REPO_ROOT / "dctq_auto" / "config" / "templates" / "1920x1080.json"
+_TEMPLATE_CONFIG = threading.local()
+
+
+def set_template_config_path(path: str | Path) -> None:
+    """Set template config for the current worker thread."""
+    _TEMPLATE_CONFIG.path = Path(path).resolve()
+
+
+def _get_template_config_path() -> Path:
+    """Return the current thread template config or the default config."""
+    return getattr(_TEMPLATE_CONFIG, "path", _CONFIG_PATH)
 
 _METHODS = {
     "TM_CCOEFF_NORMED": cv2.TM_CCOEFF_NORMED,
@@ -38,10 +50,10 @@ class LoadedTemplate:
 
 
 @lru_cache(maxsize=16)
-def _load_screen_image(screen_name: str) -> np.ndarray | None:
+def _load_screen_image(config_path: str, screen_name: str) -> np.ndarray | None:
     """Đọc và cache ảnh nguồn của một màn hình."""
     try:
-        config = json.loads(_CONFIG_PATH.read_text(encoding="utf-8"))
+        config = json.loads(Path(config_path).read_text(encoding="utf-8"))
         source_path = _REPO_ROOT / config["screens"][screen_name]["source_image"]
         source_image = cv2.imread(str(source_path), cv2.IMREAD_COLOR)
         if source_image is None:
@@ -55,21 +67,21 @@ def _load_screen_image(screen_name: str) -> np.ndarray | None:
 
 def get_screen_image(screen_name: str) -> np.ndarray | None:
     """Trả về ảnh nguồn đã cache theo tên màn hình."""
-    return _load_screen_image(screen_name)
+    return _load_screen_image(str(_get_template_config_path()), screen_name)
 
 
 @lru_cache(maxsize=16)
-def _load_screen_templates(screen_name: str) -> dict[str, LoadedTemplate]:
+def _load_screen_templates(config_path: str, screen_name: str) -> dict[str, LoadedTemplate]:
     """Đọc config và cắt template một lần cho mỗi màn hình; kết quả được cache."""
     try:
-        config = json.loads(_CONFIG_PATH.read_text(encoding="utf-8"))
+        config = json.loads(Path(config_path).read_text(encoding="utf-8"))
         screen_config = config["screens"][screen_name]
-        source_image = _load_screen_image(screen_name)
+        source_image = _load_screen_image(config_path, screen_name)
         if source_image is None:
             return {}
         definitions = screen_config["templates"]
     except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
-        logger.warning("Không tải được cấu hình template màn hình %s từ %s: %s", screen_name, _CONFIG_PATH, exc)
+        logger.warning("Không tải được cấu hình template màn hình %s từ %s: %s", screen_name, config_path, exc)
         return {}
 
     source_height, source_width = source_image.shape[:2]
@@ -176,7 +188,7 @@ def get_templates(template_names: tuple[str, ...] | list[str]) -> dict[str, Load
             continue
 
         if screen_name not in screens:
-            screens[screen_name] = _load_screen_templates(screen_name)
+            screens[screen_name] = _load_screen_templates(str(_get_template_config_path()), screen_name)
 
         template = screens[screen_name].get(template_name)
         if template is not None:
