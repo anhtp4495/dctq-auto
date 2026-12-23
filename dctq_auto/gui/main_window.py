@@ -1868,8 +1868,10 @@ class MainWindow(QMainWindow):
             self,
             "Độ phân giải chưa được hỗ trợ",
             f"{app_name} chưa hỗ trợ {resolution}. "
-            f"{app_name} đang hỗ trợ các resolution: {supported}. "
-            "Vui lòng vào cài đặt chỉnh lại.",
+            f"{app_name} đang hỗ trợ các resolution: {supported}.\n\n"
+            "Vui lòng mở Cài đặt LDPlayer (biểu tượng bánh răng) → Hiển thị "
+            "→ Độ phân giải, chọn một độ phân giải được hỗ trợ rồi lưu lại. "
+            "Sau đó khởi động lại giả lập và chạy lại chương trình.",
         )
 
     def _on_worker_finished(self, serial: str) -> None:
