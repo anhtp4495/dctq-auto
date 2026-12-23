@@ -278,22 +278,19 @@
     "accounts3": {
       "source_image": "resources/screens/accounts/dang_nhap.png",
       "templates": {
-        "dang_nhap": {
-          "description": "Nhận diện biểu mẫu đăng nhập tài khoản.",
-          "rect": {
-            "top": 274,
-            "left": 523,
-            "right": 951,
-            "bottom": 338
-          },
+        "en": {
+          "description": "[Màn hình đăng nhập] - Login",
+          "rect": { "top": 36, "left": 1156, "right": 1253, "bottom": 82},
+          "search_rect": { "top": 251, "left": 478, "right": 1013, "bottom": 364},
           "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED",
-          "search_rect": {
-            "top": 0,
-            "left": 0,
-            "right": 1920,
-            "bottom": 1080
-          }
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "vi": {
+          "description": "[Màn hình đăng nhập] - Đăng nhập",
+          "rect": { "top": 29, "left": 176, "right": 318, "bottom": 80},
+          "search_rect": { "top": 251, "left": 478, "right": 1013, "bottom": 364},
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
         }
       }
     },
