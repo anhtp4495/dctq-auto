@@ -1446,6 +1446,7 @@ class MainWindow(QMainWindow):
         self._worker = worker
         self._selected_serial = key
         worker.log_message.connect(lambda msg, k=key: self._handle_worker_log(k, msg))
+        worker.unsupported_resolution.connect(self._show_unsupported_resolution)
         worker.stage_number_changed.connect(lambda value, k=key: self._handle_worker_stage_number(k, value))
         worker.progress_changed.connect(lambda c, t, m, k=key: self._handle_worker_progress(k, c, t, m))
         worker.progress_info_added.connect(lambda info, k=key, cl=clone: self._handle_worker_progress_info(k, info, True, cl))
@@ -1859,6 +1860,16 @@ class MainWindow(QMainWindow):
             paused += now - paused_at
         self.elapsed_time_label.setText(
             f"Thời gian đã chạy: {self._format_duration(now - started - paused)}"
+        )
+
+    def _show_unsupported_resolution(self, resolution: str, supported: str) -> None:
+        app_name = "DCTQ Auto"
+        QMessageBox.warning(
+            self,
+            "Độ phân giải chưa được hỗ trợ",
+            f"{app_name} chưa hỗ trợ {resolution}. "
+            f"{app_name} đang hỗ trợ các resolution: {supported}. "
+            "Vui lòng vào cài đặt chỉnh lại.",
         )
 
     def _on_worker_finished(self, serial: str) -> None:
