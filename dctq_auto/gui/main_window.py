@@ -77,7 +77,7 @@ class ScreenshotCaptureWorker(QThread):
 
 
 class GameControlWorker(QThread):
-    """Run a game start/stop command without blocking the GUI."""
+    """Check or change the game process without blocking the GUI."""
 
     completed = Signal(str, str)
     failed = Signal(str, str)
@@ -94,8 +94,10 @@ class GameControlWorker(QThread):
                 output = device.shell(
                     "am start -n com.daichien.mobile/com.qtz.game.main.Logo"
                 )
-            else:
+            elif self.action == "stop":
                 output = device.shell("am force-stop com.daichien.mobile")
+            else:
+                output = device.shell("pidof com.daichien.mobile")
             self.completed.emit(self.action, str(output or "").strip())
         except Exception as exc:
             self.failed.emit(self.action, str(exc))
@@ -155,14 +157,16 @@ class MainWindow(QMainWindow):
         device_layout.addWidget(self.device_list)
 
         game_control_row = QHBoxLayout()
-        self.start_game_button = QPushButton("▶ Start Game")
-        self.start_game_button.clicked.connect(self.start_game)
-        game_control_row.addWidget(self.start_game_button)
-        self.stop_game_button = QPushButton("■ Stop Game")
-        self.stop_game_button.clicked.connect(self.stop_game)
-        game_control_row.addWidget(self.stop_game_button)
+        self.game_control_button = QPushButton("Start Game")
+        self.game_control_button.clicked.connect(self.toggle_game)
+        game_control_row.addWidget(self.game_control_button)
         device_layout.addLayout(game_control_row)
         self._game_control_worker = None
+        self._game_running = False
+        self._game_status_timer = QTimer(self)
+        self._game_status_timer.setInterval(3000)
+        self._game_status_timer.timeout.connect(self._check_game_status)
+        self._game_status_timer.start()
 
         # Keep the device list compact; don't let it stretch and create a gap above the buttons.
         top_row.addWidget(device_panel, 0)
@@ -891,6 +895,7 @@ class MainWindow(QMainWindow):
         self._refresh_selected_worker_view()
         self.scan_button.setEnabled(True)
         self._update_game_control_buttons()
+        self._check_game_status()
         if serial:
             self._log(f"Đã chọn thiết bị ADB: {serial}")
 
@@ -1155,35 +1160,46 @@ class MainWindow(QMainWindow):
         worker = self._game_control_worker
         busy = worker is not None and worker.isRunning()
         has_device = self.device_combo.currentData() is not None
-        enabled = has_device and not busy
-        self.start_game_button.setEnabled(enabled)
-        self.stop_game_button.setEnabled(enabled)
+        self.game_control_button.setText(
+            "Stop Game" if self._game_running else "Start Game"
+        )
+        self.game_control_button.setEnabled(has_device and not busy)
 
-    def start_game(self) -> None:
-        self._run_game_control("start")
+    def toggle_game(self) -> None:
+        if self._game_running:
+            answer = QMessageBox.question(
+                self,
+                "Xác nhận tắt game",
+                "Bạn có chắc chắn muốn tắt hoàn toàn game không?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+            self._run_game_control("stop")
+        else:
+            self._run_game_control("start")
 
-    def stop_game(self) -> None:
-        self._run_game_control("stop")
+    def _check_game_status(self) -> None:
+        serial = self.device_combo.currentData()
+        worker = self._game_control_worker
+        if not serial or (worker is not None and worker.isRunning()):
+            return
+        self._run_game_control("status")
 
     def _run_game_control(self, action: str) -> None:
         serial = self.device_combo.currentData()
         if not serial:
-            QMessageBox.warning(
-                self,
-                "Chưa chọn thiết bị",
-                "Hãy quét ADB và chọn thiết bị cần điều khiển.",
-            )
             return
-
         worker = self._game_control_worker
         if worker is not None and worker.isRunning():
             return
 
         self._update_game_control_buttons()
-        self.start_game_button.setEnabled(False)
-        self.stop_game_button.setEnabled(False)
-        label = "mở" if action == "start" else "tắt"
-        self._log(f"[{serial}] Đang {label} game…")
+        self.game_control_button.setEnabled(False)
+        if action != "status":
+            label = "mở" if action == "start" else "tắt"
+            self._log(f"[{serial}] Đang {label} game…")
 
         worker = GameControlWorker(str(serial), action, self)
         self._game_control_worker = worker
@@ -1193,10 +1209,21 @@ class MainWindow(QMainWindow):
         worker.start()
 
     def _on_game_control_completed(self, action: str, output: str) -> None:
+        if action == "status":
+            self._game_running = bool(output.strip())
+            self._update_game_control_buttons()
+            return
+
         label = "Start Game" if action == "start" else "Stop Game"
-        self._log(f"{label} thành công." + (f" Kết quả: {output}" if output else ""))
+        self._log(f"{label} đã gửi lệnh." + (f" Kết quả: {output}" if output else ""))
+        self._check_game_status()
 
     def _on_game_control_failed(self, action: str, error: str) -> None:
+        if action == "status":
+            self._game_running = False
+            self._update_game_control_buttons()
+            self._log(f"Không kiểm tra được trạng thái game: {error}")
+            return
         label = "Start Game" if action == "start" else "Stop Game"
         self._log(f"Lỗi {label}: {error}")
         QMessageBox.warning(self, f"Lỗi {label}", error)
