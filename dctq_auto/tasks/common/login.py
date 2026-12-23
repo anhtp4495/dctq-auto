@@ -10,6 +10,7 @@ import numpy as np
 from dctq_auto.config.constants import (
     _CURRENT_ACCOUNT_DISPLAY_NAME,
     _TEMPLATE_ACCOUNT_DANG_NHAP,
+    _TEMPLATE_ACCOUNT_DANG_NHAP_EN,
     _TEMPLATE_MAIN_QUAN_SU,
     _TEMPLATE_MAIN_CHIEN_TRANH,
     _TEMPLATE_MAIN_THUY_KINH_KY_DUYEN,
@@ -363,7 +364,7 @@ def prepare_login(
         detected_state = template.id
         break
 
-    if detected_state == "dang_nhap":
+    if detected_state in ("vi", "en", "dang_nhap"):
         return True, None
 
     if detected_state in ("trang_ca_nhan", "man_hinh_chinh"):
