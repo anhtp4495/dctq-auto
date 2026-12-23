@@ -7,7 +7,8 @@ _TEMPLATE_ACCOUNT_WAITING = "accounts1/waiting"
 _TEMPLATE_ACCOUNT_MAN_HINH_CHINH = "accounts2/man_hinh_chinh"
 _TEMPLATE_ACCOUNT_THONG_TIN_DANG_NHAP_KHONG_DUNG = "accounts4/thong_tin_dang_nhap_khong_dung"
 _TEMPLATE_ACCOUNT_TRANG_CA_NHAN = "accounts5/trang_ca_nhan"
-_TEMPLATE_ACCOUNT_DANG_NHAP = "accounts3/dang_nhap"
+_TEMPLATE_ACCOUNT_DANG_NHAP = "accounts3/vi"
+_TEMPLATE_ACCOUNT_DANG_NHAP_EN = "accounts3/en"
 
 _TEMPLATE_MAIN_THUY_KINH_KY_DUYEN = "main/thuy_kinh_ky_duyen"
 
