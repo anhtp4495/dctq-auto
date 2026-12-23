@@ -1447,6 +1447,7 @@ class MainWindow(QMainWindow):
         self._selected_serial = key
         worker.log_message.connect(lambda msg, k=key: self._handle_worker_log(k, msg))
         worker.unsupported_resolution.connect(self._show_unsupported_resolution)
+        worker.login_template_error.connect(self._show_login_template_error)
         worker.stage_number_changed.connect(lambda value, k=key: self._handle_worker_stage_number(k, value))
         worker.progress_changed.connect(lambda c, t, m, k=key: self._handle_worker_progress(k, c, t, m))
         worker.progress_info_added.connect(lambda info, k=key, cl=clone: self._handle_worker_progress_info(k, info, True, cl))
@@ -1860,6 +1861,16 @@ class MainWindow(QMainWindow):
             paused += now - paused_at
         self.elapsed_time_label.setText(
             f"Thời gian đã chạy: {self._format_duration(now - started - paused)}"
+        )
+
+    def _show_login_template_error(self, account_name: str, message: str) -> None:
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.beep()
+        QMessageBox.critical(
+            self,
+            "Không nhận diện được màn hình đăng nhập",
+            message + "\n\nVui lòng kiểm tra giao diện game và cập nhật template trước khi chạy lại.",
         )
 
     def _show_unsupported_resolution(self, resolution: str, supported: str) -> None:
