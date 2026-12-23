@@ -1,5 +1,6 @@
 """Background workers for GUI actions."""
 
+import re
 import shlex
 from dataclasses import replace
 from pathlib import Path
@@ -27,6 +28,7 @@ class BotWorker(
     progress_info_added = Signal(object)
     progress_info_changed = Signal(object)
     stage_number_changed = Signal(int)
+    unsupported_resolution = Signal(str, str)
 
     def __init__(
         self,
@@ -417,6 +419,46 @@ class BotWorker(
                 self._set_root_status(status, message)
             self._regional_ranked_prediction_cache.clear()
 
+    def _select_template_config(self, device) -> bool:
+        """Select the template config matching the connected Android resolution."""
+        from dctq_auto.vision.template_store import set_template_config_path
+
+        output = str(device.shell("wm size") or "")
+        sizes = re.findall(r"(Physical|Override) size:\\s*(\\d+)x(\\d+)", output)
+        if not sizes:
+            raise RuntimeError(
+                f"Không xác định được độ phân giải từ lệnh wm size: {output.strip()}"
+            )
+
+        size_by_type = {
+            kind: f"{width}x{height}"
+            for kind, width, height in sizes
+        }
+        resolution = size_by_type.get("Override") or size_by_type.get("Physical")
+        if not resolution:
+            raise RuntimeError(
+                f"Không xác định được độ phân giải từ lệnh wm size: {output.strip()}"
+            )
+
+        template_dir = Path(__file__).resolve().parents[1] / "config" / "templates"
+        config_files = sorted(template_dir.glob("*.json"))
+        supported = [path.stem for path in config_files]
+        config_path = template_dir / f"{resolution}.json"
+        if not config_path.is_file():
+            supported_text = ", ".join(supported) if supported else "không có"
+            self.log_message.emit(
+                f"Độ phân giải {resolution} chưa được hỗ trợ. "
+                f"Các resolution hiện có: {supported_text}."
+            )
+            self.unsupported_resolution.emit(resolution, supported_text)
+            return False
+
+        set_template_config_path(config_path)
+        self.log_message.emit(
+            f"Đã chọn cấu hình template {config_path.name} theo wm size."
+        )
+        return True
+
     def _run_impl(self) -> None:
         # Cache tọa độ dự đoán chỉ tồn tại trong một lượt chạy worker.
         self._regional_ranked_prediction_cache = {}
@@ -429,6 +471,9 @@ class BotWorker(
             client = AdbClient(serial=self._serial)
             device = client.connect()
             self.log_message.emit(f"Đã kết nối ADB: {self._serial}")
+            if not self._select_template_config(device):
+                self._progress_failed = True
+                return
             if self._config.get("state_war_mode"):
                 from dctq_auto.config.constants import _STEP_CUSTOM_CHIEN_TRANH_QUOC_CHIEN
                 from dctq_auto.tasks.common.state_war.task_state_war import (
