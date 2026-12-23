@@ -1,0 +1,6128 @@
+{
+  "version": 1,
+  "screens": {
+    "main": {
+      "source_image": "resources/screens/main/man_hinh_chinh.png",
+      "templates": {
+        "hoat_dong": {
+          "description": "Màn hình chính - Lối vào [Hoạt Động].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_tranh": {
+          "description": "Màn hình chính - Lối vào [Chiến Tranh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuy_kinh_ky_duyen": {
+          "description": "Màn hình chính - Lối vào [Thủy Kính kỳ duyên].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tam_quoc_lenh": {
+          "description": "Màn hình chính - Lối vào [Tam Quốc Lệnh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhan_tam_quoc_lenh": {
+          "description": "Màn hình chính - [Tam Quốc Lệnh] - Đã nhận",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "sa_ban_dien_vo": {
+          "description": "[Màn hình chính] - Lối vào [Sa bàn diễn võ]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_mo_chat": {
+          "description": "Màn hình chính - Mở trò chuyện.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cua_hang": {
+          "description": "Màn hình chính - Lối vào [Cửa hàng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_su": {
+          "description": "Màn hình chính - Lối vào [Quân Sự]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_mo_chien_tranh": {
+          "description": "Màn hình chính - Đang mở [Chiến Tranh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_mo_chien_tranh": {
+          "description": "Màn hình chính - Chưa mở [Chiến Tranh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhiem_vu_hang_ngay": {
+          "description": "[Màn hình chính] - Lối vào [Nhiệm vụ hằng ngày].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "truong_thanh": {
+          "description": "[Màn hình chính] - Lối vào [Trưởng Thành].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhan_truong_thanh": {
+          "description": "[Màn hình chính] - [Trưởng thành] - Chưa nhận",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao_bao_vat": {
+          "description": "[Màn hình chính] - [Trưởng thành] - Lối vào [Bảo vật]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao_tuong_an": {
+          "description": "[Màn hình chính] - [Trưởng thành] - Lối vào [Tướng ấn]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bao_vat": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Bảo vật]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tuong_an": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Tướng ấn]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_cong": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Chúa công]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "ve_tuong": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Vệ tướng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "than_binh": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Thần binh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_hon": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Chiến hồn]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "than_tuong": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Thần binh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trai_ngua": {
+          "description": "[Màn hình chính] - [Trưởng thành] - [Trại ngựa]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "dialog": {
+      "source_image": "resources/screens/dialog/man_hinh_chinh.png",
+      "templates": {
+        "X": {
+          "description": "[General] - X",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoat_dong": {
+          "description": "[Hoạt động] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_luc_tan_thu": {
+          "description": "[Trợ lực Tân thủ] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cap_nhat_thong_tin": {
+          "description": "[Cập nhật thông tin tài khoản] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "main.su_kien": {
+      "source_image": "resources/screens/main/su_kien.png",
+      "templates": {
+        "tang_qua_hang_ngay": {
+          "description": "[Sự kiện] - Tặng quà hằng ngày",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Sự kiện] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_tang_qua_hang_ngay": {
+          "description": "[Sự kiện] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "accounts1": {
+      "source_image": "resources/screens/accounts/waiting.png",
+      "templates": {
+        "waiting": {
+          "description": "Nhận diện màn hình đang chờ đăng nhập.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "accounts2": {
+      "source_image": "resources/screens/accounts/man_hinh_chinh.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "Màn hình chính của game.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "accounts3": {
+      "source_image": "resources/screens/accounts/dang_nhap.png",
+      "templates": {
+        "dang_nhap": {
+          "description": "Nhận diện biểu mẫu đăng nhập tài khoản.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED",
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          }
+        }
+      }
+    },
+    "accounts4": {
+      "source_image": "resources/screens/accounts/thong_tin_dang_nhap_khong_dung.png",
+      "templates": {
+        "thong_tin_dang_nhap_khong_dung": {
+          "description": "Nhận diện thông báo thông tin đăng nhập không đúng.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED",
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          }
+        }
+      }
+    },
+    "accounts5": {
+      "source_image": "resources/screens/accounts/trang_ca_nhan.png",
+      "templates": {
+        "trang_ca_nhan": {
+          "description": "Nhận diện màn hình profile sau khi vào game.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trang_ca_nhan_tuy_chon": {
+          "description": "Nhận diện màn hình profile sau khi vào game.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "accounts6": {
+      "source_image": "resources/screens/accounts/tuy_chon.png",
+      "templates": {
+        "tuy_chon": {
+          "description": "Đang mở màn hình - Tùy chọn tài khoản.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "accounts7": {
+      "source_image": "resources/screens/accounts/cai_dat_nguoi_dung.png",
+      "templates": {
+        "cai_dat_nguoi_dung": {
+          "description": "Đang mở màn hình - Cài đặt người dùng.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "accounts8": {
+      "source_image": "resources/screens/accounts/doi_tai_khoan.png",
+      "templates": {
+        "doi_tai_khoan": {
+          "description": "Đang mở màn hình - Đổi tài khoản.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "hoat_dong": {
+      "source_image": "resources/screens/hoat_dong/man_hinh_chinh.png",
+      "templates": {
+        "hoat_dong_man_hinh_chinh": {
+          "description": "Màn hình chính mục Hoạt động.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_phuc_loi": {
+          "description": "Màn hình Hoạt động - Đang chọn Phúc lợi.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_phuc_loi": {
+          "description": "Màn hình Hoạt động - Chưa chọn Phúc lợi.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_hoat_dong": {
+          "description": "Màn hình Hoạt động - Đang chọn Hoạt động.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_hoat_dong": {
+          "description": "#Màn hình Hoạt động - Chưa chọn Hoạt động.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_le_bao_quoc_van": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Đang chọn [Lễ bao Quốc vận].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_le_bao_quoc_van": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Chưa chọn [Lễ bao Quốc vận].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_diem_danh": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Đang chọn [Điểm danh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_diem_danh": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Chưa chọn [Điểm danh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_trung_thu_thue": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Đang chọn [Trưng thu thuế].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_trung_thu_thue": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Chưa chọn [Trưng thu thuế].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_gift_code": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Đang chọn [Gift Code].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_gift_code": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - Chưa chọn [Gift Code].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "hoat_dong.phuc_loi.le_bao_quoc_van": {
+      "source_image": "resources/screens/hoat_dong/phuc_loi/le_bao_quoc_van.png",
+      "templates": {
+        "chua_nhan_le_bao_mien_phi": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Lễ bao Quốc vận] - Chưa nhận Lễ bao miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_nhan_le_bao_mien_phi": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Lễ bao Quốc vận] - Đã nhận Lễ bao miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tat_thong_bao_nhan_le_bao1": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Lễ bao Quốc vận] - Tắt thông báo nhận Lễ bao miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tat_thong_bao_nhan_le_bao2": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Lễ bao Quốc vận] - Tắt thông báo nhận Lễ bao miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "hoat_dong.phuc_loi.diem_danh": {
+      "source_image": "resources/screens/hoat_dong/phuc_loi/diem_danh.png",
+      "templates": {
+        "xac_nhan_diem_danh_bu": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Điểm danh] - Xác nhận bù",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "diem_danh_bu": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Điểm danh] - Điểm danh bù",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_diem_danh": {
+          "description": "Màn hình [Hoạt động] - [Phúc lợi] - [Điểm danh] - Đã điểm danh",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "hoat_dong.phuc_loi.trung_thu_thue": {
+      "source_image": "resources/screens/hoat_dong/phuc_loi/trung_thu_thue.png",
+      "templates": {
+        "trung_thu": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Trưng thu thuế] - Trưng thu",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_trung_thu": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Trưng thu thuế] - Đã trưng thu",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Trưng thu thuế] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "hoat_dong.phuc_loi.giftcode": {
+      "source_image": "resources/screens/hoat_dong/phuc_loi/giftcode.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhap_ma": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Nhập mã",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan": {
+      "source_image": "resources/screens/quan_doan/man_hinh_chinh.png",
+      "templates": {
+        "quan_doan_man_hinh_chinh": {
+          "description": "Màn hình [Quân Đoàn].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_quan_doan_man_hinh_chinh": {
+          "description": "Màn hình [Quân Đoàn] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_man_hinh_chinh_1": {
+          "description": "Màn hình [Quân Đoàn].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_cau_van": {
+          "description": "Màn hình [Quân Đoàn] - [Cầu Vận].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_lanh_dia_chien": {
+          "description": "Màn hình [Quân Đoàn] - [Lãnh địa chiến].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_chua_nhan_tui_phuc": {
+          "description": "Màn hình [Quân Đoàn] - [Túi Phúc].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_da_nhan_tui_phuc": {
+          "description": "Màn hình [Quân Đoàn] - Đã nhận [Túi Phúc].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "boss_quan_doan": {
+          "description": "Màn hình [Quân Đoàn] - Lối vào [Chiến trận Quân Đoàn].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_chua_bao_danh": {
+          "description": "Màn hình [Quân Đoàn] - Chưa [Báo danh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_chua_dong_gop_luong_thao": {
+          "description": "Màn hình [Quân Đoàn] - Chưa đóng góp [Lương Thảo].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_dong_gop_knb": {
+          "description": "Màn hình [Quân Đoàn] - [KNB].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_chua_du_dieu_kien_dong_gop_knb": {
+          "description": "Màn hình [Quân Đoàn] - [KNB].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_da_bao_danh": {
+          "description": "Màn hình [Quân Đoàn] - Đã [Báo danh].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_da_dong_gop_luong_thao": {
+          "description": "Màn hình [Quân Đoàn] - Đã đóng góp [Lương Thảo].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.boss": {
+      "source_image": "resources/screens/quan_doan/chien_tran_quan_doan.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhan_thuong": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] - Lối vào nhận [Thưởng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "man_hinh_nhan_thuong": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] - [Thưởng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao_nhan_thuong": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] - Lối vào [Thưởng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chuan_bi_nhan_thuong": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] - [Thưởng] - Kiểm tra Nhận",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] - [Thưởng] - Nhận",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_man_hinh_nhan_thuong": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] - [Thưởng] Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_man_hinh_boss": {
+          "description": "Màn hình [Quân Đoàn] - [Chiến trận Quân Đoàn] Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.anh_hung_liet_truyen": {
+      "source_image": "resources/screens/quan_doan/anh_hung_liet_truyen.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Màn hình chính",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_liet_truyen": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Chọn liệt truyện",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xac_nhan": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Xác nhận",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_ai": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Chọn ải khiêu chiến",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "vuot_ai": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Vượt ải",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Nhận thưởng nhanh",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Quân Đoàn] - [Anh Hùng Liệt Truyện] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.cau_van": {
+      "source_image": "resources/screens/quan_doan/cau_van.png",
+      "templates": {
+        "quan_doan_man_hinh_cau_van": {
+          "description": "Màn hình [Quân Đoàn] - [Cầu vận] - Còn lượt.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_co_the_cau_van": {
+          "description": "Màn hình [Quân Đoàn] - [Cầu vận] - Còn lượt.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_het_luot_cau_van1": {
+          "description": "Màn hình [Quân Đoàn] - [Cầu vận] - Hết lượt.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_het_luot_cau_van2": {
+          "description": "Màn hình [Quân Đoàn] - [Cầu vận] - Hết lượt.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_thoat_man_hinh_cau_van": {
+          "description": "Màn hình [Quân Đoàn] - [Cầu vận] - Thoát.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.luong_thao": {
+      "source_image": "resources/screens/quan_doan/dong_gop_luong_thao.png",
+      "templates": {
+        "quan_doan_man_hinh_dong_gop_luong_thao": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - [Đóng góp quân đoàn]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_gop": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - Đóng góp ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dung_nhanh": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - [Dùng nhanh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xac_nhan_dung_nhanh": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - [Dùng nhanh] - Túi ngũ cốc",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_man_hinh_dong_gop_luong_thao": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "lay_them_luong_thao_KNB": {
+          "description": "[Quân Đoàn] - [Lương Thảo] - [KNB]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.knb": {
+      "source_image": "resources/screens/quan_doan/dong_gop_knb.png",
+      "templates": {
+        "quan_doan_man_hinh_dong_gop_knb": {
+          "description": "Màn hình [Quân Đoàn] - [Đóng góp KNB].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_dong_gop_10_knb": {
+          "description": "Màn hình [Quân Đoàn] - [Đóng góp KNB] - 10.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_dong_gop_20_knb": {
+          "description": "Màn hình [Quân Đoàn] - [Đóng góp KNB] - 20.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_dong_gop_40_knb": {
+          "description": "Màn hình [Quân Đoàn] - [Đóng góp KNB] - 40.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "quan_doan_dong_man_hinh_gop_knb": {
+          "description": "Màn hình [Quân Đoàn] - [Đóng góp KNB] - Thoát.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.chat": {
+      "source_image": "resources/screens/quan_doan/chat_quan_doan.png",
+      "templates": {
+        "quan_doan_tat_chat": {
+          "description": "Màn hình chính - Tắt trò chuyện.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "vao_quan_doan": {
+          "description": "Màn hình chính - Vào Quân đoàn.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_doan.tui_phuc": {
+      "source_image": "resources/screens/quan_doan/tui_phuc.png",
+      "templates": {
+        "man_hinh_nhan_tui_phuc": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - [Chi tiết].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tui_phuc_tuong": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Túi phúc tướng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tui_phuc_truong_thanh": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Túi phúc trưởng thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tui_phuc_knb": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Túi phúc knb",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chi_tiet": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - [Chi tiết].",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_man_hinh_tui_phuc": {
+          "description": "[Quân Đoàn] - [Túi Phúc] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "cua_hang": {
+      "source_image": "resources/screens/cua_hang/man_hinh_chinh.png",
+      "templates": {
+        "thuong_thanh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - Thương Thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "shop_he_thong": {
+          "description": "[Màn hình chính] - [Cửa hàng] - Lối vào [Shop Hệ Thống]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "shop_truong_thanh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - Lối vào [Shop Trưởng Thành]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "shop_chien_tranh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - Lối vào [Shop Chiến Tranh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_shop_he_thong": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Hệ Thống]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_shop_truong_thanh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Trưởng Thành]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_shop_chien_tranh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Chiến Tranh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_man_hinh_cua_hang": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [X]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_man_hinh_xac_nhan_mua": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [X] Xác nhận mua",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "cua_hang.chien_tranh.danh_vong": {
+      "source_image": "resources/screens/cua_hang/shop_danh_vong.png",
+      "templates": {
+        "shop_danh_vong": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Chiến Tranh] - [Shop Danh Vọng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_shop_danh_vong": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Chiến Tranh] - Lối vào [Shop Danh Vọng]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_mua_que_lanh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Chiến Tranh] - [Shop Danh Vọng] - Quẻ lành x5",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_mua_que_lanh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Chiến Tranh] - [Shop Danh Vọng] - Quẻ lành x0",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "cua_hang.chien_tranh.danh_vong.mua_que_lanh": {
+      "source_image": "resources/screens/cua_hang/shop_danh_vong_mua_que_lanh.png",
+      "templates": {
+        "man_hinh_mua_que_lanh": {
+          "description": "[Màn hình chính] - [Cửa hàng] - [Shop Chiến Tranh] - [Shop Danh Vọng] - [Màn hình Mua Quẻ Lành]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh": {
+      "source_image": "resources/screens/chien_tranh/man_hinh_chinh.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Chiến tranh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "muu_binh": {
+          "description": "[Chiến tranh] - Lối vào [Mưu binh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh2": {
+      "source_image": "resources/screens/chien_tranh/man_hinh_chinh2.png",
+      "templates": {
+        "doan_chien": {
+          "description": "[Chiến tranh] - Lối vào [Đoàn chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh3": {
+      "source_image": "resources/screens/chien_tranh/man_hinh_chinh3.png",
+      "templates": {
+        "quoc_chien": {
+          "description": "[Chiến tranh] - Lối vào [Quốc chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tranh_ba_the_gioi": {
+          "description": "[Chiến tranh] - Lối vào [Tranh bá thế giới]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "tam_quoc_lenh": {
+      "source_image": "resources/screens/tam_quoc_lenh/man_hinh_chinh.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Tam Quốc Lệnh] - Màn hình chính",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_man_hinh_chinh": {
+          "description": "[Tam Quốc Lệnh] - Đóng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_tien_giai_lenh_bai": {
+          "description": "[Tam Quốc Lệnh] - [Tiến giải lệnh bài] - Đóng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_nhanh": {
+          "description": "[Tam Quốc Lệnh] - Nhận thưởng nhanh",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.98,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_nhanh2": {
+          "description": "[Tam Quốc Lệnh] - Nhận thưởng nhanh",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.98,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuong_nhiem_vu": {
+          "description": "[Tam Quốc Lệnh] - Thưởng/Nhiệm vụ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "que_boi_diem_binh_mien_phi": {
+          "description": "[Tam Quốc Lệnh] - Quẻ bói/Điểm Binh",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "que_boi": {
+          "description": "[Tam Quốc Lệnh] - Quẻ bói",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "diem_binh": {
+          "description": "[Tam Quốc Lệnh] - Điểm binh",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Tam Quốc Lệnh] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "100knb": {
+          "description": "[Tam Quốc Lệnh] - 100knb",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hop_thoai_su_dung_knb": {
+          "description": "[Tam Quốc Lệnh] - Hộp thoại sử dụng KNB",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hop_thoai_su_dung_knb_dong": {
+          "description": "[Tam Quốc Lệnh] - Đóng hộp thoại sử dụng KNB",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Tam Quốc Lệnh] - Ấn trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_su.giao_tranh": {
+      "source_image": "resources/screens/giao_tranh/man_hinh_chinh.png",
+      "templates": {
+        "loi_vao_giao_tranh": {
+          "description": "[Màn hình chính] - [Quân sự] - Lối vào [Giao Tranh]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_su_dung_canh_bat_tran": {
+          "description": "[Giao tranh] - [Canh bát trân]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_dung_canh_bat_tran": {
+          "description": "[Giao tranh] - [Canh bát trân]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tim_doi_thu": {
+          "description": "[Giao tranh] - [Tìm đối thủ]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bai_mien_chien": {
+          "description": "[Giao tranh] - [Tìm đối thủ] - [Kim bài miễn chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xuat_chien": {
+          "description": "[Giao tranh] - [Xuất chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cam_nang": {
+          "description": "[Giao tranh] - [Cẩm nang]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_co_chien_thuat": {
+          "description": "[Giao tranh] - chưa có [Chiến thuật]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.8,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "rut_lui": {
+          "description": "[Giao tranh] - [Rút lui]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thu_quan": {
+          "description": "[Giao tranh] - [Thu quân]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tran_sau": {
+          "description": "[Giao tranh] - [Trận sau]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Giao tranh] - [Hồi thành]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hop_thoai_thu_quan": {
+          "description": "[Giao tranh] - [Xác nhận thu quân?]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "1_co": {
+          "description": "[Giao tranh] - [Trong trận] - 1 cờ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.75,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "2_co": {
+          "description": "[Giao tranh] - [Trong trận] - 2 cờ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.75,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dung_luong_thao": {
+          "description": "[Giao tranh] - [Hộp thoại dùng lương thảo]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh.muu_binh": {
+      "source_image": "resources/screens/muu_binh/man_hinh_chinh.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Mưu Binh] - Màn hình chính",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bat_dau": {
+          "description": "[Mưu Binh] - [Bắt đầu]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "rut_lui": {
+          "description": "[Mưu Binh] - [Rút lui]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Mưu Binh] - [Hồi thành]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau": {
+          "description": "[Mưu Binh] - [Chiến đấu]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tu_dong_den_ai_tiep_theo": {
+          "description": "[Mưu Binh] - [Tự động khiêu chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hop_thoai_thuong_vuot_ai": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xac_nhan_thuong_vuot_ai": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- [Xác nhận]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh.thuong_vuot_ai": {
+      "source_image": "resources/screens/muu_binh/danh_sach_thuong.png",
+      "templates": {
+        "ke_dao_nhan_bao_thu": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Kế đạo nhân báo thù ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bao_thu": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Báo thù",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "me_hoac": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Mê hoặc 2%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "giet_nhanh": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Giết nhanh 1.5%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cuong_cong_10": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Tăng tấn công 10%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cuong_cong_6": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải] - Tăng tấn công 6%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cuong_cong_4": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- Tăng tấn công 4%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cuong_cong_2": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- Tăng tấn công 2%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "truong_thanh_10": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- Tăng máu 10%",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuong_vuot_ai_1": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- [Quà 1]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuong_vuot_ai_2": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- [Quà 2]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuong_vuot_ai_3": {
+          "description": "[Mưu Binh] - [Thưởng vượt ải]- [Quà 3]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "muu_binh.danh_sach_ai": {
+      "source_image": "resources/screens/muu_binh/danh_sach_ai.png",
+      "templates": {
+        "danh_sach_ai": {
+          "description": "[Mưu Binh] - vùng danh sách ải; mỗi ô ải có kích thước 100x25 px, thứ tự tăng dần từ trái sang phải.",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh.doan_chien": {
+      "source_image": "resources/screens/chien_tranh/doan_chien.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Đoàn Chiến] - [Màn hình chính]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "diem_thanh": {
+          "description": "[Đoàn Chiến] - [Màn hình chính] - Điểm thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_man_hinh_doan_chien": {
+          "description": "[Đoàn Chiến] - [Màn hình chính] - Đóng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_nhan_thuong1": {
+          "description": "[Đoàn Chiến] - Đã nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_nhan_thuong2": {
+          "description": "[Đoàn Chiến] - Đã nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhan_thuong1": {
+          "description": "[Đoàn Chiến] - Chưa nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhan_thuong2": {
+          "description": "[Đoàn Chiến] - Chưa nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_nhan_thuong": {
+          "description": "[Đoàn Chiến] - Ấn chỗ trống để nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Đoàn Chiến] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tong_ket_doan_chien": {
+          "description": "[Đoàn Chiến] - [Màn hình tổng Kết Đoàn chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_tong_ket_doan_chien": {
+          "description": "[Đoàn Chiến] - [Tổng kết] - Đóng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_nhan_thuong_tam_quan": {
+          "description": "[Tam Quân Chi Dịch] - Đã nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhan_thuong_tam_quan": {
+          "description": "[Tam Quân Chi Dịch] - Chưa nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dong_tong_ket_tam_quan": {
+          "description": "[Tam Quân Chi Dịch] - [Tổng kết] - Đóng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh.doan_chien_quyen_gop_phong_thu": {
+      "source_image": "resources/screens/chien_tranh/quyen_gop_phong_thu.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị] - Quyên góp",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cong_hien_bao_chau": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị] - Hiến",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xac_nhan": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị] - Xác nhận mở [Túi bảo châu]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "het_tai_nguyen1": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị] - Hết tài nguyên",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "het_tai_nguyen2": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị] - Hết tài nguyên 2",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Chiến tranh] - [Đại chiến Quân Đoàn] - [Chuẩn bị] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "quan_su.tranh_ba": {
+      "source_image": "resources/screens/tranh_ba/man_hinh_chinh.png",
+      "templates": {
+        "loi_vao_tranh_ba": {
+          "description": "[Màn hình chính] - [Quân sự] - Lối vào [Tranh Bá]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tim_doi_thu": {
+          "description": "[Tranh Bá] - [Chiến đấu]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xuat_chien": {
+          "description": "[Tranh Bá] - [Xuất chiến]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_co_chien_thuat": {
+          "description": "[Tranh Bá] - chưa có [Chiến thuật]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.8,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "rut_lui": {
+          "description": "[Tranh Bá] - [Rút lui]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thu_quan": {
+          "description": "[Tranh Bá] - [Thu quân]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tran_sau": {
+          "description": "[Tranh Bá] - [Trận sau]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Tranh Bá] - [Hồi thành]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hop_thoai_thu_quan": {
+          "description": "[Tranh Bá] - [Xác nhận thu quân?]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "1_co": {
+          "description": "[Tranh Bá] - [Trong trận] - 1 cờ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.75,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "2_co": {
+          "description": "[Tranh Bá] - [Trong trận] - 2 cờ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.75,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mua_the_luc": {
+          "description": "[Tranh Bá] - [Hộp thoại mua thể lực KNB]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.hao_huu": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/hao_huu.png",
+      "templates": {
+        "xa_giao": {
+          "description": "[Màn hình chính] - Xã giao",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao": {
+          "description": "[Màn hình chính] - Lối vào [Bạn bè]",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Bạn bè] - Tặng tim",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Bạn bè] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.nhan_thuong": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/nhan_thuong.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_30": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 30",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_50": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 50",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_70": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 70",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_90": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 90",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_moc_120": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Mốc 120",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thuc_hien": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Thực hiện",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Nhiệm vụ hằng ngày] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.bao_vat": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/bao_vat.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Bảo vật] - Chính vụ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Bảo vật] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Màn hình chính] - [Bảo vật] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Bảo vật] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.tuong_an": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/tuong_an.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Thăm dò lãnh địa",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tat_ca": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Thăm dò tất cả",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong_tien_do": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Thưởng tiến độ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat1": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Đóng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat2": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Nhận",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Tướng ấn] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.chua_cong": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/chua_cong.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Chúa công] - Phong hầu",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Chúa công] - Giương cờ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_man_hinh_chua_cong": {
+          "description": "[Màn hình chính] - [Chúa công] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.than_binh": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/than_binh.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Thần Binh] - Tầm binh mịnh bảo",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Thần Binh] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "description": "[Màn hình chính] - [Thần Binh] - Trở về",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Màn hình chính] - [Thần Binh] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Thần Binh] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Thần Binh] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.ve_tuong": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/ve_tuong.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Thiên cơ diễn quẻ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Trở về",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Vệ tướng] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.chien_hon": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/chien_hon.png",
+      "templates": {
+        "chien_hon_bi_bao": {
+          "description": "[Màn hình chính] - [Chiến hồn] - Nhận chiến hồn",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Chiến hồn] - Chiến hồn bí bảo",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Chiến hồn] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Chiến hồn] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "nhiem_vu_hang_ngay.than_tuong": {
+      "source_image": "resources/screens/nhiem_vu_hang_ngay/than_tuong.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Thần tượng] - Thiên sư đạo",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Thần tượng] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Màn hình chính] - [Thần tượng] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Thần tượng] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Thần tượng] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "su_kien.dong_ngo_mat_kho": {
+      "source_image": "resources/screens/su_kien/dong_ngo_mat_kho.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Đông Ngô mật khố] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "man_hinh_chinh": {
+          "description": "[Màn hình chính] - [Đông Ngô mật khố] - Màn hình chính",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Đông Ngô mật khố] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Đông Ngô mật khố] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "su_kien.sa_ban_dien_vo": {
+      "source_image": "resources/screens/su_kien/sa_ban_dien_vo.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "man_hinh_chinh": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Màn hình chính",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Trở về",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "mien_phi": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Miễn phí",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Sa bàn diễn võ] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "su_kien.noel.nhiem_vu_hang_ngay": {
+      "source_image": "resources/screens/su_kien/noel/nhiem_vu_hang_ngay.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Giáng Sinh] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "loi_vao_nhiem_vu": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "man_hinh_chinh": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Màn hình chính",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_dat": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Ấn chỗ trống để thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tham_do_lanh_dia": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Thăm dò lãnh địa - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhiem_vu_thap_luu_ly": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Nhiệm vụ tháp lưu ly - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "giao_tranh_cuop_bao_chau": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Cướp 100k bảo châu - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cong_hien_quan_doan": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Cống hiến quân đoàn - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "gui_tui_phuc": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Gửi túi phúc - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bao_danh_quan_doan": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Báo danh quân đoàn - Chưa đạt",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "chien_tranh.quoc_chien": {
+      "source_image": "resources/screens/quoc_chien/man_hinh_chinh.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Quốc chiến] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "con_2_luot": {
+          "description": "[Quốc chiến] - Còn 2 lượt tấn công",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "con_1_luot": {
+          "description": "[Quốc chiến] - Còn 1 lượt tấn công",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "con_0_luot": {
+          "description": "[Quốc chiến] - Còn 0 lượt tấn công",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_bao": {
+          "description": "[Quốc chiến] - Chiến báo",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_bao_ca_nhan": {
+          "description": "[Quốc chiến] - [Chiến báo] - Tấn công cá nhân",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "den_thanh_da_chien_dau": {
+          "description": "[Quốc chiến] - [Chiến báo] - Đến thành đã tấn",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tat_huong_dan": {
+          "description": "[Quốc chiến] - Tắt hướng dẫn",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_tat_huong_dan": {
+          "description": "[Quốc chiến] - Chọn tắt hướng dẫn",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thanh_phai_chien_dau1": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thanh_phai_chien_dau2": {
+          "description": "[Quốc chiến] - Thành được phái chiến đấu",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - [Thành được phái chiến đấu] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hanh_quan_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Hành quân đến thành phái",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "den_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Đến",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "khong_co_thanh_phai_chien_dau": {
+          "description": "[Quốc chiến] - [Kí hiệu quân đoàn] - Không có thành phái",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau": {
+          "description": "[Quốc chiến] - Chiến đấu",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau_thanh_1_sao_co_the_tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Thành 1 sao",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau_thanh_2_sao_co_the_tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Thành 2 sao",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chien_dau_thanh_co_the_tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Thành 3, 4, 5 sao",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tan_cong": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Tấn công",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xuat_chien": {
+          "description": "[Quốc chiến] - [Chiến đấu] - Xuất chiến",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.95,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Quốc chiến] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Quốc chiến] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
+    "tranh_ba_the_gioi.du_doan": {
+      "source_image": "resources/screens/tranh_ba_the_gioi/main_hinh_chinh.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_thanh_long": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Thanh Long",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_bach_ho": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Bạch Hổ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_chu_tuoc": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Chu Tước",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_huyen_vu": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng Huyền Vũ",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_ke_tiep": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Bảng kế tiếp",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "du_doan": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Dự đoán",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_du_doan1": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Dự đoán 1",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chon_du_doan2": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Dự đoán 2",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Trợ uy",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Đã trợ uy",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xac_nhan_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Xác nhận 100 KNB",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Trợ Uy] - Thoát",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "lich_su_tro_uy": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Lịch Sử Trợ Uy] - Lối vào",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - [Lịch Sử Trợ Uy] - Nhận thưởng",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.9,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Trở về",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "hoi_thanh": {
+          "description": "[Màn hình chính] - [Tranh bá thế giới] - Hồi thành",
+          "rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "search_rect": {
+            "top": -1,
+            "left": -1,
+            "right": -1,
+            "bottom": -1
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    }
+  }
+}
