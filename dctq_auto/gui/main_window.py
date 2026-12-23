@@ -693,6 +693,8 @@ class MainWindow(QMainWindow):
         self._ui_settings.sync()
 
     def closeEvent(self, event) -> None:
+        # Stop periodic game-status polling when the application window closes.
+        self._game_status_timer.stop()
         self._ui_settings.setValue("ui/window_geometry", self.saveGeometry())
         self._ui_settings.sync()
         self._save_settings()
