@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 
 class ToastAlert(QWidget):
@@ -83,11 +83,16 @@ class ToastAlert(QWidget):
         self.adjustSize()
 
         parent = self.parentWidget()
-        if parent is not None:
-            position = parent.mapToGlobal(
-                QPoint(parent.width() - self.width() - 20, 20)
-            )
-            self.move(position)
+        screen = parent.screen() if parent is not None else QApplication.primaryScreen()
+        if screen is None:
+            screen = QApplication.primaryScreen()
+
+        if screen is not None:
+            available = screen.availableGeometry()
+            margin = 20
+            x = available.right() - self.width() + 1 - margin
+            y = available.bottom() - self.height() + 1 - margin
+            self.move(x, y)
 
         self._hide_timer.start(max(1000, duration_ms))
         self.show()
