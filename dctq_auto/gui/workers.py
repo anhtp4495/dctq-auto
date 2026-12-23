@@ -1,5 +1,6 @@
 """Background workers for GUI actions."""
 
+import logging
 import re
 import shlex
 from dataclasses import replace
@@ -11,6 +12,8 @@ from PySide6.QtCore import QThread, Signal
 from dctq_auto.adb.client import AdbClient
 from dctq_auto.tasks.activity.worker import ActivityWorkerMixin
 from dctq_auto.progress import ProgressInfo, ProgressManager, ProgressStatus
+
+logger = logging.getLogger(__name__)
 
 
 class BotWorker(
@@ -454,6 +457,11 @@ class BotWorker(
             return False
 
         set_template_config_path(config_path)
+        logger.info(
+            "Đang sử dụng template %s cho độ phân giải %s.",
+            config_path,
+            resolution,
+        )
         self.log_message.emit(
             f"Đã chọn cấu hình template {config_path.name} theo wm size."
         )
