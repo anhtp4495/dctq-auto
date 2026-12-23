@@ -424,7 +424,7 @@ class BotWorker(
         from dctq_auto.vision.template_store import set_template_config_path
 
         output = str(device.shell("wm size") or "")
-        sizes = re.findall(r"(Physical|Override) size:\\s*(\\d+)x(\\d+)", output)
+        sizes = re.findall(r"(Physical|Override) size:\s*(\d+)x(\d+)", output)
         if not sizes:
             raise RuntimeError(
                 f"Không xác định được độ phân giải từ lệnh wm size: {output.strip()}"
