@@ -322,6 +322,7 @@ def prepare_login(
 
     template_names = (
         _TEMPLATE_ACCOUNT_DANG_NHAP,
+        _TEMPLATE_ACCOUNT_DANG_NHAP_EN,
         _TEMPLATE_ACCOUNT_TRANG_CA_NHAN,
         _TEMPLATE_ACCOUNT_MAN_HINH_CHINH,
     )
