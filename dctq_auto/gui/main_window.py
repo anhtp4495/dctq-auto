@@ -39,6 +39,7 @@ from dctq_auto.config.constants import _CURRENT_ACCOUNT_DISPLAY_NAME
 from dctq_auto.config.settings import Settings
 from dctq_auto.gui.general_tab import GeneralTab
 from dctq_auto.gui.screenshot_annotator import ScreenshotAnnotator
+from dctq_auto.gui.toast_alert import ToastAlert
 from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_accounts
 from dctq_auto.tasks.common.state_war.task_run_state_war import list_battle_strategies
 
@@ -131,6 +132,7 @@ class MainWindow(QMainWindow):
         self._screenshot_annotator = None
         self._analysis_lock_states: dict[QWidget, bool] = {}
         self.last_screen_short: str | None = None
+        self._toast_alert = ToastAlert(self)
 
         central = QWidget(self)
         root = QVBoxLayout(central)
@@ -1867,10 +1869,10 @@ class MainWindow(QMainWindow):
         from PySide6.QtWidgets import QApplication
 
         QApplication.beep()
-        QMessageBox.critical(
-            self,
+        self._toast_alert.show_alert(
             "Không nhận diện được màn hình đăng nhập",
-            message + "\n\nVui lòng kiểm tra giao diện game và cập nhật template trước khi chạy lại.",
+            message + "\nVui lòng kiểm tra giao diện game và cập nhật template.",
+            duration_ms=10000,
         )
 
     def _show_unsupported_resolution(self, resolution: str, supported: str) -> None:
