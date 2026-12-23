@@ -267,6 +267,7 @@ def run_general_flow(self, device) -> None:
 
     success_count = 0
     failed_count = 0
+    login_template_stopped = False
     from dctq_auto.tasks.common.login import login_account
     from dctq_auto.tasks.common.logout import logout_account
 
@@ -304,6 +305,7 @@ def run_general_flow(self, device) -> None:
                     )
                     self.log_message.emit(alert_message)
                     self.login_template_error.emit(account.display_name, alert_message)
+                    login_template_stopped = True
                     break
                 continue
         else:
@@ -357,7 +359,12 @@ def run_general_flow(self, device) -> None:
     self._emit_overall_progress(
         success_count + failed_count,
         total,
-        f"{success_count} thành công | {failed_count} thất bại",
+        (
+            f"Đã dừng do lỗi nhận diện template | "
+            f"{success_count} thành công | {failed_count} thất bại"
+            if login_template_stopped
+            else f"{success_count} thành công | {failed_count} thất bại"
+        ),
     )
 
 
