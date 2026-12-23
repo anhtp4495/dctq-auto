@@ -19,7 +19,7 @@ if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist
 
 echo [3/3] Dong goi DCTQ-Auto.exe...
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed --name DCTQ-Auto --collect-all PySide6 --collect-all cv2 dctq_auto\__main__.py
+".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed --name DCTQ-Auto --collect-all PySide6 --collect-all cv2 --add-data "resources\icons\dctq_auto_344.svg;resources\icons" dctq_auto\__main__.py
 if errorlevel 1 goto :error
 
 echo.
