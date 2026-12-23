@@ -32,6 +32,7 @@ class BotWorker(
     progress_info_changed = Signal(object)
     stage_number_changed = Signal(int)
     unsupported_resolution = Signal(str, str)
+    login_template_error = Signal(str, str)
 
     def __init__(
         self,
