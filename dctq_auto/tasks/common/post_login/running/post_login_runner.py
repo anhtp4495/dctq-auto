@@ -184,7 +184,7 @@ class PostLoginRunner:
                     )
                     continue
 
-                # Menu chưa mở: click Quân Sư để mở rồi tiếp tục polling.
+                # Menu chưa mở: click Quân Sự để mở rồi tiếp tục polling.
                 main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
                 if main_match is not None:
                     try:
@@ -208,19 +208,18 @@ class PostLoginRunner:
 
             elif state == "exiting":
                 main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
-                # Cả hai lối vào đều biến mất: chỉ hoàn tất nếu Quân sự vẫn được nhận diện trên màn hình chính.
-                # Không nhận diện được Quân Sư thì quay lại claiming để dò lại.
+                # Không nhận diện được Quân Sự thì quay lại claiming để dò lại.
                 if main_match is None:
                     context["state"] = "claiming"
                     log(
                         f"[{account.display_name}] [Post-login] "
-                        "Không nhận diện được Quân Sư; quay lại claiming."
+                        "Không nhận diện được Quân Sự; quay lại claiming."
                     )
                     continue
 
                 giao_tranh_match = observation.get(_TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO)
                 tranh_ba_match = observation.get(_TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO)
-                # Nếu menu còn mở, bắt buộc phải nhận diện được Quân Sư
+                # Nếu menu còn mở, bắt buộc phải nhận diện được Quân Sự
                 # rồi click để thu menu lại.
                 if giao_tranh_match is not None or tranh_ba_match is not None:
                     log(
@@ -251,7 +250,7 @@ class PostLoginRunner:
                     "Game đã sẵn sàng; [Giao tranh] và [Tranh bá] đã tắt."
                 )
                 self._log_finish(
-                    context, "success", "Menu Quân Sư đã được thu gọn"
+                    context, "success", "Menu Quân Sự đã được thu gọn"
                 )
                 return True
 
