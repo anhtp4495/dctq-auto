@@ -1,4 +1,4 @@
-""""Đóng các dialog đã biết đang mở trên màn hình game."""
+"""Đóng các dialog đã biết đang mở trên màn hình game."""
 
 import cv2
 import time
@@ -112,4 +112,3 @@ def close_knowned_dialog(
         f"[{account.display_name}] Không phát hiện hộp thoại nào cả!"
     )
     return True
-"
