@@ -8,11 +8,14 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-    QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
-    QMessageBox, QPushButton, QSpinBox, QSplitter, QTreeWidget,
-    QTreeWidgetItem, QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+    QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
+    QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QMainWindow, QMessageBox, QPushButton, QSpinBox, QSplitter,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
+
+from PIL import Image
 
 from template_editor.image_preview import ImagePreview
 
@@ -22,6 +25,87 @@ APP_DATA_DIR = Path(os.getenv("APPDATA") or (Path.home() / "AppData" / "Roaming"
 SETTINGS_PATH = APP_DATA_DIR / "template_editor_settings.ini"
 RECT_KEYS = ("top", "left", "right", "bottom")
 MATCH_METHODS = ("TM_CCOEFF_NORMED", "TM_CCORR_NORMED", "TM_SQDIFF_NORMED")
+
+
+class TemplateExportDialog(QDialog):
+    """Choose source templates and the destination screen for a combined image."""
+
+    def __init__(self, screens: dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Export Templates")
+        self.resize(520, 620)
+        layout = QVBoxLayout(self)
+
+        target_row = QHBoxLayout()
+        target_row.addWidget(QLabel("Target screen:"))
+        self.target_combo = QComboBox()
+        self.target_combo.addItems(list(screens))
+        target_row.addWidget(self.target_combo, 1)
+        layout.addLayout(target_row)
+
+        layout.addWidget(QLabel("Chọn các template cần ghép:"))
+        self.template_list = QListWidget()
+        for screen_name, screen in screens.items():
+            for name, definition in screen.get("templates", {}).items():
+                rect = definition.get("rect", {})
+                try:
+                    valid = (
+                        all(int(rect[key]) >= 0 for key in RECT_KEYS)
+                        and int(rect["right"]) > int(rect["left"])
+                        and int(rect["bottom"]) > int(rect["top"])
+                    )
+                except (KeyError, TypeError, ValueError):
+                    valid = False
+                label = f"{screen_name}.{name}" if valid else f"{screen_name}.{name}  (RECT không hợp lệ)"
+                item = QListWidgetItem(label)
+                item.setData(Qt.ItemDataRole.UserRole, (screen_name, name))
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Unchecked)
+                if not valid:
+                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
+                self.template_list.addItem(item)
+        layout.addWidget(self.template_list, 1)
+
+        controls = QHBoxLayout()
+        controls.addWidget(QLabel("Hướng ghép:"))
+        self.orientation_combo = QComboBox()
+        self.orientation_combo.addItem("Tự động", "auto")
+        self.orientation_combo.addItem("Nối ngang", "horizontal")
+        self.orientation_combo.addItem("Nối dọc", "vertical")
+        controls.addWidget(self.orientation_combo, 1)
+        layout.addLayout(controls)
+
+        selection = QHBoxLayout()
+        select_all = QPushButton("Chọn tất cả")
+        select_all.clicked.connect(lambda: self._set_all(Qt.CheckState.Checked))
+        deselect_all = QPushButton("Bỏ chọn")
+        deselect_all.clicked.connect(lambda: self._set_all(Qt.CheckState.Unchecked))
+        selection.addWidget(select_all)
+        selection.addWidget(deselect_all)
+        selection.addStretch(1)
+        layout.addLayout(selection)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Export")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def _set_all(self, state):
+        for index in range(self.template_list.count()):
+            item = self.template_list.item(index)
+            if item.flags() & Qt.ItemFlag.ItemIsEnabled:
+                item.setCheckState(state)
+
+    def selected_templates(self):
+        selected = []
+        for index in range(self.template_list.count()):
+            item = self.template_list.item(index)
+            if item.checkState() == Qt.CheckState.Checked:
+                selected.append(item.data(Qt.ItemDataRole.UserRole))
+        return selected
 
 
 class TemplateEditorWindow(QMainWindow):
@@ -76,6 +160,9 @@ class TemplateEditorWindow(QMainWindow):
         self.remove_file_button = QPushButton("Xóa file")
         self.remove_file_button.clicked.connect(self.remove_file)
         actions.addWidget(self.remove_file_button)
+        self.export_templates_button = QPushButton("Export Templates")
+        self.export_templates_button.clicked.connect(self.export_templates)
+        actions.addWidget(self.export_templates_button)
         actions.addStretch(1)
         self.status_label = QLabel("Chưa mở template")
         actions.addWidget(self.status_label)
@@ -220,6 +307,7 @@ class TemplateEditorWindow(QMainWindow):
         self.remove_object_button.setEnabled(enabled)
         self.save_button.setEnabled(bool(self.template_path))
         self.remove_file_button.setEnabled(bool(self.template_path))
+        self.export_templates_button.setEnabled(bool(self.document.get("screens")))
 
     def _load_history(self):
         paths = self.settings.value("recent_files", [], type=list)
@@ -521,6 +609,130 @@ class TemplateEditorWindow(QMainWindow):
         self.name_edit.clear()
         self.description_edit.clear()
         self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+
+    def export_templates(self):
+        if not self.document.get("screens"):
+            return
+        dialog = TemplateExportDialog(self.document["screens"], self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+
+        target_name = dialog.target_combo.currentText()
+        selected = [
+            (screen_name, name)
+            for screen_name, name in dialog.selected_templates()
+            if screen_name != target_name
+        ]
+        if not selected:
+            QMessageBox.information(
+                self, "Chưa chọn template",
+                "Hãy chọn ít nhất một template thuộc screen khác với target screen.",
+            )
+            return
+
+        target_screen = self.document["screens"][target_name]
+        target_source = str(target_screen.get("source_image", ""))
+        target_path = self._resolve_image_path(target_source)
+        if not target_path or not target_path.is_file():
+            QMessageBox.critical(self, "Không tìm thấy ảnh", f"Không đọc được source_image của target:\n{target_source}")
+            return
+
+        crops = []
+        names = set()
+        try:
+            with Image.open(target_path) as image:
+                base_image = image.convert("RGBA")
+            for source_screen_name, template_name in selected:
+                if template_name in names or template_name in target_screen.get("templates", {}):
+                    raise ValueError(
+                        f"Template '{template_name}' bị trùng tên trong target '{target_name}'."
+                    )
+                names.add(template_name)
+                source_screen = self.document["screens"][source_screen_name]
+                source_path = self._resolve_image_path(str(source_screen.get("source_image", "")))
+                if not source_path or not source_path.is_file():
+                    raise ValueError(
+                        f"Không tìm thấy source_image của screen '{source_screen_name}'."
+                    )
+                definition = source_screen.get("templates", {}).get(template_name, {})
+                rect = definition.get("rect", {})
+                left, top, right, bottom = (int(rect[key]) for key in ("left", "top", "right", "bottom"))
+                with Image.open(source_path) as image:
+                    source_image = image.convert("RGBA")
+                    if left < 0 or top < 0 or right > source_image.width or bottom > source_image.height:
+                        raise ValueError(
+                            f"RECT của '{source_screen_name}.{template_name}' vượt ngoài kích thước ảnh "
+                            f"{source_image.width}x{source_image.height}."
+                        )
+                    crop = source_image.crop((left, top, right, bottom))
+                if crop.width <= 0 or crop.height <= 0:
+                    raise ValueError(f"RECT của '{source_screen_name}.{template_name}' không hợp lệ.")
+                crops.append((source_screen_name, template_name, definition, crop))
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            QMessageBox.critical(self, "Không thể export template", str(exc))
+            return
+
+        gap = 2
+        horizontal_size = (
+            base_image.width + sum(crop.width for _, _, _, crop in crops) + gap * len(crops),
+            max(base_image.height, max(crop.height for _, _, _, crop in crops)),
+        )
+        vertical_size = (
+            max(base_image.width, max(crop.width for _, _, _, crop in crops)),
+            base_image.height + sum(crop.height for _, _, _, crop in crops) + gap * len(crops),
+        )
+        orientation = dialog.orientation_combo.currentData()
+        if orientation == "auto":
+            orientation = "horizontal" if horizontal_size[0] * horizontal_size[1] <= vertical_size[0] * vertical_size[1] else "vertical"
+
+        canvas_size = horizontal_size if orientation == "horizontal" else vertical_size
+        combined = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
+        combined.paste(base_image, (0, 0))
+        new_definitions = {}
+        if orientation == "horizontal":
+            x = base_image.width
+            for _, name, definition, crop in crops:
+                combined.paste(crop, (x, 0))
+                new_definition = dict(definition)
+                new_definition["rect"] = {
+                    "top": 0, "left": x, "right": x + crop.width, "bottom": crop.height
+                }
+                new_definitions[name] = new_definition
+                x += crop.width + gap
+        else:
+            y = base_image.height
+            for _, name, definition, crop in crops:
+                combined.paste(crop, (0, y))
+                new_definition = dict(definition)
+                new_definition["rect"] = {
+                    "top": y, "left": 0, "right": crop.width, "bottom": y + crop.height
+                }
+                new_definitions[name] = new_definition
+                y += crop.height + gap
+
+        output_path = target_path.with_name(f"{target_path.stem}_templates.png")
+        try:
+            combined.save(output_path, format="PNG")
+        except OSError as exc:
+            QMessageBox.critical(self, "Không lưu được ảnh", str(exc))
+            return
+
+        try:
+            source_image_value = output_path.relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            source_image_value = str(output_path)
+        target_screen["source_image"] = source_image_value
+        target_screen.setdefault("templates", {}).update(new_definitions)
+        self._dirty = True
+        self._populate_tree()
+        self.current_screen, self.current_name = target_name, None
+        self._show_screen(target_name)
+        self.status_label.setText(f"{self.template_path.name}  ·  Đã export {len(new_definitions)} template, chưa lưu JSON")
+        QMessageBox.information(
+            self, "Export hoàn tất",
+            f"Đã ghép {len(new_definitions)} template vào '{target_name}'.\n"
+            f"Ảnh mới: {output_path}\n\nHãy lưu file JSON để hoàn tất.",
+        )
 
     def remove_file(self):
         if not self.template_path:
