@@ -205,10 +205,6 @@ class PostLoginRunner:
                     )
                     continue
 
-                if event_match is not None:
-                    context["state"] = "claiming"
-                    continue
-
                 if main_match is not None:
                     context["state"] = "confirming"
                     main_screen_since = now
