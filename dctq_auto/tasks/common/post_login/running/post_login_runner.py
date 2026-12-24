@@ -118,6 +118,7 @@ class PostLoginRunner:
         deadline = time.monotonic() + _LOADING_TIMEOUT_SECONDS
         next_screen_refresh = time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
         menu_open_requested = False
+        menu_close_requested = False
 
         log(
             f"[{account.display_name}] [Post-login] "
@@ -216,7 +217,8 @@ class PostLoginRunner:
 
                 # Khi cả hai lối vào cùng xuất hiện, click Quân Sư để thu menu lại.
                 if (
-                    not menu_open_requested
+                    menu_open_requested
+                    and not menu_close_requested
                     and main_match is not None
                     and (giao_tranh_match is not None or tranh_ba_match is not None)
                 ):
@@ -224,15 +226,15 @@ class PostLoginRunner:
                         context, _TEMPLATE_MAIN_QUAN_SU, main_match
                     ):
                         return False
-                    menu_open_requested = True
+                    menu_close_requested = True
                     next_screen_refresh = (
                         time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
                     )
                     continue
 
-                # Thành công khi cả Giao tranh và Tranh bá đều biến mất.
+                # Thành công khi đã click thu menu và cả hai lối vào đều biến mất.
                 if (
-                    menu_open_requested
+                    menu_close_requested
                     and giao_tranh_match is None
                     and tranh_ba_match is None
                 ):
