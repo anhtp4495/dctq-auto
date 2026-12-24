@@ -436,8 +436,8 @@ class TemplateEditorWindow(QMainWindow):
         self.editor_group.setEnabled(enabled)
         self.add_screen_button.setEnabled(bool(self.template_path))
         has_screen = bool(self.current_screen in self.document.get("screens", {}))
-        self.add_template_button.setEnabled(has_screen and not enabled)
-        self.import_template_button.setEnabled(has_screen and not enabled)
+        self.add_template_button.setEnabled(has_screen)
+        self.import_template_button.setEnabled(has_screen)
         self.add_object_button.setEnabled(bool(self.document.get("screens")))
         self.remove_object_button.setEnabled(enabled)
         self.save_button.setEnabled(bool(self.template_path))
@@ -595,6 +595,7 @@ class TemplateEditorWindow(QMainWindow):
     def _show_screen(self, screen_name: str):
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        self.preview.set_selection_enabled(False)
         self.preview.set_content(image_path)
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
         self.name_edit.clear()
