@@ -1,1 +1,204 @@
-# Mini game : Tranh đoạt lương lăng
+"""Runner điều phối mini game Tranh đoạt lương lăng."""
+
+import time
+
+from dctq_auto.mini_game.algorithms.LightsOut import solve
+from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
+
+
+_POLL_TIMEOUT_SECONDS = 180
+_CELL_STATUS = {"lat": 1, "up": 0}
+
+
+class LightsOutRunner:
+    """State machine entry -> solving -> playing -> reward -> exiting."""
+
+    def __init__(self, poller):
+        self.poller = poller
+
+    @staticmethod
+    def _organize_board(cells):
+        """Sắp xếp các ô theo hàng/cột từ tọa độ tâm, hỗ trợ 3x3 và 4x4."""
+        if len(cells) not in (9, 16):
+            raise ValueError(
+                f"Số ô nhận diện được không hợp lệ: {len(cells)} (cần 9 hoặc 16)."
+            )
+
+        centers = sorted(
+            (cell["center"][0], cell["center"][1], cell["status"])
+            for cell in cells
+        )
+        size = 3 if len(cells) == 9 else 4
+        rows = []
+        for item in sorted(centers, key=lambda value: (value[1], value[0])):
+            if not rows:
+                rows.append([item])
+                continue
+            row_y = sum(value[1] for value in rows[-1]) / len(rows[-1])
+            if abs(item[1] - row_y) <= 24:
+                rows[-1].append(item)
+            else:
+                rows.append([item])
+
+        if len(rows) != size or any(len(row) != size for row in rows):
+            raise ValueError(
+                "Không thể phân nhóm bàn cờ thành ma trận vuông "
+                f"{size}x{size}; số ô mỗi hàng: {[len(row) for row in rows]}."
+            )
+
+        board = []
+        coordinates = []
+        for row in rows:
+            row.sort(key=lambda value: value[0])
+            board.append([_CELL_STATUS[value[2]] for value in row])
+            coordinates.append([(value[0], value[1]) for value in row])
+        return board, coordinates
+
+    @staticmethod
+    def _status_at(cells, point):
+        """Tìm trạng thái ô gần tọa độ click nhất."""
+        if not cells:
+            return None
+        cell = min(
+            cells,
+            key=lambda item: (
+                (item["center"][0] - point[0]) ** 2
+                + (item["center"][1] - point[1]) ** 2
+            ),
+        )
+        distance = (
+            (cell["center"][0] - point[0]) ** 2
+            + (cell["center"][1] - point[1]) ** 2
+        ) ** 0.5
+        return cell["status"] if distance <= 35 else None
+
+    def run(self, context) -> bool:
+        account = context["account"]
+        device = context["device"]
+        log = context["log"]
+        context["state"] = "entry"
+        deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
+        clicks = []
+        coordinates = []
+        click_index = 0
+        expected_status = None
+
+        log(f"[{account.display_name}] [Tranh đoạt lương lăng] Bắt đầu.")
+
+        while True:
+            if context["state"] != "exiting" and time.monotonic() >= deadline:
+                self.poller.finish(context, "failed", "Quá thời gian polling")
+                log(
+                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                    "Quá thời gian polling tối đa 3 phút."
+                )
+                return False
+
+            observation = self.poller.poll(context)
+            if observation is None:
+                return False
+
+            state = context["state"]
+
+            if state == "entry":
+                if observation.get("trang_thai_lat") is not None or observation.get("trang_thai_up") is not None:
+                    context["state"] = "solving"
+                    continue
+
+                found = observation.get("loi_vao")
+                if found is not None:
+                    x, y = click_match(device, found)
+                    log(f"[{account.display_name}] Click lối vào tại ({x}, {y}).")
+                    continue
+
+                found = observation.get("bat_dau")
+                if found is not None:
+                    x, y = click_match(device, found)
+                    log(f"[{account.display_name}] Click bắt đầu tại ({x}, {y}).")
+                continue
+
+            if state == "solving":
+                try:
+                    board, coordinates = self._organize_board(observation["cells"])
+                    clicks = solve(board)
+                except (KeyError, ValueError) as exc:
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Không dựng được bàn cờ: {exc}"
+                    )
+                    return False
+
+                if clicks is None:
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        "Bàn cờ hiện tại không có lời giải."
+                    )
+                    return False
+
+                click_index = 0
+                log(
+                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                    f"Đã nhận diện bàn cờ {len(board)}x{len(board)}; "
+                    f"cần click {len(clicks)} ô."
+                )
+                context["state"] = "playing"
+                if not clicks:
+                    context["state"] = "reward"
+                continue
+
+            if state == "playing":
+                if click_index >= len(clicks):
+                    context["state"] = "reward"
+                    continue
+
+                row, col = clicks[click_index]
+                point = coordinates[row][col]
+                if expected_status is None:
+                    current_status = self._status_at(observation["cells"], point)
+                    if current_status is None:
+                        continue
+                    expected_status = "up" if current_status == "lat" else "lat"
+                    tap(device, point, account=account, log=log)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click ô ({row + 1}, {col + 1}) tại {point}; "
+                        f"chờ ô đổi sang trạng thái {expected_status}."
+                    )
+                    continue
+
+                if self._status_at(observation["cells"], point) == expected_status:
+                    click_index += 1
+                    expected_status = None
+                continue
+
+            if state == "reward":
+                nhan_thuong = observation.get("nhan_thuong")
+                if nhan_thuong is not None:
+                    x, y = click_match(device, nhan_thuong)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click nhận thưởng tại ({x}, {y})."
+                    )
+                    continue
+
+                thoat = observation.get("thoat")
+                if thoat is not None:
+                    x, y = click_match(device, thoat)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click thoát tại ({x}, {y})."
+                    )
+                    continue
+
+                context["state"] = "exiting"
+                continue
+
+            if state == "exiting":
+                if observation.get("chua_chon_phuc_loi") is None:
+                    continue
+                self.poller.finish(context, "success", "Hoàn thành")
+                log(
+                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                    "Đã xác nhận trở về mục Phúc lợi. Hoàn thành."
+                )
+                return True
