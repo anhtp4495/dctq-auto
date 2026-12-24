@@ -1,4 +1,4 @@
-"""Đóng các dialog đã biết đang mở trên màn hình game."""
+""""Đóng các dialog đã biết đang mở trên màn hình game."""
 
 import cv2
 import time
@@ -88,9 +88,19 @@ def close_knowned_dialog(
             log(f"[{account.display_name}] Đang ở màn hình chính!")
             return True
 
-        x, y = _click_match(device, match)
-        dialog_name = _DIALOG_NAMES.get(template_name, template_name)
-        time.sleep(1.5)
+        if template_name in ( _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY, _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT, _TEMPLATE_MAIN_SU_KIEN_THOAT,):
+            x, y = _click_match(device, match)
+            dialog_name = "Tặng quà sự kiện1"
+            log(
+                f"[{account.display_name}] Đã phát hiện {dialog_name}; "
+                f"click đóng màn hình tại ({x}, {y})."
+            )
+            time.sleep(4)
+            return close_knowned_dialog(self, account, device, ocr_client, log, screen_bgr=_screen_bgr(device))
+        else:
+            x, y = _click_match(device, match)
+            dialog_name = _DIALOG_NAMES.get(template_name, template_name)
+            time.sleep(1.5)
 
         log(
             f"[{account.display_name}] Đã phát hiện {dialog_name}; "
@@ -102,3 +112,4 @@ def close_knowned_dialog(
         f"[{account.display_name}] Không phát hiện hộp thoại nào cả!"
     )
     return True
+"
