@@ -9,9 +9,6 @@ from dctq_auto.config.constants import (
     _TEMPLATE_DIALOG_HOAT_DONG,
     _TEMPLATE_DIALOG_TRO_LUC_TAN_THU,
     _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN,
-    _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY,
-    _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
-    _TEMPLATE_MAIN_SU_KIEN_THOAT,
     _TEMPLATE_QUAN_SU_GIAO_TRANH_HOI_THANH,
     _TEMPLATE_QUAN_SU_TRANH_BA_HOI_THANH,
 )
@@ -42,9 +39,6 @@ def close_knowned_dialog(
         _TEMPLATE_DIALOG_HOAT_DONG,
         _TEMPLATE_DIALOG_TRO_LUC_TAN_THU,
         _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN,
-        _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY,
-        _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
-        _TEMPLATE_MAIN_SU_KIEN_THOAT,
         _TEMPLATE_QUAN_SU_GIAO_TRANH_HOI_THANH,
         _TEMPLATE_QUAN_SU_TRANH_BA_HOI_THANH,
         _TEMPLATE_MAIN_HOAT_DONG,
@@ -88,19 +82,9 @@ def close_knowned_dialog(
             log(f"[{account.display_name}] Đang ở màn hình chính!")
             return True
 
-        if template_name in ( _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY, _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT, _TEMPLATE_MAIN_SU_KIEN_THOAT,):
-            x, y = _click_match(device, match)
-            dialog_name = "Tặng quà sự kiện1"
-            log(
-                f"[{account.display_name}] Đã phát hiện {dialog_name}; "
-                f"click đóng màn hình tại ({x}, {y})."
-            )
-            time.sleep(4)
-            return close_knowned_dialog(self, account, device, ocr_client, log, screen_bgr=_screen_bgr(device))
-        else:
-            x, y = _click_match(device, match)
-            dialog_name = _DIALOG_NAMES.get(template_name, template_name)
-            time.sleep(1.5)
+        x, y = _click_match(device, match)
+        dialog_name = _DIALOG_NAMES.get(template_name, template_name)
+        time.sleep(1.5)
 
         log(
             f"[{account.display_name}] Đã phát hiện {dialog_name}; "
