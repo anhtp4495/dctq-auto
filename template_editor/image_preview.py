@@ -77,12 +77,13 @@ class ImagePreview(QWidget):
             painter.fillRect(overlay, QColor(color.red(), color.green(), color.blue(), 35))
             painter.setPen(QPen(color, 2))
             painter.drawRect(overlay)
-            painter.setPen(QColor("#ffffff"))
-            painter.drawText(
-                overlay.adjusted(4, 2, -3, -2),
-                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop,
-                label,
-            )
+            if label == "SEARCH":
+                painter.setPen(QColor("#ffffff"))
+                painter.drawText(
+                    overlay.adjusted(4, 2, -3, -2),
+                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop,
+                    label,
+                )
 
         painter.setPen(QColor("#e5e7eb"))
         painter.drawText(12, self.height() - 5, f"{self._pixmap.width()} × {self._pixmap.height()} px")
