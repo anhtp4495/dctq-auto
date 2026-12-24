@@ -94,6 +94,9 @@ class TemplateEditorWindow(QMainWindow):
         self.tree.itemSelectionChanged.connect(self._on_tree_selection)
         left_layout.addWidget(self.tree, 1)
         object_actions = QHBoxLayout()
+        self.add_screen_button = QPushButton("＋ Screen")
+        self.add_screen_button.clicked.connect(self.add_screen)
+        object_actions.addWidget(self.add_screen_button)
         self.add_object_button = QPushButton("＋ Object")
         self.add_object_button.clicked.connect(self.add_object)
         self.remove_object_button = QPushButton("－ Xóa object")
@@ -193,7 +196,8 @@ class TemplateEditorWindow(QMainWindow):
 
     def _set_editor_enabled(self, enabled: bool):
         self.editor_group.setEnabled(enabled)
-        self.add_object_button.setEnabled(bool(self.document))
+        self.add_screen_button.setEnabled(bool(self.template_path))
+        self.add_object_button.setEnabled(bool(self.document.get("screens")))
         self.remove_object_button.setEnabled(enabled)
         self.save_button.setEnabled(bool(self.template_path))
         self.remove_file_button.setEnabled(bool(self.template_path))
@@ -231,8 +235,14 @@ class TemplateEditorWindow(QMainWindow):
         if index < 0:
             return
         value = self.file_combo.itemData(index)
-        if value and Path(value) != self.template_path and self._confirm_discard():
-            self.load_file(Path(value))
+        if value and Path(value) != self.template_path:
+            if self._confirm_discard():
+                self.load_file(Path(value))
+            elif self.template_path:
+                previous = self.file_combo.findData(str(self.template_path))
+                self.file_combo.blockSignals(True)
+                self.file_combo.setCurrentIndex(previous)
+                self.file_combo.blockSignals(False)
 
     def _confirm_discard(self) -> bool:
         if not self._dirty:
@@ -400,6 +410,37 @@ class TemplateEditorWindow(QMainWindow):
         self._dirty = False
         self.status_label.setText(f"Đã lưu {self.template_path.name}")
         self.settings.setValue("last_file", str(self.template_path))
+
+    def add_screen(self):
+        if not self.template_path:
+            return
+        name, ok = QInputDialog.getText(self, "Thêm screen", "Tên screen:")
+        name = name.strip()
+        if not ok or not name:
+            return
+        if name in self.document["screens"]:
+            QMessageBox.warning(self, "Trùng tên", "Screen này đã tồn tại trong file.")
+            return
+        image, _ = QFileDialog.getOpenFileName(
+            self, "Chọn source image cho screen", str(REPO_ROOT / "resources" / "screens"),
+            "Images (*.png *.jpg *.jpeg *.bmp)",
+        )
+        if not image:
+            return
+        image_path = Path(image).resolve()
+        try:
+            source_image = image_path.relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            source_image = str(image_path)
+        self.document["screens"][name] = {"source_image": source_image, "templates": {}}
+        self._dirty = True
+        self._populate_tree()
+        for index in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(index)
+            if item.data(0, Qt.ItemDataRole.UserRole)[1] == name:
+                self.tree.setCurrentItem(item)
+                break
+        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
 
     def add_object(self):
         if not self.document:
