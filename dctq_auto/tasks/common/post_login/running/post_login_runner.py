@@ -189,8 +189,19 @@ class PostLoginRunner:
                     )
                     continue
 
-                # Không còn dialog/sự kiện: mở menu để hiện Giao tranh và Tranh bá.
+                # Nếu hai lối vào đã hiện thì menu đang mở; nếu chưa, click Quân Sư để mở.
                 if not menu_open_requested:
+                    giao_tranh_match = observation.get(
+                        _TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO
+                    )
+                    tranh_ba_match = observation.get(
+                        _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO
+                    )
+                    if giao_tranh_match is not None and tranh_ba_match is not None:
+                        menu_open_requested = True
+                        context["state"] = "exiting"
+                        continue
+
                     main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
                     if main_match is not None:
                         if not self._click(
@@ -220,7 +231,8 @@ class PostLoginRunner:
                     menu_open_requested
                     and not menu_close_requested
                     and main_match is not None
-                    and (giao_tranh_match is not None or tranh_ba_match is not None)
+                    and giao_tranh_match is not None
+                    and tranh_ba_match is not None
                 ):
                     if not self._click(
                         context, _TEMPLATE_MAIN_QUAN_SU, main_match
