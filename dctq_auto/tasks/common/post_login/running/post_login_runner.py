@@ -1,24 +1,57 @@
-"""Runner chờ game tải, xử lý Tặng quà hằng ngày rồi xác nhận sẵn sàng."""
+"""Runner chờ game tải, xử lý dialog/sự kiện và đóng menu quân sự."""
 
 import logging
 import time
 
 from dctq_auto.config.constants import (
+    _TEMPLATE_DIALOG_X,
+    _TEMPLATE_DIALOG_HOAT_DONG,
+    _TEMPLATE_DIALOG_TRO_LUC_TAN_THU,
+    _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN,
     _TEMPLATE_MAIN_QUAN_SU,
-    _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
     _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY,
+    _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
     _TEMPLATE_MAIN_SU_KIEN_THOAT,
+    _TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO,
+    _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match, screen_bgr
 
 
 _LOADING_TIMEOUT_SECONDS = 180
 _SCREEN_REFRESH_INTERVAL_SECONDS = 2.0
-_MAIN_SCREEN_CONFIRM_SECONDS = 5.0
+
+_DIALOG_TEMPLATES = (
+    _TEMPLATE_DIALOG_X,
+    _TEMPLATE_DIALOG_HOAT_DONG,
+    _TEMPLATE_DIALOG_TRO_LUC_TAN_THU,
+    _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN,
+)
+
+_EVENT_TEMPLATES = (
+    _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY,
+    _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_MAIN_SU_KIEN_THOAT,
+)
+
+_MENU_TEMPLATES = (
+    _TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO,
+    _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO,
+)
+
+_TEMPLATE_LABELS = {
+    _TEMPLATE_DIALOG_X: "Dialog chung",
+    _TEMPLATE_DIALOG_HOAT_DONG: "Dialog Hoạt động",
+    _TEMPLATE_DIALOG_TRO_LUC_TAN_THU: "Dialog Trợ lực Tân thủ",
+    _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN: "Dialog Cập nhật thông tin",
+    _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY: "Sự kiện Tặng quà hằng ngày",
+    _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT: "Vùng trống thoát sự kiện",
+    _TEMPLATE_MAIN_SU_KIEN_THOAT: "Nút thoát sự kiện",
+}
 
 
 class PostLoginRunner:
-    """Điều khiển loading -> claiming -> exiting -> confirming."""
+    """Điều khiển đúng 3 state: loading -> claiming -> exiting."""
 
     def __init__(self, poller):
         self.poller = poller
@@ -45,10 +78,30 @@ class PostLoginRunner:
             f"Kết thúc: {status}" + (f" - {message}" if message else ""),
         )
 
+    def _click(self, context, template_name, found) -> bool:
+        account = context["account"]
+        device = context["device"]
+        log = context["log"]
+        label = _TEMPLATE_LABELS.get(template_name, template_name)
+        try:
+            x, y = click_match(device, found)
+            log(
+                f"[{account.display_name}] [Post-login] "
+                f"Click {label} tại ({x}, {y})."
+            )
+            self._refresh_screen(context)
+            return True
+        except Exception as exc:
+            log(
+                f"[{account.display_name}] [Post-login] "
+                f"Không thao tác được {label}: {exc}"
+            )
+            self._log_finish(context, "failed", str(exc))
+            return False
+
     def run(self, context) -> bool:
         account = context["account"]
         worker = context["worker"]
-        device = context["device"]
         log = context["log"]
 
         context["state"] = "loading"
@@ -64,18 +117,18 @@ class PostLoginRunner:
 
         deadline = time.monotonic() + _LOADING_TIMEOUT_SECONDS
         next_screen_refresh = time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
-        main_screen_since = None
+        menu_open_requested = False
 
         log(
             f"[{account.display_name}] [Post-login] "
-            "Chờ game tải và kiểm tra sự kiện nhận quà."
+            "Chờ game tải hoàn tất."
         )
 
         while True:
             now = time.monotonic()
             if now >= deadline:
                 message = (
-                    f"Quá thời gian chờ game tải/sự kiện "
+                    f"Quá thời gian chờ Post-login "
                     f"{_LOADING_TIMEOUT_SECONDS} giây"
                 )
                 log(f"[{account.display_name}] [Post-login] {message}.")
@@ -83,10 +136,7 @@ class PostLoginRunner:
                 return False
 
             if not worker._wait_if_paused():
-                log(
-                    f"[{account.display_name}] [Post-login] "
-                    "Đã dừng theo yêu cầu."
-                )
+                log(f"[{account.display_name}] [Post-login] Đã dừng theo yêu cầu.")
                 self._log_finish(context, "stopped", "Đã dừng theo yêu cầu")
                 return False
 
@@ -97,138 +147,103 @@ class PostLoginRunner:
                 )
                 return False
 
-            event_match = observation.get(
-                _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY
-            )
-            dismiss_match = observation.get(
-                _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT
-            )
-            exit_match = observation.get(_TEMPLATE_MAIN_SU_KIEN_THOAT)
-            main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
-
             state = context["state"]
 
             if state == "loading":
-                if event_match is not None:
+                if observation.get(_TEMPLATE_MAIN_QUAN_SU) is not None:
                     context["state"] = "claiming"
-                    main_screen_since = None
                     log(
                         f"[{account.display_name}] [Post-login] "
-                        "Phát hiện sự kiện Tặng quà hằng ngày."
+                        "Đã nhận diện màn hình chính; chuyển sang claiming."
                     )
                     continue
-
-                if main_match is not None:
-                    if main_screen_since is None:
-                        main_screen_since = now
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            "Đã nhận diện màn hình game; chờ xác nhận sự kiện "
-                            "không xuất hiện."
-                        )
-                    elif now - main_screen_since >= _MAIN_SCREEN_CONFIRM_SECONDS:
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            "Không có sự kiện nhận quà; game đã sẵn sàng."
-                        )
-                        self._log_finish(context, "success", "Game đã sẵn sàng")
-                        return True
-                else:
-                    main_screen_since = None
 
             elif state == "claiming":
-                # Giữ nguyên thứ tự thao tác của luồng Tặng quà hằng ngày hiện tại.
-                clicked = False
-                for key, found in (
-                    ("an_cho_trong_de_thoat", dismiss_match),
-                    ("tang_qua_hang_ngay", event_match),
-                ):
-                    if found is None:
-                        continue
-                    try:
-                        x, y = click_match(device, found)
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            f"Click {key} tại ({x}, {y})."
-                        )
-                        clicked = True
-                    except Exception as exc:
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            f"Không thao tác được {key}: {exc}"
-                        )
-                        self._log_finish(context, "failed", str(exc))
-                        return False
+                # Ưu tiên xử lý dialog đã biết trước.
+                found_name = next(
+                    (
+                        name for name in _DIALOG_TEMPLATES
+                        if observation.get(name) is not None
+                    ),
+                    None,
+                )
 
-                if clicked:
-                    context["state"] = "exiting"
-                    main_screen_since = None
-                    try:
-                        self._refresh_screen(context)
-                    except Exception as exc:
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            f"Không cập nhật được screen sau khi nhận quà: {exc}"
-                        )
-                        self._log_finish(context, "failed", str(exc))
+                # Sau dialog mới xử lý các template của sự kiện nhận quà.
+                if found_name is None:
+                    found_name = next(
+                        (
+                            name for name in _EVENT_TEMPLATES
+                            if observation.get(name) is not None
+                        ),
+                        None,
+                    )
+
+                if found_name is not None:
+                    if not self._click(
+                        context, found_name, observation[found_name]
+                    ):
                         return False
                     next_screen_refresh = (
                         time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
                     )
                     continue
 
-                if main_match is not None:
-                    context["state"] = "confirming"
-                    main_screen_since = now
-                    continue
+                # Không còn dialog/sự kiện: mở menu để hiện Giao tranh và Tranh bá.
+                if not menu_open_requested:
+                    main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
+                    if main_match is not None:
+                        if not self._click(
+                            context, _TEMPLATE_MAIN_QUAN_SU, main_match
+                        ):
+                            return False
+                        menu_open_requested = True
+                        context["state"] = "exiting"
+                        next_screen_refresh = (
+                            time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
+                        )
+                        continue
+
+                # Nếu menu chưa nhận diện được, tiếp tục polling và refresh theo chu kỳ.
 
             elif state == "exiting":
-                if exit_match is not None or dismiss_match is not None:
-                    found = exit_match if exit_match is not None else dismiss_match
-                    action = "thoát" if exit_match is not None else "ấn chỗ trống để thoát"
-                    try:
-                        x, y = click_match(device, found)
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            f"Click {action} tại ({x}, {y})."
-                        )
-                        self._refresh_screen(context)
-                    except Exception as exc:
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            f"Không thể {action}: {exc}"
-                        )
-                        self._log_finish(context, "failed", str(exc))
+                main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
+                giao_tranh_match = observation.get(
+                    _TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO
+                )
+                tranh_ba_match = observation.get(
+                    _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO
+                )
+
+                # Khi cả hai lối vào cùng xuất hiện, click Quân Sư để thu menu lại.
+                if (
+                    not menu_open_requested
+                    and main_match is not None
+                    and (giao_tranh_match is not None or tranh_ba_match is not None)
+                ):
+                    if not self._click(
+                        context, _TEMPLATE_MAIN_QUAN_SU, main_match
+                    ):
                         return False
+                    menu_open_requested = True
                     next_screen_refresh = (
                         time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
                     )
                     continue
 
-                if main_match is not None:
-                    context["state"] = "confirming"
-                    main_screen_since = now
-                    continue
-
-            elif state == "confirming":
-                if event_match is not None:
-                    context["state"] = "claiming"
-                    main_screen_since = None
-                    continue
-
-                if main_match is not None:
-                    if main_screen_since is None:
-                        main_screen_since = now
-                    elif now - main_screen_since >= _MAIN_SCREEN_CONFIRM_SECONDS:
-                        log(
-                            f"[{account.display_name}] [Post-login] "
-                            "Đã xử lý xong sự kiện; game sẵn sàng thao tác menu."
-                        )
-                        self._log_finish(context, "success", "Đã xử lý sự kiện")
-                        return True
-                else:
-                    context["state"] = "exiting"
-                    main_screen_since = None
+                # Thành công khi cả Giao tranh và Tranh bá đều biến mất.
+                if (
+                    menu_open_requested
+                    and giao_tranh_match is None
+                    and tranh_ba_match is None
+                ):
+                    log(
+                        f"[{account.display_name}] [Post-login] "
+                        "Đã thu menu Quân Sư; Giao tranh và Tranh bá đã biến mất."
+                    )
+                    self._log_finish(
+                        context, "success", "Menu Quân Sư đã được thu gọn"
+                    )
+                    return True
 
             else:
                 raise ValueError(
