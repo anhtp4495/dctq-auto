@@ -7,9 +7,6 @@ from dctq_auto.config.constants import (
 from dctq_auto.tasks.common.events.polling.military_terrain_model_poller import (
     MilitaryTerrainModelPoller,
 )
-from dctq_auto.tasks.common.events.polling.daily_gift_poller import (
-    DailyGiftPoller,
-)
 from dctq_auto.tasks.common.events.polling.noel_daily_mission_poller import (
     NoelDailyMissionPoller,
 )
