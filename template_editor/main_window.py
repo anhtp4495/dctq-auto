@@ -771,7 +771,23 @@ class TemplateEditorWindow(QMainWindow):
         self._set_editor_enabled(False)
 
     def closeEvent(self, event):
-        if self._confirm_discard():
+        if not self._dirty:
+            event.accept()
+            return
+
+        answer = QMessageBox.question(
+            self,
+            "Lưu thay đổi",
+            "Bạn có muốn lưu các thay đổi trước khi thoát không?",
+            QMessageBox.StandardButton.Yes
+            | QMessageBox.StandardButton.No
+            | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Yes,
+        )
+        if answer == QMessageBox.StandardButton.Yes:
+            self.save_file()
+            event.accept() if not self._dirty else event.ignore()
+        elif answer == QMessageBox.StandardButton.No:
             event.accept()
         else:
             event.ignore()
