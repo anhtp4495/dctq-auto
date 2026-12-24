@@ -375,6 +375,9 @@ def prepare_login(
         current_account = SimpleNamespace(
             display_name=_CURRENT_ACCOUNT_DISPLAY_NAME
         )
+        while not close_knowned_dialog(worker, account, device, ocr_client, worker.log_message.emit, screen_bgr):
+            worker.log_message.emit(f"[{account.display_name}] Không đóng được dialog games!")
+
         logout_result, logout_error = logout_account(
             worker, current_account, device, ocr_client
         )
