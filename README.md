@@ -189,7 +189,8 @@ Chạy từ thư mục gốc repository:
    - **SEARCH RECT** (màu xanh): vùng tìm kiếm.
 5. Bảng bên phải cho phép chỉnh sửa `description`, tọa độ `top/left/right/bottom`, `threshold`, `grayscale` và `match_method`. Tọa độ được tính theo pixel của ảnh gốc.
 6. Dùng **＋ Screen** để thêm screen và chọn ảnh nguồn; **＋ Object** / **Xóa object** để quản lý object trong screen.
-7. Nhấn **Lưu thay đổi** để ghi nội dung về file JSON đang mở. Các thao tác xóa file đều yêu cầu xác nhận.
+7. Nhấn **Export Templates** để chọn các template từ những screen nguồn và ghép chúng vào một screen đích. Ảnh target được mở rộng theo chiều ngang/dọc (hoặc tự chọn hướng có diện tích nhỏ hơn); mỗi vùng được crop theo `rect`, `rect` mới được tính lại theo tọa độ ảnh tổng hợp, còn `description`, `search_rect`, `threshold`, `grayscale` và `match_method` được giữ nguyên. Ảnh mới có hậu tố `_templates.png`; screen đích sẽ tham chiếu ảnh này.
+8. Nhấn **Lưu thay đổi** để ghi nội dung về file JSON đang mở. Các thao tác xóa file đều yêu cầu xác nhận.
 
 Có thể dùng **Tạo file** để tạo JSON mới. Nếu đang mở một template, ứng dụng sẽ dùng cấu trúc của template đó làm bản khởi tạo; nếu chưa có template nào, ứng dụng tạo cấu trúc rỗng với `version` và `screens`.
 
