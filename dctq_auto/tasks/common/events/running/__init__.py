@@ -8,7 +8,6 @@ from dctq_auto.tasks.common.events.running.noel_daily_mission_runner import (
 )
 
 __all__ = [
-    "DailyGiftRunner",
     "MilitaryTerrainModelRunner",
     "NoelDailyMissionRunner",
 ]
