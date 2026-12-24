@@ -21,6 +21,8 @@ from dctq_auto.config.constants import (
 )
 from dctq_auto.tasks.common.logout import logout_account
 from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
+from dctq_auto.tasks.common.post_login.polling import PostLoginPoller
+from dctq_auto.tasks.common.post_login.running import PostLoginRunner
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.vision.template_matching import match_template
 from dctq_auto.vision.template_store import get_templates
@@ -429,7 +431,25 @@ def login_account(
             if verified is not True:
                 result = (verified, error)
             else:
-                result = handle_post_login(worker, account, device, ocr_client)
+                post_login_context = {
+                    "worker": worker,
+                    "account": account,
+                    "device": device,
+                    "log": worker.log_message.emit,
+                    "label": "Khởi tạo sau đăng nhập",
+                    "state": "loading",
+                }
+                post_login_poller = PostLoginPoller()
+                post_login_poller.start(post_login_context)
+                if PostLoginRunner(post_login_poller).run(post_login_context):
+                    result = handle_post_login(
+                        worker, account, device, ocr_client
+                    )
+                else:
+                    result = (
+                        False,
+                        "Không hoàn tất khởi tạo sau đăng nhập",
+                    )
 
         success, error = result
         if success is not None:
