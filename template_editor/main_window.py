@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
+    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
     QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QSpinBox, QSplitter, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -51,7 +51,7 @@ class TemplateEditorWindow(QMainWindow):
 
         header = QHBoxLayout()
         title = QLabel("Template Editor")
-        title.setStyleSheet("font-size: 22px; font-weight: 700; color: #243247;")
+        title.setStyleSheet("font-size: 22px; font-weight: 700;")
         header.addWidget(title)
         header.addStretch(1)
         self.file_combo = QComboBox()
@@ -78,7 +78,6 @@ class TemplateEditorWindow(QMainWindow):
         actions.addWidget(self.remove_file_button)
         actions.addStretch(1)
         self.status_label = QLabel("Chưa mở template")
-        self.status_label.setStyleSheet("color: #667085;")
         actions.addWidget(self.status_label)
         root.addLayout(actions)
 
@@ -119,7 +118,6 @@ class TemplateEditorWindow(QMainWindow):
         legend.addStretch(1)
         center_layout.addLayout(legend)
         self.image_path_label = QLabel("Source image: —")
-        self.image_path_label.setStyleSheet("color: #667085;")
         self.image_path_label.setWordWrap(True)
         center_layout.addWidget(self.image_path_label)
         splitter.addWidget(center_panel)
@@ -164,16 +162,37 @@ class TemplateEditorWindow(QMainWindow):
         root.addWidget(splitter, 1)
         self.setCentralWidget(central)
 
-        self.setStyleSheet("""
-            QMainWindow { background: #f4f6f9; }
-            QGroupBox { background: white; border: 1px solid #dce2ea; border-radius: 8px; margin-top: 8px; padding: 10px; font-weight: 600; }
-            QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
-            QTreeWidget, QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: white; border: 1px solid #d7dde5; border-radius: 5px; padding: 5px; }
-            QTreeWidget::item { padding: 4px; }
-            QPushButton { padding: 7px 12px; border: 1px solid #d0d7e2; border-radius: 6px; background: white; }
-            QPushButton:hover { background: #edf3fa; }
-            QPushButton#primaryButton { color: white; background: #2767b1; border-color: #2767b1; font-weight: 600; }
-            QPushButton#primaryButton:hover { background: #1e5594; }
+        dark = QApplication.instance().property("theme_mode") == "dark"
+        if dark:
+            window_bg, panel_bg = "#20242b", "#292f39"
+            field_bg, border = "#171a20", "#414956"
+            text, muted = "#e6e9ef", "#a3adba"
+            hover, selected = "#343d49", "#244f7e"
+        else:
+            window_bg, panel_bg = "#f4f6f9", "#ffffff"
+            field_bg, border = "#ffffff", "#d7dde5"
+            text, muted = "#243247", "#667085"
+            hover, selected = "#edf3fa", "#dcecff"
+
+        self.setStyleSheet(f"""
+            QMainWindow, QWidget {{ background: {window_bg}; color: {text}; }}
+            QGroupBox {{ background: {panel_bg}; border: 1px solid {border}; border-radius: 8px; margin-top: 8px; padding: 10px; font-weight: 600; }}
+            QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; }}
+            QTreeWidget, QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{
+                background: {field_bg}; color: {text}; border: 1px solid {border};
+                border-radius: 5px; padding: 5px; selection-background-color: #2767b1;
+                selection-color: #ffffff;
+            }}
+            QTreeWidget::item {{ padding: 4px; }}
+            QTreeWidget::item:hover {{ background: {hover}; }}
+            QTreeWidget::item:selected {{ background: {selected}; color: {text}; }}
+            QComboBox QAbstractItemView {{ background: {field_bg}; color: {text}; selection-background-color: #2767b1; }}
+            QPushButton {{ color: {text}; padding: 7px 12px; border: 1px solid {border}; border-radius: 6px; background: {panel_bg}; }}
+            QPushButton:hover {{ background: {hover}; }}
+            QPushButton:disabled {{ color: {muted}; background: {window_bg}; }}
+            QLabel {{ color: {text}; }}
+            QPushButton#primaryButton {{ color: white; background: #2767b1; border-color: #2767b1; font-weight: 600; }}
+            QPushButton#primaryButton:hover {{ background: #1e5594; }}
         """)
         self._set_editor_enabled(False)
 
