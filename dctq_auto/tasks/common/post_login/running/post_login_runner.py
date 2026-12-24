@@ -39,16 +39,6 @@ _MENU_TEMPLATES = (
     _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO,
 )
 
-_TEMPLATE_LABELS = {
-    _TEMPLATE_DIALOG_X: "Dialog chung",
-    _TEMPLATE_DIALOG_HOAT_DONG: "Dialog Hoạt động",
-    _TEMPLATE_DIALOG_TRO_LUC_TAN_THU: "Dialog Trợ lực Tân thủ",
-    _TEMPLATE_DIALOG_CAP_NHAT_THONG_TIN: "Dialog Cập nhật thông tin",
-    _TEMPLATE_MAIN_SU_KIEN_TANG_QUA_HANG_NGAY: "Sự kiện Tặng quà hằng ngày",
-    _TEMPLATE_MAIN_SU_KIEN_AN_CHO_TRONG_DE_THOAT: "Vùng trống thoát sự kiện",
-    _TEMPLATE_MAIN_SU_KIEN_THOAT: "Nút thoát sự kiện",
-}
-
 
 class PostLoginRunner:
     """Điều khiển đúng 3 state: loading -> claiming -> exiting."""
@@ -77,27 +67,6 @@ class PostLoginRunner:
             context["label"],
             f"Kết thúc: {status}" + (f" - {message}" if message else ""),
         )
-
-    def _click(self, context, template_name, found) -> bool:
-        account = context["account"]
-        device = context["device"]
-        log = context["log"]
-        label = _TEMPLATE_LABELS.get(template_name, template_name)
-        try:
-            x, y = click_match(device, found)
-            log(
-                f"[{account.display_name}] [Post-login] "
-                f"Click {label} tại ({x}, {y})."
-            )
-            self._refresh_screen(context)
-            return True
-        except Exception as exc:
-            log(
-                f"[{account.display_name}] [Post-login] "
-                f"Không thao tác được {label}: {exc}"
-            )
-            self._log_finish(context, "failed", str(exc))
-            return False
 
     def run(self, context) -> bool:
         account = context["account"]
@@ -178,9 +147,21 @@ class PostLoginRunner:
                     )
 
                 if found_name is not None:
-                    if not self._click(
-                        context, found_name, observation[found_name]
-                    ):
+                    try:
+                        x, y = click_match(
+                            context["device"], observation[found_name]
+                        )
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            f"Click tại ({x}, {y})."
+                        )
+                        self._refresh_screen(context)
+                    except Exception as exc:
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            f"Không thao tác được template {found_name}: {exc}"
+                        )
+                        self._log_finish(context, "failed", str(exc))
                         return False
                     next_screen_refresh = (
                         time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
@@ -199,16 +180,26 @@ class PostLoginRunner:
                     context["state"] = "exiting"
                     log(
                         f"[{account.display_name}] [Post-login] "
-                        "Đã phát hiện menu Quân Sư; chuyển sang exiting."
+                        "Đã phát hiện menu Quân Sự; chuyển sang exiting."
                     )
                     continue
 
                 # Menu chưa mở: click Quân Sư để mở rồi tiếp tục polling.
                 main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
                 if main_match is not None:
-                    if not self._click(
-                        context, _TEMPLATE_MAIN_QUAN_SU, main_match
-                    ):
+                    try:
+                        x, y = click_match(context["device"], main_match)
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            f"Click Quân Sự tại ({x}, {y})."
+                        )
+                        self._refresh_screen(context)
+                    except Exception as exc:
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            f"Không thao tác được Quân Sự: {exc}"
+                        )
+                        self._log_finish(context, "failed", str(exc))
                         return False
                     next_screen_refresh = (
                         time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
@@ -234,9 +225,25 @@ class PostLoginRunner:
                 if giao_tranh_match is not None or tranh_ba_match is not None:
                     log(
                         f"[{account.display_name}] [Post-login] "
-                        "Game đã sẵn sàng nhưng [Giao tranh] và [Tranh bá] còn hiện thị cần phải tắt."
+                        "Game đã sẵn sàng nhưng [Giao tranh] và [Tranh bá] còn hiển thị cần phải tắt."
                     )
-                    self._click(context, _TEMPLATE_MAIN_QUAN_SU, main_match)
+                    try:
+                        x, y = click_match(context["device"], main_match)
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            f"Click Quân Sự tại ({x}, {y})."
+                        )
+                        self._refresh_screen(context)
+                    except Exception as exc:
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            f"Không thao tác được Quân Sự: {exc}"
+                        )
+                        self._log_finish(context, "failed", str(exc))
+                        return False
+                    next_screen_refresh = (
+                        time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
+                    )
                     continue
 
                 log(
