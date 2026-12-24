@@ -117,8 +117,6 @@ class PostLoginRunner:
 
         deadline = time.monotonic() + _LOADING_TIMEOUT_SECONDS
         next_screen_refresh = time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
-        menu_open_requested = False
-        menu_close_requested = False
 
         log(
             f"[{account.display_name}] [Post-login] "
@@ -189,33 +187,33 @@ class PostLoginRunner:
                     )
                     continue
 
-                # Nếu hai lối vào đã hiện thì menu đang mở; nếu chưa, click Quân Sư để mở.
-                if not menu_open_requested:
-                    giao_tranh_match = observation.get(
-                        _TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO
-                    )
-                    tranh_ba_match = observation.get(
-                        _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO
-                    )
-                    if giao_tranh_match is not None and tranh_ba_match is not None:
-                        menu_open_requested = True
-                        context["state"] = "exiting"
-                        continue
+                giao_tranh_match = observation.get(
+                    _TEMPLATE_QUAN_SU_GIAO_TRANH_LOI_VAO
+                )
+                tranh_ba_match = observation.get(
+                    _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO
+                )
 
-                    main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
-                    if main_match is not None:
-                        if not self._click(
-                            context, _TEMPLATE_MAIN_QUAN_SU, main_match
-                        ):
-                            return False
-                        menu_open_requested = True
-                        context["state"] = "exiting"
-                        next_screen_refresh = (
-                            time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
-                        )
-                        continue
+                # Chỉ cần một trong hai lối vào xuất hiện là menu đã mở.
+                if giao_tranh_match is not None or tranh_ba_match is not None:
+                    context["state"] = "exiting"
+                    log(
+                        f"[{account.display_name}] [Post-login] "
+                        "Đã phát hiện menu Quân Sư; chuyển sang exiting."
+                    )
+                    continue
 
-                # Nếu menu chưa nhận diện được, tiếp tục polling và refresh theo chu kỳ.
+                # Menu chưa mở: click Quân Sư để mở rồi tiếp tục polling.
+                main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
+                if main_match is not None:
+                    if not self._click(
+                        context, _TEMPLATE_MAIN_QUAN_SU, main_match
+                    ):
+                        return False
+                    next_screen_refresh = (
+                        time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
+                    )
+                    continue
 
             elif state == "exiting":
                 main_match = observation.get(_TEMPLATE_MAIN_QUAN_SU)
@@ -226,38 +224,46 @@ class PostLoginRunner:
                     _TEMPLATE_QUAN_SU_TRANH_BA_LOI_VAO
                 )
 
-                # Khi cả hai lối vào cùng xuất hiện, click Quân Sư để thu menu lại.
-                if (
-                    menu_open_requested
-                    and not menu_close_requested
-                    and main_match is not None
-                    and giao_tranh_match is not None
-                    and tranh_ba_match is not None
-                ):
+                # Nếu menu còn mở, bắt buộc phải nhận diện được Quân Sư
+                # rồi click để thu menu lại.
+                if giao_tranh_match is not None or tranh_ba_match is not None:
+                    if main_match is None:
+                        context["state"] = "claiming"
+                        log(
+                            f"[{account.display_name}] [Post-login] "
+                            "Menu còn hiển thị nhưng không nhận diện được Quân Sư; "
+                            "quay lại claiming."
+                        )
+                        continue
+
                     if not self._click(
                         context, _TEMPLATE_MAIN_QUAN_SU, main_match
                     ):
                         return False
-                    menu_close_requested = True
                     next_screen_refresh = (
                         time.monotonic() + _SCREEN_REFRESH_INTERVAL_SECONDS
                     )
                     continue
 
-                # Thành công khi đã click thu menu và cả hai lối vào đều biến mất.
-                if (
-                    menu_close_requested
-                    and giao_tranh_match is None
-                    and tranh_ba_match is None
-                ):
+                # Cả hai lối vào đều biến mất: chỉ hoàn tất nếu Quân Sư
+                # vẫn được nhận diện trên màn hình chính.
+                if main_match is not None:
                     log(
                         f"[{account.display_name}] [Post-login] "
-                        "Đã thu menu Quân Sư; Giao tranh và Tranh bá đã biến mất."
+                        "Giao tranh và Tranh bá đã biến mất; game đã sẵn sàng."
                     )
                     self._log_finish(
                         context, "success", "Menu Quân Sư đã được thu gọn"
                     )
                     return True
+
+                # Không nhận diện được Quân Sư thì quay lại claiming để dò lại.
+                context["state"] = "claiming"
+                log(
+                    f"[{account.display_name}] [Post-login] "
+                    "Không nhận diện được Quân Sư; quay lại claiming."
+                )
+                continue
 
             else:
                 raise ValueError(
