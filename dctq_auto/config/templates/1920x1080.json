@@ -597,6 +597,59 @@
         }
       }
     },
+    "hoat_dong.su_kien.tranh_doat_luong_lang": {
+      "source_image": "resources/screens/hoat_dong/su_kien/tranh_doat_luong_lang.png",
+      "templates": {
+        "loi_vao": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Lối vào",
+          "rect": { "top": 775, "left": 1315, "right": 1557, "bottom": 856},
+          "search_rect": { "top": 726, "left": 1239, "right": 1635, "bottom": 919},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bat_dau": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Đến",
+          "rect": { "top": 775, "left": 1315, "right": 1557, "bottom": 856},
+          "search_rect": { "top": 726, "left": 1239, "right": 1635, "bottom": 919},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trang_thai_lat": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Lật",
+          "rect": { "top": 775, "left": 1315, "right": 1557, "bottom": 856},
+          "search_rect": { "top": 726, "left": 1239, "right": 1635, "bottom": 919},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trang_thai_up": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Úp",
+          "rect": { "top": 775, "left": 1315, "right": 1557, "bottom": 856},
+          "search_rect": { "top": 726, "left": 1239, "right": 1635, "bottom": 919},
+          "threshold": 0.90,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
+          "rect": { "top": 494, "left": 1211, "right": 1635, "bottom": 536},
+          "search_rect": { "top": 780, "left": 615, "right": 1353, "bottom": 984},
+          "threshold": 0.90,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Thoát",
+          "rect": { "top": 494, "left": 1211, "right": 1635, "bottom": 536},
+          "search_rect": { "top": 780, "left": 615, "right": 1353, "bottom": 984},
+          "threshold": 0.90,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "quan_doan": {
       "source_image": "resources/screens/quan_doan/man_hinh_chinh.png",
       "templates": {

@@ -20,6 +20,11 @@
     "priority": 10004
   },
   {
+    "id": "ngay_le_tranh_doat_luong_lang",
+    "display_name": "Ngày lễ - Tranh đoạt lương lăng",
+    "priority": 10030
+  },
+  {
     "id": "truong_thanh",
     "display_name": "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
     "priority": 10901
