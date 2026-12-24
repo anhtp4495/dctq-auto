@@ -21,7 +21,6 @@ __all__ = [
 _POLLERS_BY_STEP = {
     _STEP_SU_KIEN_SA_BAN_DIEN_VO: MilitaryTerrainModelPoller,
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY: NoelDailyMissionPoller,
-    _STEP_SU_KIEN_TANG_QUA_HANG_NGAY: DailyGiftPoller,
 }
 
 
