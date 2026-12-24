@@ -12,7 +12,6 @@ from dctq_auto.tasks.common.events.polling.noel_daily_mission_poller import (
 )
 
 __all__ = [
-    "DailyGiftPoller",
     "MilitaryTerrainModelPoller",
     "NoelDailyMissionPoller",
     "create_pollers",
