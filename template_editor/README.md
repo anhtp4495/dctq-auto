@@ -17,6 +17,7 @@ Từ thư mục gốc repository:
 - Duyệt tất cả screen và template object trong file.
 - Tải source_image của screen và vẽ rect / search_rect theo tọa độ pixel ảnh gốc.
 - Chỉnh sửa description, tọa độ, threshold, grayscale và match method.
+- Export nhiều template đã chọn từ các screen nguồn vào một target screen: crop theo `rect`, ghép ảnh theo chiều ngang/dọc hoặc tự động chọn hướng có diện tích ảnh nhỏ hơn, cập nhật `source_image` và tính lại `rect` trong target. Các thuộc tính template khác được giữ nguyên.
 - Thêm / xóa object, tạo file mới từ file đang mở hoặc từ cấu trúc rỗng.
 - Lưu JSON UTF-8, giữ tiếng Việt.
 
