@@ -8,13 +8,11 @@ from dctq_auto.config.constants import (
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
 )
 from dctq_auto.tasks.common.events.polling import (
-    DailyGiftPoller,
     MilitaryTerrainModelPoller,
     NoelDailyMissionPoller,
     create_pollers,
 )
 from dctq_auto.tasks.common.events.running import (
-    DailyGiftRunner,
     MilitaryTerrainModelRunner,
     NoelDailyMissionRunner,
 )
@@ -28,10 +26,6 @@ _RUNNER_BY_STEP = {
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY: (
         NoelDailyMissionPoller,
         NoelDailyMissionRunner,
-    ),
-    _STEP_SU_KIEN_TANG_QUA_HANG_NGAY: (
-        DailyGiftPoller,
-        DailyGiftRunner,
     ),
 }
 
