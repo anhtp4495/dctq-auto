@@ -449,9 +449,10 @@ class TemplateEditorWindow(QMainWindow):
         self.description_edit = QLineEdit()
         form.addRow("Tên object", self.name_edit)
         form.addRow("Mô tả", self.description_edit)
+        self.source_rect_title = QLabel("SOURCE RECT · tọa độ trước khi cắt")
         self.source_rect_label = QLabel("—")
         self.source_rect_label.setWordWrap(True)
-        form.addRow("SOURCE RECT · tọa độ trước khi cắt", self.source_rect_label)
+        form.addRow(self.source_rect_title, self.source_rect_label)
 
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
@@ -720,6 +721,8 @@ class TemplateEditorWindow(QMainWindow):
         self.name_edit.clear()
         self.description_edit.clear()
         self.source_rect_label.setText("—")
+        self.source_rect_title.hide()
+        self.source_rect_label.hide()
         self._set_editor_enabled(False)
 
     def _show_template(self, screen_name: str, name: str):
@@ -733,13 +736,16 @@ class TemplateEditorWindow(QMainWindow):
         self.name_edit.setText(name)
         self.description_edit.setText(str(definition.get("description", "")))
         source_rect = definition.get("source_rect")
-        if isinstance(source_rect, dict) and all(key in source_rect for key in RECT_KEYS):
+        has_source_rect = isinstance(source_rect, dict) and all(
+            key in source_rect for key in RECT_KEYS
+        )
+        self.source_rect_title.setVisible(has_source_rect)
+        self.source_rect_label.setVisible(has_source_rect)
+        if has_source_rect:
             self.source_rect_label.setText(
                 f"Top: {source_rect['top']} · Left: {source_rect['left']} · "
                 f"Right: {source_rect['right']} · Bottom: {source_rect['bottom']}"
             )
-        else:
-            self.source_rect_label.setText("Không có")
         for key in RECT_KEYS:
             self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
             self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
