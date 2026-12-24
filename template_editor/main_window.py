@@ -162,14 +162,7 @@ class TemplateExportDialog(QDialog):
                 self.template_list.addItem(item)
         layout.addWidget(self.template_list, 1)
 
-        controls = QHBoxLayout()
-        controls.addWidget(QLabel("Hướng ghép:"))
-        self.orientation_combo = QComboBox()
-        self.orientation_combo.addItem("Tự động", "auto")
-        self.orientation_combo.addItem("Nối ngang", "horizontal")
-        self.orientation_combo.addItem("Nối dọc", "vertical")
-        controls.addWidget(self.orientation_combo, 1)
-        layout.addLayout(controls)
+        layout.addWidget(QLabel("Ảnh sẽ được tự động sắp xếp gọn bằng thuật toán MaxRects (padding 2 px)."))
 
         selection = QHBoxLayout()
         select_all = QPushButton("Chọn tất cả")
@@ -955,7 +948,8 @@ class TemplateEditorWindow(QMainWindow):
         crop_items = []
         definitions = {}
         names = set()
-        crop_dir = target_path.with_name(f"{target_path.stem}_templates")
+        output_stem = target_path.stem.removesuffix("_templates")
+        crop_dir = target_path.with_name(f"{output_stem}_templates")
         try:
             crop_dir.mkdir(parents=True, exist_ok=True)
             source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
@@ -1015,7 +1009,7 @@ class TemplateEditorWindow(QMainWindow):
                 x, y = placements[item["key"]]
                 atlas.paste(item["image"], (x, y))
 
-            output_path = target_path.with_name(f"{target_path.stem}_templates.png")
+            output_path = target_path.with_name(f"{output_stem}_templates.png")
             atlas.save(output_path, format="PNG")
         except (OSError, KeyError, TypeError, ValueError) as exc:
             QMessageBox.critical(self, "Không thể export template", str(exc))
