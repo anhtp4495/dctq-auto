@@ -2,6 +2,7 @@
 
 import sys
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
 
@@ -45,8 +46,6 @@ def _apply_system_theme(app: QApplication) -> None:
         palette.setColor(QPalette.ColorRole.PlaceholderText, QColor("#8993a2"))
     app.setPalette(palette)
 
-
-from PySide6.QtCore import Qt
 
 
 def main() -> int:
