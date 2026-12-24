@@ -40,7 +40,6 @@ from dctq_auto.config.constants import (
     _STEP_QUOC_VAN,
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
-    _STEP_SU_KIEN_TANG_QUA_HANG_NGAY,
     _STEP_TRUONG_THANH,
 )
 from dctq_auto.progress import ProgressStatus
