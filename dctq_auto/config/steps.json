@@ -110,11 +110,6 @@
     "priority": 10452
   },
   {
-    "id": "su_kien_tang_qua_hang_ngay",
-    "display_name": "Sự kiện - Tặng quà hằng ngày",
-    "priority": 1
-  },
-  {
     "id": "chien_tranh_quoc_chien",
     "display_name": "Quốc chiến",
     "priority": 10500
