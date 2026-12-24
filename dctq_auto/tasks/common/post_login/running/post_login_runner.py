@@ -46,10 +46,6 @@ class PostLoginRunner:
     def __init__(self, poller):
         self.poller = poller
 
-    def _refresh_screen(self, context) -> None:
-        """Chỉ chụp ảnh tại checkpoint do Runner chủ động yêu cầu."""
-        context["screen"] = screen_bgr(context["device"])
-
     @staticmethod
     def _log_finish(context, status: str, message: str) -> None:
         worker = context["worker"]
@@ -75,7 +71,7 @@ class PostLoginRunner:
 
         context["state"] = "loading"
         try:
-            self._refresh_screen(context)
+            context["screen"] = screen_bgr(context["device"])
         except Exception as exc:
             log(
                 f"[{account.display_name}] [Post-login] "
@@ -155,7 +151,6 @@ class PostLoginRunner:
                             f"[{account.display_name}] [Post-login] "
                             f"Click tại ({x}, {y})."
                         )
-                        self._refresh_screen(context)
                     except Exception as exc:
                         log(
                             f"[{account.display_name}] [Post-login] "
@@ -193,7 +188,6 @@ class PostLoginRunner:
                             f"[{account.display_name}] [Post-login] "
                             f"Click Quân Sự tại ({x}, {y})."
                         )
-                        self._refresh_screen(context)
                     except Exception as exc:
                         log(
                             f"[{account.display_name}] [Post-login] "
@@ -232,7 +226,6 @@ class PostLoginRunner:
                             f"[{account.display_name}] [Post-login] "
                             f"Click Quân Sự tại ({x}, {y})."
                         )
-                        self._refresh_screen(context)
                     except Exception as exc:
                         log(
                             f"[{account.display_name}] [Post-login] "
@@ -262,7 +255,7 @@ class PostLoginRunner:
             # Reuse screen giữa các lượt matching; chỉ refresh theo chu kỳ 2 giây.
             if time.monotonic() >= next_screen_refresh:
                 try:
-                    self._refresh_screen(context)
+                    context["screen"] = screen_bgr(context["device"])
                 except Exception as exc:
                     log(
                         f"[{account.display_name}] [Post-login] "
