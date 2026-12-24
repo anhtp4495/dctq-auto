@@ -6,15 +6,18 @@ from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
 )
 from dctq_auto.tasks.common.events.polling import (
     MilitaryTerrainModelPoller,
     NoelDailyMissionPoller,
+    LightsOutPoller,
     create_pollers,
 )
 from dctq_auto.tasks.common.events.running import (
     MilitaryTerrainModelRunner,
     NoelDailyMissionRunner,
+    LightsOutRunner,
 )
 
 
@@ -26,6 +29,10 @@ _RUNNER_BY_STEP = {
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY: (
         NoelDailyMissionPoller,
         NoelDailyMissionRunner,
+    ),
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: (
+        LightsOutPoller,
+        LightsOutRunner,
     ),
 }
 
