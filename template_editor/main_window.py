@@ -449,6 +449,9 @@ class TemplateEditorWindow(QMainWindow):
         self.description_edit = QLineEdit()
         form.addRow("Tên object", self.name_edit)
         form.addRow("Mô tả", self.description_edit)
+        self.source_rect_label = QLabel("—")
+        self.source_rect_label.setWordWrap(True)
+        form.addRow("SOURCE RECT · tọa độ trước khi cắt", self.source_rect_label)
 
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
@@ -716,6 +719,7 @@ class TemplateEditorWindow(QMainWindow):
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
         self.name_edit.clear()
         self.description_edit.clear()
+        self.source_rect_label.setText("—")
         self._set_editor_enabled(False)
 
     def _show_template(self, screen_name: str, name: str):
@@ -728,6 +732,14 @@ class TemplateEditorWindow(QMainWindow):
         self._loading = True
         self.name_edit.setText(name)
         self.description_edit.setText(str(definition.get("description", "")))
+        source_rect = definition.get("source_rect")
+        if isinstance(source_rect, dict) and all(key in source_rect for key in RECT_KEYS):
+            self.source_rect_label.setText(
+                f"Top: {source_rect['top']} · Left: {source_rect['left']} · "
+                f"Right: {source_rect['right']} · Bottom: {source_rect['bottom']}"
+            )
+        else:
+            self.source_rect_label.setText("Không có")
         for key in RECT_KEYS:
             self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
             self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
@@ -802,9 +814,9 @@ class TemplateEditorWindow(QMainWindow):
                 break
         self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
 
-    def _new_template_definition(self, rect=None, search_rect=None):
+    def _new_template_definition(self, rect=None, search_rect=None, source_rect=None):
         empty_rect = {"top": -1, "left": -1, "right": -1, "bottom": -1}
-        return {
+        definition = {
             "description": "",
             "rect": dict(rect or empty_rect),
             "search_rect": dict(search_rect or empty_rect),
@@ -812,6 +824,9 @@ class TemplateEditorWindow(QMainWindow):
             "grayscale": True,
             "match_method": "TM_CCOEFF_NORMED",
         }
+        if source_rect is not None:
+            definition["source_rect"] = dict(source_rect)
+        return definition
 
     def _insert_template(self, screen_name: str, name: str, definition: dict):
         templates = self.document["screens"][screen_name].setdefault("templates", {})
@@ -855,7 +870,10 @@ class TemplateEditorWindow(QMainWindow):
             self._set_editor_enabled(bool(self.current_name))
             self.status_label.setText(f"{self.template_path.name}  ·  Đã hủy Add Template")
             return
-        if not self._insert_template(self.current_screen, name, self._new_template_definition(rect=rect)):
+        if not self._insert_template(
+            self.current_screen, name,
+            self._new_template_definition(rect=rect, source_rect=rect),
+        ):
             self._set_editor_enabled(bool(self.current_name))
 
     def import_template(self):
@@ -883,7 +901,11 @@ class TemplateEditorWindow(QMainWindow):
         }
         self._insert_template(
             self.current_screen, name,
-            self._new_template_definition(rect=dialog.target_rect, search_rect=search_rect),
+            self._new_template_definition(
+                rect=dialog.target_rect,
+                search_rect=search_rect,
+                source_rect=dialog.target_rect,
+            ),
         )
 
     def add_object(self):
@@ -1048,6 +1070,8 @@ class TemplateEditorWindow(QMainWindow):
             x, y = placements[item["key"]]
             width, height = item["image"].size
             definition = definitions[item["name"]]
+            if not definition.get("source_rect"):
+                definition["source_rect"] = dict(definition.get("rect", {}))
             definition["rect"] = {
                 "top": y, "left": x, "right": x + width, "bottom": y + height,
             }
