@@ -729,7 +729,6 @@ class TemplateEditorWindow(QMainWindow):
         if not image_path or not image_path.is_file():
             QMessageBox.critical(self, "Không tìm thấy ảnh", "Không đọc được source_image của screen hiện tại.")
             return
-        self.current_name = None
         self._set_editor_enabled(False)
         self.preview.set_selection_enabled(True)
         self.status_label.setText("Kéo chuột trên ảnh để chọn RECT cho template mới · lăn chuột zoom · chuột phải/giữa để pan")
@@ -741,9 +740,11 @@ class TemplateEditorWindow(QMainWindow):
         name, accepted = QInputDialog.getText(self, "Add Template", "Tên template key:")
         name = name.strip()
         if not accepted or not name:
+            self._set_editor_enabled(bool(self.current_name))
             self.status_label.setText(f"{self.template_path.name}  ·  Đã hủy Add Template")
             return
-        self._insert_template(self.current_screen, name, self._new_template_definition(rect=rect))
+        if not self._insert_template(self.current_screen, name, self._new_template_definition(rect=rect)):
+            self._set_editor_enabled(bool(self.current_name))
 
     def import_template(self):
         if not self.current_screen or self.current_screen not in self.document.get("screens", {}):
