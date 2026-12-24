@@ -757,7 +757,10 @@ class TemplateEditorWindow(QMainWindow):
             return
         definition = self.document["screens"][self.current_screen]["templates"][self.current_name]
         definition["description"] = self.description_edit.text()
-        definition["rect"] = {key: self.rect_spins[key].value() for key in RECT_KEYS}
+        rect = {key: self.rect_spins[key].value() for key in RECT_KEYS}
+        if definition.get("source_rect") == definition.get("rect"):
+            definition["source_rect"] = dict(rect)
+        definition["rect"] = rect
         definition["search_rect"] = {key: self.search_spins[key].value() for key in RECT_KEYS}
         definition["threshold"] = self.threshold_spin.value()
         definition["grayscale"] = self.grayscale_check.isChecked()
