@@ -388,6 +388,10 @@ class TemplateEditorWindow(QMainWindow):
         left_layout = QVBoxLayout(left_panel)
         left_layout.setContentsMargins(0, 0, 6, 0)
         left_layout.addWidget(QLabel("DANH SÁCH SCREEN / OBJECT"))
+        self.tree_search = QLineEdit()
+        self.tree_search.setPlaceholderText("Tìm screen hoặc template...")
+        self.tree_search.textChanged.connect(self._filter_tree)
+        left_layout.addWidget(self.tree_search)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
         self.tree.itemSelectionChanged.connect(self._on_tree_selection)
@@ -656,6 +660,25 @@ class TemplateEditorWindow(QMainWindow):
                 screen_item.addChild(item)
             screen_item.setExpanded(True)
         self.tree.blockSignals(False)
+        self._filter_tree(self.tree_search.text())
+
+    def _filter_tree(self, text: str):
+        query = text.strip().casefold()
+        for index in range(self.tree.topLevelItemCount()):
+            screen_item = self.tree.topLevelItem(index)
+            screen_name = screen_item.data(0, Qt.ItemDataRole.UserRole)[1]
+            screen_matches = not query or query in screen_name.casefold()
+            visible_children = 0
+            for child_index in range(screen_item.childCount()):
+                child = screen_item.child(child_index)
+                template_name = child.data(0, Qt.ItemDataRole.UserRole)[2]
+                matches = screen_matches or not query or query in template_name.casefold()
+                child.setHidden(not matches)
+                if matches:
+                    visible_children += 1
+            screen_item.setHidden(not screen_matches and visible_children == 0)
+            if query and visible_children:
+                screen_item.setExpanded(True)
 
     def _on_tree_selection(self):
         item = self.tree.currentItem()
