@@ -163,3 +163,14 @@ Hai script hỗ trợ khảo sát giao diện bằng tay; chúng **chỉ chụp/
 4. Kết quả được lưu vào `dctq_auto/tasks/clone/locations.json`. Mỗi nút có tọa độ tỷ lệ `x`/`y` trong khoảng 0..1 để dễ quy đổi độ phân giải, kèm `x_px`/`y_px` tham chiếu pixel trên ảnh gốc. Mỗi lần phân tích, nhóm màn hình có cùng tên sẽ được cập nhật.
 
 Lưu ý: cửa sổ phân tích cần môi trường desktop có hỗ trợ OpenCV GUI. Tọa độ ban đầu phải được kiểm tra trực quan trước khi dùng cho bất kỳ thao tác tự động nào.
+
+
+## Trình chỉnh sửa Template JSON
+
+Ứng dụng Template Editor độc lập hỗ trợ xem và chỉnh sửa trực quan các file template:
+
+```bat
+.venv\Scripts\python.exe -m template_editor
+```
+
+Ứng dụng ghi nhớ các file đã mở trong `%APPDATA%\DCTQAuto\template_editor_settings.ini`, tự khôi phục file gần nhất khi mở lại. Xem thêm `template_editor/README.md`.
