@@ -18,8 +18,10 @@ Từ thư mục gốc repository:
 - Tải source_image của screen và vẽ rect / search_rect theo tọa độ pixel ảnh gốc.
 - Chỉnh sửa description, tọa độ, threshold, grayscale và match method.
 - Export nhiều template đã chọn từ các screen nguồn vào một target screen: tách từng RECT thành PNG trong thư mục `<source>_templates/`, sau đó tự động ghép bằng MaxRects Best Short Side Fit (padding 2 px, không resize). Ảnh atlas được lưu thành `<source>_templates.png`; các template đang có ở target cũng được đưa vào atlas để giữ nguyên khả năng nhận diện. `source_image` và RECT được cập nhật, các thuộc tính template khác được giữ nguyên. Thư mục ảnh con được giữ lại để kiểm tra/debug và người dùng tự xóa thủ công khi không cần nữa.
-- **Add Template**: kéo chọn trực tiếp vùng RECT trên source image để tạo template key mới.
-- **Import Template**: chọn một ảnh tham chiếu, kéo chọn RECT nguồn và vùng tương ứng trên source image hiện tại; có thể chọn thêm SEARCH RECT trên ảnh đích. Hai ảnh được preview cạnh nhau để đối chiếu.
+- **Add Template**: kéo chọn trực tiếp vùng RECT trên source image để tạo template key mới; `source_rect` được khởi tạo bằng RECT vừa chọn.
+- **Import Template**: chọn một ảnh tham chiếu, kéo chọn RECT nguồn và vùng tương ứng trên source image hiện tại; có thể chọn thêm SEARCH RECT trên ảnh đích. Hai ảnh được preview cạnh nhau để đối chiếu; `source_rect` lưu tọa độ vùng tương ứng trên source image đích.
+- Hiển thị `source_rect` trong Properties khi metadata này tồn tại; template cũ không có trường này vẫn mở và chỉnh sửa bình thường.
+- **Export Templates**: trước khi chuyển `rect` sang tọa độ atlas, lưu RECT trên ảnh nguồn vào `source_rect` nếu trường này chưa có; giữ nguyên `source_rect` đã tồn tại.
 - **Add Key**: thêm một template key trống để nhập RECT / SEARCH RECT thủ công trong Properties.
 - Preview hỗ trợ zoom bằng con lăn chuột và pan bằng chuột phải hoặc chuột giữa.
 - Thêm / xóa object, tạo file mới từ file đang mở hoặc từ cấu trúc rỗng.
