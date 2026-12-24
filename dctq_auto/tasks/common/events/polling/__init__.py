@@ -3,10 +3,12 @@
 from dctq_auto.config.constants import (
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
     _STEP_SU_KIEN_SA_BAN_DIEN_VO,
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
 )
 from dctq_auto.tasks.common.events.polling.military_terrain_model_poller import (
     MilitaryTerrainModelPoller,
 )
+from dctq_auto.tasks.common.activity.event.polling.lights_out_poller import LightsOutPoller
 from dctq_auto.tasks.common.events.polling.noel_daily_mission_poller import (
     NoelDailyMissionPoller,
 )
@@ -14,6 +16,7 @@ from dctq_auto.tasks.common.events.polling.noel_daily_mission_poller import (
 __all__ = [
     "MilitaryTerrainModelPoller",
     "NoelDailyMissionPoller",
+    "LightsOutPoller",
     "create_pollers",
 ]
 
@@ -21,6 +24,7 @@ __all__ = [
 _POLLERS_BY_STEP = {
     _STEP_SU_KIEN_SA_BAN_DIEN_VO: MilitaryTerrainModelPoller,
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY: NoelDailyMissionPoller,
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: LightsOutPoller,
 }
 
 
