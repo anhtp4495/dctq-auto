@@ -1,0 +1,505 @@
+"""Main window for browsing and editing template JSON files."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtWidgets import (
+    QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
+    QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
+    QMessageBox, QPushButton, QSpinBox, QSplitter, QTreeWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget,
+)
+
+from template_editor.image_preview import ImagePreview
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+APP_DATA_DIR = Path(os.getenv("APPDATA") or (Path.home() / "AppData" / "Roaming")) / "DCTQAuto"
+SETTINGS_PATH = APP_DATA_DIR / "template_editor_settings.ini"
+RECT_KEYS = ("top", "left", "right", "bottom")
+MATCH_METHODS = ("TM_CCOEFF_NORMED", "TM_CCORR_NORMED", "TM_SQDIFF_NORMED")
+
+
+class TemplateEditorWindow(QMainWindow):
+    """Browse template files and edit individual template definitions."""
+
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("DCTQ Auto · Template Editor")
+        self.resize(1480, 900)
+        self.setMinimumSize(1120, 700)
+        APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        self.settings = QSettings(str(SETTINGS_PATH), QSettings.Format.IniFormat)
+        self.template_path: Path | None = None
+        self.document: dict = {}
+        self.current_screen: str | None = None
+        self.current_name: str | None = None
+        self._loading = False
+        self._dirty = False
+        self._build_ui()
+        self._load_history()
+
+    def _build_ui(self):
+        central = QWidget(self)
+        root = QVBoxLayout(central)
+        root.setContentsMargins(14, 12, 14, 12)
+        root.setSpacing(10)
+
+        header = QHBoxLayout()
+        title = QLabel("Template Editor")
+        title.setStyleSheet("font-size: 22px; font-weight: 700; color: #243247;")
+        header.addWidget(title)
+        header.addStretch(1)
+        self.file_combo = QComboBox()
+        self.file_combo.setMinimumWidth(300)
+        self.file_combo.setPlaceholderText("Chọn template đã mở gần đây")
+        self.file_combo.currentIndexChanged.connect(self._on_history_selected)
+        header.addWidget(QLabel("Template:"))
+        header.addWidget(self.file_combo, 1)
+        self.open_button = QPushButton("📂  Chọn file")
+        self.open_button.clicked.connect(self.open_file)
+        header.addWidget(self.open_button)
+        self.new_file_button = QPushButton("＋  Tạo file")
+        self.new_file_button.clicked.connect(self.create_file)
+        header.addWidget(self.new_file_button)
+        root.addLayout(header)
+
+        actions = QHBoxLayout()
+        self.save_button = QPushButton("💾  Lưu thay đổi")
+        self.save_button.setObjectName("primaryButton")
+        self.save_button.clicked.connect(self.save_file)
+        actions.addWidget(self.save_button)
+        self.remove_file_button = QPushButton("Xóa file")
+        self.remove_file_button.clicked.connect(self.remove_file)
+        actions.addWidget(self.remove_file_button)
+        actions.addStretch(1)
+        self.status_label = QLabel("Chưa mở template")
+        self.status_label.setStyleSheet("color: #667085;")
+        actions.addWidget(self.status_label)
+        root.addLayout(actions)
+
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setChildrenCollapsible(False)
+
+        left_panel = QWidget()
+        left_layout = QVBoxLayout(left_panel)
+        left_layout.setContentsMargins(0, 0, 6, 0)
+        left_layout.addWidget(QLabel("DANH SÁCH SCREEN / OBJECT"))
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        self.tree.itemSelectionChanged.connect(self._on_tree_selection)
+        left_layout.addWidget(self.tree, 1)
+        object_actions = QHBoxLayout()
+        self.add_object_button = QPushButton("＋ Object")
+        self.add_object_button.clicked.connect(self.add_object)
+        self.remove_object_button = QPushButton("－ Xóa object")
+        self.remove_object_button.clicked.connect(self.remove_object)
+        object_actions.addWidget(self.add_object_button)
+        object_actions.addWidget(self.remove_object_button)
+        left_layout.addLayout(object_actions)
+        splitter.addWidget(left_panel)
+
+        center_panel = QWidget()
+        center_layout = QVBoxLayout(center_panel)
+        center_layout.setContentsMargins(6, 0, 6, 0)
+        center_layout.addWidget(QLabel("XEM TRƯỚC SOURCE IMAGE"))
+        self.preview = ImagePreview()
+        center_layout.addWidget(self.preview, 1)
+        legend = QHBoxLayout()
+        legend.addWidget(QLabel("🟧 RECT: vùng template"))
+        legend.addSpacing(16)
+        legend.addWidget(QLabel("🟦 SEARCH: vùng tìm kiếm"))
+        legend.addStretch(1)
+        center_layout.addLayout(legend)
+        self.image_path_label = QLabel("Source image: —")
+        self.image_path_label.setStyleSheet("color: #667085;")
+        self.image_path_label.setWordWrap(True)
+        center_layout.addWidget(self.image_path_label)
+        splitter.addWidget(center_panel)
+
+        right_panel = QWidget()
+        right_layout = QVBoxLayout(right_panel)
+        right_layout.setContentsMargins(6, 0, 0, 0)
+        right_layout.addWidget(QLabel("THÔNG SỐ OBJECT"))
+        self.editor_group = QGroupBox("Thông tin nhận diện")
+        form = QFormLayout(self.editor_group)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        self.name_edit = QLineEdit()
+        self.name_edit.setReadOnly(True)
+        self.description_edit = QLineEdit()
+        form.addRow("Tên object", self.name_edit)
+        form.addRow("Mô tả", self.description_edit)
+
+        self.rect_spins = self._make_rect_inputs()
+        self.search_spins = self._make_rect_inputs()
+        form.addRow(QLabel("RECT · tọa độ pixel"))
+        for key in RECT_KEYS:
+            form.addRow(key.capitalize(), self.rect_spins[key])
+        form.addRow(QLabel("SEARCH RECT · vùng quét"))
+        for key in RECT_KEYS:
+            form.addRow(key.capitalize(), self.search_spins[key])
+
+        self.threshold_spin = QDoubleSpinBox()
+        self.threshold_spin.setRange(0.0, 1.0)
+        self.threshold_spin.setDecimals(3)
+        self.threshold_spin.setSingleStep(0.01)
+        self.threshold_spin.setKeyboardTracking(False)
+        form.addRow("Threshold", self.threshold_spin)
+        self.grayscale_check = QCheckBox("So khớp ảnh grayscale")
+        form.addRow("Grayscale", self.grayscale_check)
+        self.method_combo = QComboBox()
+        self.method_combo.addItems(MATCH_METHODS)
+        form.addRow("Match method", self.method_combo)
+        right_layout.addWidget(self.editor_group)
+        right_layout.addStretch(1)
+        splitter.addWidget(right_panel)
+        splitter.setSizes([280, 700, 390])
+        root.addWidget(splitter, 1)
+        self.setCentralWidget(central)
+
+        self.setStyleSheet("""
+            QMainWindow { background: #f4f6f9; }
+            QGroupBox { background: white; border: 1px solid #dce2ea; border-radius: 8px; margin-top: 8px; padding: 10px; font-weight: 600; }
+            QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
+            QTreeWidget, QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: white; border: 1px solid #d7dde5; border-radius: 5px; padding: 5px; }
+            QTreeWidget::item { padding: 4px; }
+            QPushButton { padding: 7px 12px; border: 1px solid #d0d7e2; border-radius: 6px; background: white; }
+            QPushButton:hover { background: #edf3fa; }
+            QPushButton#primaryButton { color: white; background: #2767b1; border-color: #2767b1; font-weight: 600; }
+            QPushButton#primaryButton:hover { background: #1e5594; }
+        """)
+        self._set_editor_enabled(False)
+
+        self.description_edit.textChanged.connect(self._on_field_changed)
+        for spin in (*self.rect_spins.values(), *self.search_spins.values()):
+            spin.valueChanged.connect(self._on_field_changed)
+        self.threshold_spin.valueChanged.connect(self._on_field_changed)
+        self.grayscale_check.toggled.connect(self._on_field_changed)
+        self.method_combo.currentTextChanged.connect(self._on_field_changed)
+
+    @staticmethod
+    def _make_rect_inputs():
+        inputs = {}
+        for key in RECT_KEYS:
+            spin = QSpinBox()
+            spin.setRange(-1, 100000)
+            spin.setKeyboardTracking(False)
+            inputs[key] = spin
+        return inputs
+
+    def _set_editor_enabled(self, enabled: bool):
+        self.editor_group.setEnabled(enabled)
+        self.add_object_button.setEnabled(bool(self.document))
+        self.remove_object_button.setEnabled(enabled)
+        self.save_button.setEnabled(bool(self.template_path))
+        self.remove_file_button.setEnabled(bool(self.template_path))
+
+    def _load_history(self):
+        paths = self.settings.value("recent_files", [], type=list)
+        last = str(self.settings.value("last_file", ""))
+        self.file_combo.blockSignals(True)
+        self.file_combo.clear()
+        for value in paths:
+            path = Path(value)
+            if path.is_file():
+                self.file_combo.addItem(path.name, str(path))
+        self.file_combo.blockSignals(False)
+        if last and Path(last).is_file():
+            self.load_file(Path(last))
+
+    def _remember_file(self, path: Path):
+        values = [str(path)]
+        for index in range(self.file_combo.count()):
+            value = self.file_combo.itemData(index)
+            if value and value != str(path) and Path(value).is_file():
+                values.append(value)
+        values = values[:20]
+        self.settings.setValue("recent_files", values)
+        self.settings.setValue("last_file", str(path))
+        self.file_combo.blockSignals(True)
+        self.file_combo.clear()
+        for value in values:
+            self.file_combo.addItem(Path(value).name, value)
+        self.file_combo.setCurrentIndex(0)
+        self.file_combo.blockSignals(False)
+
+    def _on_history_selected(self, index: int):
+        if index < 0:
+            return
+        value = self.file_combo.itemData(index)
+        if value and Path(value) != self.template_path and self._confirm_discard():
+            self.load_file(Path(value))
+
+    def _confirm_discard(self) -> bool:
+        if not self._dirty:
+            return True
+        answer = QMessageBox.question(
+            self, "Thay đổi chưa lưu",
+            "Bạn có thay đổi chưa lưu. Tiếp tục và bỏ các thay đổi này?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def open_file(self):
+        if not self._confirm_discard():
+            return
+        start = str(self.template_path.parent) if self.template_path else str(REPO_ROOT / "dctq_auto" / "config" / "templates")
+        path, _ = QFileDialog.getOpenFileName(self, "Chọn template JSON", start, "JSON files (*.json)")
+        if path:
+            self.load_file(Path(path))
+
+    def create_file(self):
+        if not self._confirm_discard():
+            return
+        start = str(REPO_ROOT / "dctq_auto" / "config" / "templates")
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Tạo file template", str(Path(start) / "new_template.json"), "JSON files (*.json)"
+        )
+        if not path:
+            return
+        target = Path(path)
+        if target.suffix.lower() != ".json":
+            target = target.with_suffix(".json")
+        if target.exists():
+            QMessageBox.warning(self, "File đã tồn tại", "File này đã tồn tại, hãy chọn tên khác.")
+            return
+        document = json.loads(json.dumps(self.document)) if self.document.get("screens") else {"version": 1, "screens": {}}
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except OSError as exc:
+            QMessageBox.critical(self, "Không tạo được file", str(exc))
+            return
+        self.load_file(target)
+
+    def load_file(self, path: Path):
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(document, dict) or not isinstance(document.get("screens"), dict):
+                raise ValueError("Cấu trúc JSON không hợp lệ: cần object gốc có thuộc tính screens.")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            QMessageBox.critical(self, "Không đọc được template", str(exc))
+            return
+
+        self.template_path = path.resolve()
+        self.document = document
+        self.current_screen = self.current_name = None
+        self._dirty = False
+        self._populate_tree()
+        self._remember_file(self.template_path)
+        self.status_label.setText(f"{self.template_path.name}  ·  {len(self.document['screens'])} screen")
+        self._set_editor_enabled(False)
+        if self.tree.topLevelItemCount():
+            first = self.tree.topLevelItem(0)
+            self.tree.setCurrentItem(first.child(0) if first.childCount() else first)
+
+    def _populate_tree(self):
+        self.tree.blockSignals(True)
+        self.tree.clear()
+        for screen_name, screen in self.document.get("screens", {}).items():
+            screen_item = QTreeWidgetItem([f"▣  {screen_name}"])
+            screen_item.setData(0, Qt.ItemDataRole.UserRole, ("screen", screen_name, None))
+            self.tree.addTopLevelItem(screen_item)
+            for name in screen.get("templates", {}):
+                item = QTreeWidgetItem([f"◇  {name}"])
+                item.setData(0, Qt.ItemDataRole.UserRole, ("template", screen_name, name))
+                screen_item.addChild(item)
+            screen_item.setExpanded(True)
+        self.tree.blockSignals(False)
+
+    def _on_tree_selection(self):
+        item = self.tree.currentItem()
+        if item is None:
+            return
+        data = item.data(0, Qt.ItemDataRole.UserRole)
+        if not data:
+            return
+        kind, screen_name, name = data
+        if kind == "screen":
+            if item.childCount():
+                self.tree.setCurrentItem(item.child(0))
+                return
+            self.current_screen, self.current_name = screen_name, None
+            self._show_screen(screen_name)
+        else:
+            self.current_screen, self.current_name = screen_name, name
+            self._show_template(screen_name, name)
+
+    def _resolve_image_path(self, source_image: str) -> Path | None:
+        candidates = [
+            REPO_ROOT / source_image,
+            self.template_path.parent / source_image if self.template_path else Path(source_image),
+        ]
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
+        return candidates[0]
+
+    def _show_screen(self, screen_name: str):
+        screen = self.document["screens"][screen_name]
+        image_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        self.preview.set_content(image_path)
+        self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
+        self.name_edit.clear()
+        self.description_edit.clear()
+        self._set_editor_enabled(False)
+
+    def _show_template(self, screen_name: str, name: str):
+        definition = self.document["screens"][screen_name]["templates"][name]
+        screen = self.document["screens"][screen_name]
+        image_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        self.preview.set_content(image_path, definition.get("rect"), definition.get("search_rect"))
+        self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
+        self._loading = True
+        self.name_edit.setText(name)
+        self.description_edit.setText(str(definition.get("description", "")))
+        for key in RECT_KEYS:
+            self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
+            self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
+        self.threshold_spin.setValue(float(definition.get("threshold", 0.85)))
+        self.grayscale_check.setChecked(bool(definition.get("grayscale", True)))
+        method = str(definition.get("match_method", MATCH_METHODS[0]))
+        if self.method_combo.findText(method) < 0:
+            self.method_combo.addItem(method)
+        self.method_combo.setCurrentText(method)
+        self._loading = False
+        self._set_editor_enabled(True)
+
+    def _on_field_changed(self, *args):
+        if self._loading or not self.current_screen or not self.current_name:
+            return
+        definition = self.document["screens"][self.current_screen]["templates"][self.current_name]
+        definition["description"] = self.description_edit.text()
+        definition["rect"] = {key: self.rect_spins[key].value() for key in RECT_KEYS}
+        definition["search_rect"] = {key: self.search_spins[key].value() for key in RECT_KEYS}
+        definition["threshold"] = self.threshold_spin.value()
+        definition["grayscale"] = self.grayscale_check.isChecked()
+        definition["match_method"] = self.method_combo.currentText()
+        self._dirty = True
+        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        screen = self.document["screens"][self.current_screen]
+        image_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        self.preview.set_content(image_path, definition["rect"], definition["search_rect"])
+
+    def save_file(self):
+        if not self.template_path:
+            return
+        try:
+            content = json.dumps(self.document, ensure_ascii=False, indent=2) + "\n"
+            temporary = self.template_path.with_suffix(self.template_path.suffix + ".tmp")
+            temporary.write_text(content, encoding="utf-8")
+            temporary.replace(self.template_path)
+        except OSError as exc:
+            QMessageBox.critical(self, "Không lưu được template", str(exc))
+            return
+        self._dirty = False
+        self.status_label.setText(f"Đã lưu {self.template_path.name}")
+        self.settings.setValue("last_file", str(self.template_path))
+
+    def add_object(self):
+        if not self.document:
+            return
+        screen_names = list(self.document["screens"])
+        if not screen_names:
+            QMessageBox.information(self, "Chưa có screen", "File chưa có screen để thêm object.")
+            return
+        screen_name = self.current_screen
+        if screen_name not in self.document["screens"]:
+            screen_name, ok = QInputDialog.getItem(self, "Chọn screen", "Screen:", screen_names, 0, False)
+            if not ok:
+                return
+        name, ok = QInputDialog.getText(self, "Thêm object", "Tên object:")
+        name = name.strip()
+        if not ok or not name:
+            return
+        templates = self.document["screens"][screen_name].setdefault("templates", {})
+        if name in templates:
+            QMessageBox.warning(self, "Trùng tên", "Object này đã tồn tại trong screen.")
+            return
+        templates[name] = {
+            "description": "",
+            "rect": {"top": -1, "left": -1, "right": -1, "bottom": -1},
+            "search_rect": {"top": -1, "left": -1, "right": -1, "bottom": -1},
+            "threshold": 0.85,
+            "grayscale": True,
+            "match_method": "TM_CCOEFF_NORMED",
+        }
+        self._dirty = True
+        self._populate_tree()
+        for i in range(self.tree.topLevelItemCount()):
+            parent = self.tree.topLevelItem(i)
+            if parent.data(0, Qt.ItemDataRole.UserRole)[1] == screen_name:
+                for j in range(parent.childCount()):
+                    child = parent.child(j)
+                    if child.data(0, Qt.ItemDataRole.UserRole)[2] == name:
+                        self.tree.setCurrentItem(child)
+                        break
+        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+
+    def remove_object(self):
+        if not self.current_screen or not self.current_name:
+            return
+        answer = QMessageBox.question(
+            self, "Xóa object",
+            f"Bạn có chắc muốn xóa '{self.current_name}' khỏi screen '{self.current_screen}'?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        del self.document["screens"][self.current_screen]["templates"][self.current_name]
+        self.current_name = None
+        self._dirty = True
+        self._populate_tree()
+        self._set_editor_enabled(False)
+        self.preview.set_content(None)
+        self.name_edit.clear()
+        self.description_edit.clear()
+        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+
+    def remove_file(self):
+        if not self.template_path:
+            return
+        answer = QMessageBox.warning(
+            self, "Xóa file template",
+            f"Thao tác này sẽ xóa file khỏi ổ đĩa:\n{self.template_path}\n\nBạn có chắc chắn?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes or not self._confirm_discard():
+            return
+        try:
+            self.template_path.unlink()
+        except OSError as exc:
+            QMessageBox.critical(self, "Không xóa được file", str(exc))
+            return
+        removed = str(self.template_path)
+        paths = [self.file_combo.itemData(i) for i in range(self.file_combo.count())]
+        paths = [value for value in paths if value and value != removed and Path(value).is_file()]
+        self.settings.setValue("recent_files", paths)
+        self.settings.setValue("last_file", paths[0] if paths else "")
+        self.template_path = None
+        self.document = {}
+        self.current_screen = self.current_name = None
+        self._dirty = False
+        self.file_combo.blockSignals(True)
+        self.file_combo.clear()
+        for value in paths:
+            self.file_combo.addItem(Path(value).name, value)
+        self.file_combo.blockSignals(False)
+        self.tree.clear()
+        self.preview.set_content(None)
+        self.image_path_label.setText("Source image: —")
+        self.status_label.setText("Đã xóa file template")
+        self._set_editor_enabled(False)
+
+    def closeEvent(self, event):
+        if self._confirm_discard():
+            event.accept()
+        else:
+            event.ignore()
