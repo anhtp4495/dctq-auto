@@ -6,6 +6,11 @@ import time
 import cv2
 import numpy as np
 
+from dctq_auto.config.constants import (
+    _TEMPLATE_ACCOUNT_DANG_NHAP,
+    _TEMPLATE_ACCOUNT_DANG_NHAP_EN,
+)
+
 from dctq_auto.vision.template_matching import match_template
 from dctq_auto.vision.template_store import get_templates
 from dctq_auto.vision.template_report import report_template_match
@@ -43,7 +48,8 @@ def run_logout_flow(worker, account, device, ocr_client) -> bool | None:
         return None
 
     template_names = (
-        "accounts3/dang_nhap",
+        _TEMPLATE_ACCOUNT_DANG_NHAP,
+        _TEMPLATE_ACCOUNT_DANG_NHAP_EN,
         "accounts1/waiting",
         "accounts6/tuy_chon",
         "accounts7/cai_dat_nguoi_dung",
@@ -96,7 +102,7 @@ def run_logout_flow(worker, account, device, ocr_client) -> bool | None:
         detected_match = match
         break
 
-    if detected_state == "dang_nhap":
+    if detected_state in ("vi", "en", "dang_nhap"):
         worker.log_message.emit(
             f"[{account.display_name}] Đã về màn hình đăng nhập sau khi đổi tài khoản."
         )
@@ -162,7 +168,8 @@ def handle_post_logout(
         return None, None
 
     template_names = (
-        "accounts3/dang_nhap",
+        _TEMPLATE_ACCOUNT_DANG_NHAP,
+        _TEMPLATE_ACCOUNT_DANG_NHAP_EN,
         "accounts1/waiting",
     )
 
@@ -207,7 +214,7 @@ def handle_post_logout(
         )
 
         state = template.id
-        if state == "dang_nhap":
+        if state in ("vi", "en", "dang_nhap"):
             worker.log_message.emit(
                 f"[{account.display_name}] Đăng xuất thành công."
             )
