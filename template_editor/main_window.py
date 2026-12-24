@@ -108,6 +108,130 @@ class TemplateExportDialog(QDialog):
         return selected
 
 
+class TemplateImportDialog(QDialog):
+    """Map a rectangle from a reference image onto the current screen image."""
+
+    def __init__(self, source_path: Path, target_path: Path, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Import Template")
+        self.resize(1180, 760)
+        self.source_rect = None
+        self.target_rect = None
+        self.search_rect = None
+        self._phase = "source"
+
+        layout = QVBoxLayout(self)
+        name_row = QHBoxLayout()
+        name_row.addWidget(QLabel("Template key:"))
+        self.name_edit = QLineEdit(source_path.stem)
+        self.name_edit.setPlaceholderText("ten_template")
+        name_row.addWidget(self.name_edit, 1)
+        layout.addLayout(name_row)
+
+        previews = QHBoxLayout()
+        source_panel = QVBoxLayout()
+        source_panel.addWidget(QLabel("ẢNH NGUỒN — chọn RECT cần tham chiếu"))
+        self.source_preview = ImagePreview()
+        self.source_preview.set_content(source_path)
+        self.source_preview.region_selected.connect(self._on_source_selected)
+        self.source_preview.set_selection_enabled(True)
+        source_panel.addWidget(self.source_preview, 1)
+        previews.addLayout(source_panel, 1)
+
+        target_panel = QVBoxLayout()
+        target_panel.addWidget(QLabel("ẢNH ĐÍCH — chọn vùng tương ứng"))
+        self.target_preview = ImagePreview()
+        self.target_preview.set_content(target_path)
+        self.target_preview.region_selected.connect(self._on_target_selected)
+        target_panel.addWidget(self.target_preview, 1)
+        previews.addLayout(target_panel, 1)
+        layout.addLayout(previews, 1)
+
+        self.instruction = QLabel(
+            "Bước 1/2: Kéo chuột trên ảnh nguồn để chọn RECT. "
+            "Lăn chuột để zoom, giữ chuột phải hoặc giữa để di chuyển ảnh."
+        )
+        self.instruction.setWordWrap(True)
+        layout.addWidget(self.instruction)
+
+        controls = QHBoxLayout()
+        self.search_button = QPushButton("Chọn SEARCH RECT")
+        self.search_button.setEnabled(False)
+        self.search_button.clicked.connect(self._start_search_selection)
+        controls.addWidget(self.search_button)
+        self.search_status = QLabel("SEARCH RECT: chưa chọn (có thể bỏ trống)")
+        controls.addWidget(self.search_status, 1)
+        layout.addLayout(controls)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Import")
+        buttons.accepted.connect(self._accept_import)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def _on_source_selected(self, rect):
+        self.source_rect = rect
+        self.source_preview.set_selection_enabled(False)
+        self.source_preview.set_overlays(rect=rect)
+        self._phase = "target"
+        self.target_preview.set_selection_enabled(True)
+        width = rect["right"] - rect["left"]
+        height = rect["bottom"] - rect["top"]
+        self.instruction.setText(
+            f"Đã chọn RECT nguồn {width}×{height} px. "
+            "Bước 2/2: Kéo chọn vùng tương ứng trên ảnh đích."
+        )
+
+    def _on_target_selected(self, rect):
+        if self._phase == "target":
+            self.target_rect = rect
+            self.target_preview.set_selection_enabled(False)
+            self.target_preview.set_overlays(rect=rect)
+            self.search_button.setEnabled(True)
+            source_size = (
+                self.source_rect["right"] - self.source_rect["left"],
+                self.source_rect["bottom"] - self.source_rect["top"],
+            )
+            target_size = (rect["right"] - rect["left"], rect["bottom"] - rect["top"])
+            self.instruction.setText(
+                f"RECT nguồn: {source_size[0]}×{source_size[1]} px · "
+                f"RECT đích: {target_size[0]}×{target_size[1]} px. "
+                "Có thể chọn SEARCH RECT trên ảnh đích hoặc để trống."
+            )
+        elif self._phase == "search":
+            self.search_rect = rect
+            self.target_preview.set_selection_enabled(False)
+            self.target_preview.set_overlays(rect=self.target_rect, search_rect=rect)
+            self.search_status.setText(
+                f"SEARCH RECT: {rect['left']},{rect['top']} → {rect['right']},{rect['bottom']}"
+            )
+            self._phase = "done"
+            self.instruction.setText("Đã chọn xong. Nhấn Import để thêm template vào screen hiện tại.")
+
+    def _start_search_selection(self):
+        if self.target_rect is None:
+            return
+        self._phase = "search"
+        self.target_preview.set_selection_enabled(True)
+        self.instruction.setText(
+            "Kéo chọn SEARCH RECT trên ảnh đích. Đây là vùng game sẽ quét để tìm template."
+        )
+
+    def _accept_import(self):
+        if not self.name_edit.text().strip():
+            QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên template key.")
+            return
+        if self.source_rect is None or self.target_rect is None:
+            QMessageBox.warning(
+                self, "Chưa chọn đủ vùng",
+                "Hãy chọn RECT trên ảnh nguồn và vùng tương ứng trên ảnh đích.",
+            )
+            return
+        self.accept()
+
+
 class TemplateEditorWindow(QMainWindow):
     """Browse template files and edit individual template definitions."""
 
@@ -183,10 +307,17 @@ class TemplateEditorWindow(QMainWindow):
         self.add_screen_button = QPushButton("＋ Screen")
         self.add_screen_button.clicked.connect(self.add_screen)
         object_actions.addWidget(self.add_screen_button)
-        self.add_object_button = QPushButton("＋ Object")
+        self.add_template_button = QPushButton("＋ Add Template")
+        self.add_template_button.clicked.connect(self.add_template)
+        self.import_template_button = QPushButton("Import Template")
+        self.import_template_button.clicked.connect(self.import_template)
+        self.add_object_button = QPushButton("＋ Add Key")
+        self.add_object_button.setToolTip("Thêm một key template trống, chưa chọn RECT")
         self.add_object_button.clicked.connect(self.add_object)
         self.remove_object_button = QPushButton("－ Xóa object")
         self.remove_object_button.clicked.connect(self.remove_object)
+        object_actions.addWidget(self.add_template_button)
+        object_actions.addWidget(self.import_template_button)
         object_actions.addWidget(self.add_object_button)
         object_actions.addWidget(self.remove_object_button)
         left_layout.addLayout(object_actions)
@@ -282,6 +413,7 @@ class TemplateEditorWindow(QMainWindow):
             QPushButton#primaryButton:hover {{ background: #1e5594; }}
         """)
         self._set_editor_enabled(False)
+        self.preview.region_selected.connect(self._on_preview_region_selected)
 
         self.description_edit.textChanged.connect(self._on_field_changed)
         for spin in (*self.rect_spins.values(), *self.search_spins.values()):
@@ -303,6 +435,9 @@ class TemplateEditorWindow(QMainWindow):
     def _set_editor_enabled(self, enabled: bool):
         self.editor_group.setEnabled(enabled)
         self.add_screen_button.setEnabled(bool(self.template_path))
+        has_screen = bool(self.current_screen in self.document.get("screens", {}))
+        self.add_template_button.setEnabled(has_screen and not enabled)
+        self.import_template_button.setEnabled(has_screen and not enabled)
         self.add_object_button.setEnabled(bool(self.document.get("screens")))
         self.remove_object_button.setEnabled(enabled)
         self.save_button.setEnabled(bool(self.template_path))
@@ -549,6 +684,89 @@ class TemplateEditorWindow(QMainWindow):
                 break
         self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
 
+    def _new_template_definition(self, rect=None, search_rect=None):
+        empty_rect = {"top": -1, "left": -1, "right": -1, "bottom": -1}
+        return {
+            "description": "",
+            "rect": dict(rect or empty_rect),
+            "search_rect": dict(search_rect or empty_rect),
+            "threshold": 0.85,
+            "grayscale": True,
+            "match_method": "TM_CCOEFF_NORMED",
+        }
+
+    def _insert_template(self, screen_name: str, name: str, definition: dict):
+        templates = self.document["screens"][screen_name].setdefault("templates", {})
+        if name in templates:
+            QMessageBox.warning(self, "Trùng tên", f"Template '{name}' đã tồn tại trong screen '{screen_name}'.")
+            return False
+        templates[name] = definition
+        self._dirty = True
+        self._populate_tree()
+        for i in range(self.tree.topLevelItemCount()):
+            parent = self.tree.topLevelItem(i)
+            if parent.data(0, Qt.ItemDataRole.UserRole)[1] == screen_name:
+                for j in range(parent.childCount()):
+                    child = parent.child(j)
+                    if child.data(0, Qt.ItemDataRole.UserRole)[2] == name:
+                        self.tree.setCurrentItem(child)
+                        break
+        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        return True
+
+    def add_template(self):
+        if not self.current_screen or self.current_screen not in self.document.get("screens", {}):
+            QMessageBox.information(self, "Chưa chọn screen", "Hãy chọn screen cần thêm template trước.")
+            return
+        screen = self.document["screens"][self.current_screen]
+        image_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        if not image_path or not image_path.is_file():
+            QMessageBox.critical(self, "Không tìm thấy ảnh", "Không đọc được source_image của screen hiện tại.")
+            return
+        self.current_name = None
+        self._set_editor_enabled(False)
+        self.preview.set_selection_enabled(True)
+        self.status_label.setText("Kéo chuột trên ảnh để chọn RECT cho template mới · lăn chuột zoom · chuột phải/giữa để pan")
+
+    def _on_preview_region_selected(self, rect):
+        if not self.preview._selection_enabled or not self.current_screen:
+            return
+        self.preview.set_selection_enabled(False)
+        name, accepted = QInputDialog.getText(self, "Add Template", "Tên template key:")
+        name = name.strip()
+        if not accepted or not name:
+            self.status_label.setText(f"{self.template_path.name}  ·  Đã hủy Add Template")
+            return
+        self._insert_template(self.current_screen, name, self._new_template_definition(rect=rect))
+
+    def import_template(self):
+        if not self.current_screen or self.current_screen not in self.document.get("screens", {}):
+            QMessageBox.information(self, "Chưa chọn screen", "Hãy chọn screen đích trước.")
+            return
+        source_file, _ = QFileDialog.getOpenFileName(
+            self, "Chọn ảnh template nguồn",
+            str(self.template_path.parent if self.template_path else REPO_ROOT),
+            "Images (*.png *.jpg *.jpeg *.bmp *.webp)",
+        )
+        if not source_file:
+            return
+        screen = self.document["screens"][self.current_screen]
+        target_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        if not target_path or not target_path.is_file():
+            QMessageBox.critical(self, "Không tìm thấy ảnh", "Không đọc được source_image của screen đích.")
+            return
+        dialog = TemplateImportDialog(Path(source_file), target_path, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        name = dialog.name_edit.text().strip()
+        search_rect = dialog.search_rect or {
+            "top": -1, "left": -1, "right": -1, "bottom": -1
+        }
+        self._insert_template(
+            self.current_screen, name,
+            self._new_template_definition(rect=dialog.target_rect, search_rect=search_rect),
+        )
+
     def add_object(self):
         if not self.document:
             return
@@ -569,14 +787,7 @@ class TemplateEditorWindow(QMainWindow):
         if name in templates:
             QMessageBox.warning(self, "Trùng tên", "Object này đã tồn tại trong screen.")
             return
-        templates[name] = {
-            "description": "",
-            "rect": {"top": -1, "left": -1, "right": -1, "bottom": -1},
-            "search_rect": {"top": -1, "left": -1, "right": -1, "bottom": -1},
-            "threshold": 0.85,
-            "grayscale": True,
-            "match_method": "TM_CCOEFF_NORMED",
-        }
+        templates[name] = self._new_template_definition()
         self._dirty = True
         self._populate_tree()
         for i in range(self.tree.topLevelItemCount()):
