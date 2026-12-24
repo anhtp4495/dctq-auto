@@ -27,6 +27,102 @@ RECT_KEYS = ("top", "left", "right", "bottom")
 MATCH_METHODS = ("TM_CCOEFF_NORMED", "TM_CCORR_NORMED", "TM_SQDIFF_NORMED")
 
 
+def _pack_rectangles(items: list[dict], padding: int = 2) -> tuple[tuple[int, int], dict[str, tuple[int, int]]]:
+    """Pack image rectangles with MaxRects Best Short Side Fit."""
+    if not items:
+        raise ValueError("Không có ảnh template để ghép.")
+
+    packed_items = [
+        {
+            "key": item["key"],
+            "width": item["image"].width + padding * 2,
+            "height": item["image"].height + padding * 2,
+        }
+        for item in items
+    ]
+    total_area = sum(item["width"] * item["height"] for item in packed_items)
+    max_width = max(item["width"] for item in packed_items)
+    max_height = max(item["height"] for item in packed_items)
+    bin_width = max(max_width, int(total_area ** 0.5))
+    bin_height = max(max_height, (total_area + bin_width - 1) // bin_width)
+
+    def try_pack(width: int, height: int):
+        free = [(0, 0, width, height)]
+        placements = {}
+        ordered = sorted(
+            packed_items,
+            key=lambda item: (max(item["width"], item["height"]),
+                              item["width"] * item["height"],
+                              min(item["width"], item["height"])),
+            reverse=True,
+        )
+        for item in ordered:
+            best = None
+            for index, (fx, fy, fw, fh) in enumerate(free):
+                if item["width"] <= fw and item["height"] <= fh:
+                    short_side = min(fw - item["width"], fh - item["height"])
+                    long_side = max(fw - item["width"], fh - item["height"])
+                    score = (short_side, long_side, fy, fx)
+                    if best is None or score < best[0]:
+                        best = (score, index, fx, fy)
+            if best is None:
+                return None
+            _, _, x, y = best
+            used = (x, y, item["width"], item["height"])
+            placements[item["key"]] = (x + padding, y + padding)
+            split = []
+            for rect in free:
+                rx, ry, rw, rh = rect
+                ux, uy, uw, uh = used
+                if ux >= rx + rw or ux + uw <= rx or uy >= ry + rh or uy + uh <= ry:
+                    split.append(rect)
+                    continue
+                if ux > rx:
+                    split.append((rx, ry, ux - rx, rh))
+                if ux + uw < rx + rw:
+                    split.append((ux + uw, ry, rx + rw - (ux + uw), rh))
+                if uy > ry:
+                    split.append((rx, ry, rw, uy - ry))
+                if uy + uh < ry + rh:
+                    split.append((rx, uy + uh, rw, ry + rh - (uy + uh)))
+            pruned = []
+            for i, rect in enumerate(split):
+                rx, ry, rw, rh = rect
+                contained = False
+                for j, other in enumerate(split):
+                    if i == j:
+                        continue
+                    ox, oy, ow, oh = other
+                    if rx >= ox and ry >= oy and rx + rw <= ox + ow and ry + rh <= oy + oh:
+                        contained = True
+                        break
+                if not contained and rw > 0 and rh > 0:
+                    pruned.append(rect)
+            free = pruned
+        return placements
+
+    # Grow the shorter side until every rectangle fits.
+    for _ in range(10000):
+        placements = try_pack(bin_width, bin_height)
+        if placements is not None:
+            used_width = max(
+                placements[item["key"]][0] + item["image"].width + padding
+                for item in items
+            )
+            used_height = max(
+                placements[item["key"]][1] + item["image"].height + padding
+                for item in items
+            )
+            return (used_width, used_height), placements
+        if bin_width <= bin_height:
+            bin_width += max(1, int(bin_width * 0.08))
+        else:
+            bin_height += max(1, int(bin_height * 0.08))
+    raise ValueError("Không thể sắp xếp các template vào atlas.")
+
+
+
+
 class TemplateExportDialog(QDialog):
     """Choose source templates and the destination screen for a combined image."""
 
@@ -855,17 +951,17 @@ class TemplateEditorWindow(QMainWindow):
             QMessageBox.critical(self, "Không tìm thấy ảnh", f"Không đọc được source_image của target:\n{target_source}")
             return
 
-        crops = []
+        # Keep existing target templates by extracting them into the same atlas too.
+        crop_items = []
+        definitions = {}
         names = set()
+        crop_dir = target_path.with_name(f"{target_path.stem}_templates")
         try:
-            with Image.open(target_path) as image:
-                base_image = image.convert("RGBA")
-            for source_screen_name, template_name in selected:
-                if template_name in names or template_name in target_screen.get("templates", {}):
-                    raise ValueError(
-                        f"Template '{template_name}' bị trùng tên trong target '{target_name}'."
-                    )
-                names.add(template_name)
+            crop_dir.mkdir(parents=True, exist_ok=True)
+            source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
+            source_entries.extend(selected)
+
+            for source_screen_name, template_name in source_entries:
                 source_screen = self.document["screens"][source_screen_name]
                 source_path = self._resolve_image_path(str(source_screen.get("source_image", "")))
                 if not source_path or not source_path.is_file():
@@ -874,82 +970,87 @@ class TemplateEditorWindow(QMainWindow):
                     )
                 definition = source_screen.get("templates", {}).get(template_name, {})
                 rect = definition.get("rect", {})
-                left, top, right, bottom = (int(rect[key]) for key in ("left", "top", "right", "bottom"))
+                left, top, right, bottom = (
+                    int(rect[key]) for key in ("left", "top", "right", "bottom")
+                )
+                if left < 0 or top < 0 or right <= left or bottom <= top:
+                    raise ValueError(
+                        f"RECT của '{source_screen_name}.{template_name}' không hợp lệ."
+                    )
                 with Image.open(source_path) as image:
                     source_image = image.convert("RGBA")
-                    if left < 0 or top < 0 or right > source_image.width or bottom > source_image.height:
+                    if right > source_image.width or bottom > source_image.height:
                         raise ValueError(
                             f"RECT của '{source_screen_name}.{template_name}' vượt ngoài kích thước ảnh "
                             f"{source_image.width}x{source_image.height}."
                         )
                     crop = source_image.crop((left, top, right, bottom))
-                if crop.width <= 0 or crop.height <= 0:
-                    raise ValueError(f"RECT của '{source_screen_name}.{template_name}' không hợp lệ.")
-                crops.append((source_screen_name, template_name, definition, crop))
+
+                if source_screen_name != target_name:
+                    if template_name in names or template_name in target_screen.get("templates", {}):
+                        raise ValueError(
+                            f"Template '{template_name}' bị trùng tên trong target '{target_name}'."
+                        )
+                    names.add(template_name)
+                    definitions[template_name] = dict(definition)
+                else:
+                    definitions[template_name] = dict(definition)
+
+                safe_name = "".join(
+                    char if char.isalnum() or char in "-_." else "_"
+                    for char in f"{source_screen_name}.{template_name}"
+                )
+                crop_path = crop_dir / f"{safe_name}.png"
+                crop.save(crop_path, format="PNG")
+                crop_items.append({
+                    "key": f"{source_screen_name}\0{template_name}",
+                    "name": template_name,
+                    "screen": source_screen_name,
+                    "image": crop,
+                })
+
+            atlas_size, placements = _pack_rectangles(crop_items, padding=2)
+            atlas = Image.new("RGBA", atlas_size, (0, 0, 0, 0))
+            for item in crop_items:
+                x, y = placements[item["key"]]
+                atlas.paste(item["image"], (x, y))
+
+            output_path = target_path.with_name(f"{target_path.stem}_templates.png")
+            atlas.save(output_path, format="PNG")
         except (OSError, KeyError, TypeError, ValueError) as exc:
             QMessageBox.critical(self, "Không thể export template", str(exc))
-            return
-
-        gap = 2
-        horizontal_size = (
-            base_image.width + sum(crop.width for _, _, _, crop in crops) + gap * len(crops),
-            max(base_image.height, max(crop.height for _, _, _, crop in crops)),
-        )
-        vertical_size = (
-            max(base_image.width, max(crop.width for _, _, _, crop in crops)),
-            base_image.height + sum(crop.height for _, _, _, crop in crops) + gap * len(crops),
-        )
-        orientation = dialog.orientation_combo.currentData()
-        if orientation == "auto":
-            orientation = "horizontal" if horizontal_size[0] * horizontal_size[1] <= vertical_size[0] * vertical_size[1] else "vertical"
-
-        canvas_size = horizontal_size if orientation == "horizontal" else vertical_size
-        combined = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
-        combined.paste(base_image, (0, 0))
-        new_definitions = {}
-        if orientation == "horizontal":
-            x = base_image.width
-            for _, name, definition, crop in crops:
-                combined.paste(crop, (x, 0))
-                new_definition = dict(definition)
-                new_definition["rect"] = {
-                    "top": 0, "left": x, "right": x + crop.width, "bottom": crop.height
-                }
-                new_definitions[name] = new_definition
-                x += crop.width + gap
-        else:
-            y = base_image.height
-            for _, name, definition, crop in crops:
-                combined.paste(crop, (0, y))
-                new_definition = dict(definition)
-                new_definition["rect"] = {
-                    "top": y, "left": 0, "right": crop.width, "bottom": y + crop.height
-                }
-                new_definitions[name] = new_definition
-                y += crop.height + gap
-
-        output_path = target_path.with_name(f"{target_path.stem}_templates.png")
-        try:
-            combined.save(output_path, format="PNG")
-        except OSError as exc:
-            QMessageBox.critical(self, "Không lưu được ảnh", str(exc))
             return
 
         try:
             source_image_value = output_path.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             source_image_value = str(output_path)
+
+        # Rebuild rects from the packed crop positions; retain all other metadata.
+        for item in crop_items:
+            x, y = placements[item["key"]]
+            width, height = item["image"].size
+            definition = definitions[item["name"]]
+            definition["rect"] = {
+                "top": y, "left": x, "right": x + width, "bottom": y + height,
+            }
+
         target_screen["source_image"] = source_image_value
-        target_screen.setdefault("templates", {}).update(new_definitions)
+        target_screen["templates"] = definitions
         self._dirty = True
         self._populate_tree()
         self.current_screen, self.current_name = target_name, None
         self._show_screen(target_name)
-        self.status_label.setText(f"{self.template_path.name}  ·  Đã export {len(new_definitions)} template, chưa lưu JSON")
+        self.status_label.setText(
+            f"{self.template_path.name}  ·  Đã export {len(crop_items)} template, chưa lưu JSON"
+        )
         QMessageBox.information(
             self, "Export hoàn tất",
-            f"Đã ghép {len(new_definitions)} template vào '{target_name}'.\n"
-            f"Ảnh mới: {output_path}\n\nHãy lưu file JSON để hoàn tất.",
+            f"Đã ghép {len(crop_items)} template vào '{target_name}'.\n"
+            f"Ảnh atlas: {output_path}\n"
+            f"Ảnh con để debug: {crop_dir}\n\n"
+            "Thư mục ảnh con được giữ nguyên; bạn có thể xóa thủ công sau khi kiểm tra.\n"
+            "Hãy lưu file JSON để hoàn tất.",
         )
 
     def remove_file(self):
