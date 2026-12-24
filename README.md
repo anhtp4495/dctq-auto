@@ -167,10 +167,42 @@ Lưu ý: cửa sổ phân tích cần môi trường desktop có hỗ trợ Open
 
 ## Trình chỉnh sửa Template JSON
 
-Ứng dụng Template Editor độc lập hỗ trợ xem và chỉnh sửa trực quan các file template:
+Ứng dụng desktop độc lập `template_editor` dùng để tạo, xem và chỉnh sửa trực quan các file template JSON trong `dctq_auto/config/templates/` hoặc ở vị trí khác.
+
+### Khởi chạy
+
+Chạy từ thư mục gốc repository:
 
 ```bat
 .venv\Scripts\python.exe -m template_editor
 ```
 
-Ứng dụng ghi nhớ các file đã mở trong `%APPDATA%\DCTQAuto\template_editor_settings.ini`, tự khôi phục file gần nhất khi mở lại. Xem thêm `template_editor/README.md`.
+Ứng dụng sử dụng PySide6 đã được khai báo trong `requirements.txt`.
+
+### Sử dụng
+
+1. Nhấn **Chọn file** để mở một file `.json`. File đã mở sẽ được thêm vào dropdown lịch sử ở đầu cửa sổ.
+2. Chọn file khác trong dropdown để chuyển qua lại giữa các template đã mở.
+3. Cây bên trái hiển thị tất cả screen và object trong file. Chọn một object để xem ảnh và chỉnh sửa thông số.
+4. Khu vực xem ảnh ở giữa tải ảnh từ `source_image` của screen. Hai vùng tọa độ được vẽ chồng lên ảnh:
+   - **RECT** (màu cam): vùng template/object.
+   - **SEARCH RECT** (màu xanh): vùng tìm kiếm.
+5. Bảng bên phải cho phép chỉnh sửa `description`, tọa độ `top/left/right/bottom`, `threshold`, `grayscale` và `match_method`. Tọa độ được tính theo pixel của ảnh gốc.
+6. Dùng **＋ Screen** để thêm screen và chọn ảnh nguồn; **＋ Object** / **Xóa object** để quản lý object trong screen.
+7. Nhấn **Lưu thay đổi** để ghi nội dung về file JSON đang mở. Các thao tác xóa file đều yêu cầu xác nhận.
+
+Có thể dùng **Tạo file** để tạo JSON mới. Nếu đang mở một template, ứng dụng sẽ dùng cấu trúc của template đó làm bản khởi tạo; nếu chưa có template nào, ứng dụng tạo cấu trúc rỗng với `version` và `screens`.
+
+### Lịch sử và cấu hình riêng
+
+Danh sách tối đa 20 file đã mở cùng file gần nhất được lưu trong:
+
+```text
+%APPDATA%\DCTQAuto\template_editor_settings.ini
+```
+
+Khi khởi động lại, ứng dụng tự nạp file gần nhất nếu file đó vẫn tồn tại. File cấu hình này độc lập với cấu hình của DCTQ Auto.
+
+### Lưu ý về source image
+
+Đường dẫn `source_image` được ưu tiên phân giải tương đối từ thư mục gốc repository. Vì vậy, để ảnh hiển thị đúng, hãy giữ đúng cấu trúc thư mục ảnh mà template đang tham chiếu. Nếu không tìm thấy ảnh, vùng preview sẽ thông báo để kiểm tra lại đường dẫn; dữ liệu JSON vẫn có thể được chỉnh sửa và lưu.
