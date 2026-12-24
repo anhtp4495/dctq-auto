@@ -766,6 +766,10 @@ class TemplateEditorWindow(QMainWindow):
         rect = {key: self.rect_spins[key].value() for key in RECT_KEYS}
         if definition.get("source_rect") == definition.get("rect"):
             definition["source_rect"] = dict(rect)
+            self.source_rect_label.setText(
+                f"Top: {rect['top']} · Left: {rect['left']} · "
+                f"Right: {rect['right']} · Bottom: {rect['bottom']}"
+            )
         definition["rect"] = rect
         definition["search_rect"] = {key: self.search_spins[key].value() for key in RECT_KEYS}
         definition["threshold"] = self.threshold_spin.value()
