@@ -606,6 +606,7 @@ class TemplateEditorWindow(QMainWindow):
         definition = self.document["screens"][screen_name]["templates"][name]
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
+        self.preview.set_selection_enabled(False)
         self.preview.set_content(image_path, definition.get("rect"), definition.get("search_rect"))
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
         self._loading = True
@@ -730,7 +731,7 @@ class TemplateEditorWindow(QMainWindow):
         self.status_label.setText("Kéo chuột trên ảnh để chọn RECT cho template mới · lăn chuột zoom · chuột phải/giữa để pan")
 
     def _on_preview_region_selected(self, rect):
-        if not self.preview._selection_enabled or not self.current_screen:
+        if not self.current_screen:
             return
         self.preview.set_selection_enabled(False)
         name, accepted = QInputDialog.getText(self, "Add Template", "Tên template key:")
