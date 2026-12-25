@@ -1346,7 +1346,7 @@
             "right": 775,
             "bottom": 932
           },
-          "threshold": 0.85,
+          "threshold": 0.5,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "nhan_thuong2": {
@@ -1363,7 +1363,7 @@
             "right": 975,
             "bottom": 916
           },
-          "threshold": 0.85,
+          "threshold": 0.5,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "nhan_thuong3": {
@@ -1380,7 +1380,7 @@
             "right": 1147,
             "bottom": 910
           },
-          "threshold": 0.85,
+          "threshold": 0.5,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "thoat": {
@@ -1502,6 +1502,31 @@
             "top": 839
           },
           "_import_source_image": "artifacts/screenshots/screenshot_20261225_142955_250603.png"
+        },
+        "da_hoan_thanh": {
+          "description": "",
+          "rect": {
+            "top": 22,
+            "left": 1012,
+            "right": 1548,
+            "bottom": 145
+          },
+          "search_rect": {
+            "bottom": 966,
+            "left": 491,
+            "right": 1217,
+            "top": 776
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "bottom": 937,
+            "left": 633,
+            "right": 1169,
+            "top": 814
+          },
+          "_import_source_image": "artifacts/screenshots/screenshot_20261225_151836_966675.png"
         }
       }
     },

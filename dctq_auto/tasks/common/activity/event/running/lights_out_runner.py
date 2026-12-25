@@ -275,7 +275,7 @@ class LightsOutRunner:
                 continue
 
             if state == "exiting":
-                if observation.get("chua_chon_phuc_loi") is None:
+                if observation.get("chua_chon_phuc_loi") is not None:
                     continue
                 self.poller.finish(context, "success", "Hoàn thành")
                 log(
