@@ -1189,19 +1189,13 @@ class TemplateEditorWindow(QMainWindow):
             )
             return
 
-        if dialog.search_rect:
-            dx = dialog.target_rect["left"] - dialog.source_rect["left"]
-            dy = dialog.target_rect["top"] - dialog.source_rect["top"]
-            search_rect = {
-                "top": dialog.search_rect["top"] + dy,
-                "left": dialog.search_rect["left"] + dx,
-                "right": dialog.search_rect["right"] + dx,
-                "bottom": dialog.search_rect["bottom"] + dy,
-            }
-        else:
-            search_rect = {
-                "top": -1, "left": -1, "right": -1, "bottom": -1
-            }
+        # Keep SEARCH_RECT in its original coordinates; only RECT is mapped
+        # to the destination image.
+        search_rect = (
+            dict(dialog.search_rect)
+            if dialog.search_rect
+            else {"top": -1, "left": -1, "right": -1, "bottom": -1}
+        )
         source_image_value = Path(source_file).resolve()
         try:
             source_image_value = source_image_value.relative_to(REPO_ROOT).as_posix()
