@@ -337,6 +337,7 @@ class TemplateEditorWindow(QMainWindow):
         self.current_name: str | None = None
         self._loading = False
         self._dirty = False
+        self._selection_mode = None
         self._build_ui()
         self._load_history()
 
@@ -457,9 +458,15 @@ class TemplateEditorWindow(QMainWindow):
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
         form.addRow(QLabel("RECT · tọa độ pixel"))
+        self.pick_rect_button = QPushButton("Chọn RECT trên ảnh")
+        self.pick_rect_button.clicked.connect(lambda: self._start_rect_selection("rect"))
+        form.addRow(self.pick_rect_button)
         for key in RECT_KEYS:
             form.addRow(key.capitalize(), self.rect_spins[key])
         form.addRow(QLabel("SEARCH RECT · vùng quét"))
+        self.pick_search_rect_button = QPushButton("Chọn SEARCH_RECT trên ảnh")
+        self.pick_search_rect_button.clicked.connect(lambda: self._start_rect_selection("search_rect"))
+        form.addRow(self.pick_search_rect_button)
         for key in RECT_KEYS:
             form.addRow(key.capitalize(), self.search_spins[key])
 
@@ -535,6 +542,8 @@ class TemplateEditorWindow(QMainWindow):
 
     def _set_editor_enabled(self, enabled: bool):
         self.editor_group.setEnabled(enabled)
+        self.pick_rect_button.setEnabled(enabled)
+        self.pick_search_rect_button.setEnabled(enabled)
         self.add_screen_button.setEnabled(bool(self.template_path))
         has_screen = bool(self.current_screen in self.document.get("screens", {}))
         self.add_template_button.setEnabled(has_screen)
@@ -873,7 +882,30 @@ class TemplateEditorWindow(QMainWindow):
         self.preview.set_selection_enabled(True)
         self.status_label.setText("Kéo chuột trên ảnh để chọn RECT cho template mới · lăn chuột zoom · chuột phải/giữa để pan")
 
+    def _start_rect_selection(self, mode: str):
+        if not self.current_screen or not self.current_name:
+            return
+        self._selection_mode = mode
+        self.preview.set_selection_enabled(True)
+        label = "RECT" if mode == "rect" else "SEARCH_RECT"
+        self.status_label.setText(
+            f"Kéo chuột trái trên ảnh để chọn {label} · lăn chuột để zoom · chuột phải/giữa để pan"
+        )
+
     def _on_preview_region_selected(self, rect):
+        if self._selection_mode in ("rect", "search_rect"):
+            mode = self._selection_mode
+            self._selection_mode = None
+            self.preview.set_selection_enabled(False)
+            inputs = self.rect_spins if mode == "rect" else self.search_spins
+            self._loading = True
+            for key in RECT_KEYS:
+                inputs[key].setValue(int(rect[key]))
+            self._loading = False
+            self._on_field_changed()
+            label = "RECT" if mode == "rect" else "SEARCH_RECT"
+            self.status_label.setText(f"Đã cập nhật {label} từ vùng chọn trên ảnh · chưa lưu")
+            return
         if not self.current_screen:
             return
         self.preview.set_selection_enabled(False)
