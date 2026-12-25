@@ -1,5 +1,7 @@
 """Poller nhận diện bàn cờ mini game Tranh đoạt lương lăng."""
 
+import time
+
 from dctq_auto.config.constants import (
     _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
@@ -25,6 +27,8 @@ from dctq_auto.vision.template_store import get_templates
 
 class LightsOutPoller(BasePoller):
     """Chỉ nhận diện template theo state; không thao tác trên thiết bị."""
+
+    log_poll_timing = True
 
     step_id = _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG
     name = get_clone_step_registry().get_label(step_id)
@@ -156,8 +160,14 @@ class LightsOutPoller(BasePoller):
             raise ValueError(f"State Tranh đoạt lương lăng không hợp lệ: {state}")
 
         account = context["account"]
+        capture_started = time.perf_counter()
         try:
             screen = screen_bgr(context["device"])
+            context["log"](
+                f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                f"Thời gian chụp màn hình: "
+                f"{time.perf_counter() - capture_started:.3f}s."
+            )
         except Exception as exc:
             context["log"](
                 f"[{account.display_name}] [Tranh đoạt lương lăng] "
