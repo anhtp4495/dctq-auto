@@ -124,6 +124,8 @@ _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP = "hoat_dong.su_kien.tranh_doat_luong
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1 = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong1"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2 = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong2"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3 = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong3"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE = "hoat_dong.su_kien.tranh_doat_luong_lang/tro_ve"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT = "hoat_dong.su_kien.tranh_doat_luong_lang/an_cho_trong_de_thoat"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT = "hoat_dong.su_kien.tranh_doat_luong_lang/thoat"
 _STEP_CHIEN_TRANH_QUOC_CHIEN = "chien_tranh_quoc_chien"
 
