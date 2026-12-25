@@ -26,6 +26,7 @@ Từ thư mục gốc repository:
 - **Add Key**: thêm một template key trống để nhập RECT / SEARCH RECT thủ công trong Properties.
 - Preview hỗ trợ zoom bằng con lăn chuột và pan bằng chuột phải hoặc chuột giữa.
 - Thêm / xóa object, tạo file mới từ file đang mở hoặc từ cấu trúc rỗng.
+- **Undo / Redo**: nút icon ngay cạnh nút Lưu thay đổi; hỗ trợ `Ctrl+Z`, `Ctrl+Y` và `Ctrl+Shift+Z`. Lịch sử snapshot tối đa 100 bước, gộp các lần gõ/chỉnh thông số liên tiếp, áp dụng cho chỉnh sửa thuộc tính, thêm/xóa screen hoặc template, Import và Export. Undo / Redo cập nhật lại cây và preview; Save vẫn ghi file như trước.
 - Lưu JSON UTF-8, giữ tiếng Việt.
 
 Cấu hình lịch sử riêng được lưu tại %APPDATA%\DCTQAuto\template_editor_settings.ini.
