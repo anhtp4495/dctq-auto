@@ -207,10 +207,21 @@ class LightsOutPoller(BasePoller):
             size = context.get("board_size")
             if size not in self.BOARD_TEMPLATES:
                 return {"cells": []}
-            if state == "playing" and context.get("verify_cell") is not None:
-                return {"cell_status": self._cell_status(screen, context, size)}
             if state == "playing":
-                return {"cell_status": None}
+                observation = {
+                    "cell_status": (
+                        self._cell_status(screen, context, size)
+                        if context.get("verify_cell") is not None
+                        else None
+                    ),
+                    "ai_ke_tiep": self._match(
+                        screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP, context
+                    ),
+                    "tro_ve": self._match(
+                        screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE, context
+                    ),
+                }
+                return observation
             return {"cells": self._board(screen, context, size)}
 
         if state == "reward":
