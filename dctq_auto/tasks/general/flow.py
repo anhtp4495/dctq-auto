@@ -163,6 +163,8 @@ def create_common_tasks(steps):
             _STEP_DIEM_DANH,
             _STEP_TRUNG_THU_THUE,
             _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
+        }),
+        ("Hoạt động - Ngày lễ", "activity", {
             _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
         }),
         ("Quân đoàn", "guild", {
