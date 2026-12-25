@@ -576,6 +576,9 @@ class GeneralTab(QWidget):
             _STEP_DIEM_DANH: self.clone_daily_check_in.isChecked(),
             _STEP_QUOC_VAN: self.clone_receive_quoc_van.isChecked(),
             _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE: self.clone_giftcode.isChecked(),
+            _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: (
+                self.clone_ngay_le_tranh_doat_luong_lang.isChecked()
+            ),
             _STEP_TRUONG_THANH: self.clone_maturity.isChecked(),
             _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY: self.clone_reward_daily_missions.isChecked(),
             _STEP_QUAN_DOAN_BAO_DANH: self.clone_guild_check_in.isChecked(),
