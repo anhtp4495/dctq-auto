@@ -224,7 +224,17 @@ class LightsOutRunner:
                     )
                     break
                 else:
-                    context["state"] = "exiting"
+                    found = observation.get("tro_ve")
+                    if found is None:
+                        found = observation.get("an_cho_trong_de_thoat")
+                    if found is not None:
+                        x, y = click_match(device, found)
+                        log(
+                            f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                            f"Click nút thoát tại ({x}, {y}); tiếp tục nhận diện phần thưởng."
+                        )
+                    else:
+                        context["state"] = "exiting"
                 continue
 
             if state == "exiting":
