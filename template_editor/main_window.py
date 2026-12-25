@@ -1106,14 +1106,18 @@ class TemplateEditorWindow(QMainWindow):
         search_rect = dialog.search_rect or {
             "top": -1, "left": -1, "right": -1, "bottom": -1
         }
-        self._insert_template(
-            self.current_screen, name,
-            self._new_template_definition(
-                rect=dialog.target_rect,
-                search_rect=search_rect,
-                source_rect=dialog.source_rect,
-            ),
+        source_image_value = Path(source_file).resolve()
+        try:
+            source_image_value = source_image_value.relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            source_image_value = str(source_image_value)
+        definition = self._new_template_definition(
+            rect=dialog.target_rect,
+            search_rect=search_rect,
+            source_rect=dialog.source_rect,
         )
+        definition["_import_source_image"] = source_image_value
+        self._insert_template(self.current_screen, name, definition)
 
     def add_object(self):
         if not self.document:
@@ -1215,13 +1219,21 @@ class TemplateEditorWindow(QMainWindow):
 
             for source_screen_name, template_name in source_entries:
                 source_screen = self.document["screens"][source_screen_name]
-                source_path = self._resolve_image_path(str(source_screen.get("source_image", "")))
+                definition = source_screen.get("templates", {}).get(template_name, {})
+                imported_source = definition.get("_import_source_image")
+                source_path = (
+                    self._resolve_image_path(str(imported_source))
+                    if imported_source
+                    else self._resolve_image_path(str(source_screen.get("source_image", "")))
+                )
                 if not source_path or not source_path.is_file():
                     raise ValueError(
-                        f"Không tìm thấy source_image của screen '{source_screen_name}'."
+                        f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'."
                     )
-                definition = source_screen.get("templates", {}).get(template_name, {})
-                rect = definition.get("rect", {})
+                rect = (
+                    definition.get("source_rect", {})
+                    if imported_source else definition.get("rect", {})
+                )
                 left, top, right, bottom = (
                     int(rect[key]) for key in ("left", "top", "right", "bottom")
                 )
