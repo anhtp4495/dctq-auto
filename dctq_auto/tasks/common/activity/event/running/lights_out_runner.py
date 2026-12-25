@@ -85,6 +85,7 @@ class LightsOutRunner:
         device = context["device"]
         log = context["log"]
         context["state"] = "entry"
+        progress_current = 0
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
         clicks = []
         coordinates = []
@@ -129,6 +130,9 @@ class LightsOutRunner:
 
             if state == "entry":
                 if observation.get("da_hoan_thanh") is not None:
+                    context["worker"].UpdateProcessInfo(
+                        context["process_id"], 3, 3
+                    )
                     self.poller.finish(context, "success", "Hoàn thành")
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
@@ -264,6 +268,10 @@ class LightsOutRunner:
                         ):
                             board[affected_row][affected_col] ^= 1
                     click_index += 1
+                    progress_current = min(3, progress_current + 1)
+                    context["worker"].UpdateProcessInfo(
+                        context["process_id"], progress_current, 3
+                    )
                     expected_status = None
                     context.pop("verify_cell", None)
                 continue
