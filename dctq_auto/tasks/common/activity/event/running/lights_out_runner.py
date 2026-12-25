@@ -109,6 +109,13 @@ class LightsOutRunner:
             state = context["state"]
 
             if state == "entry":
+                if (
+                    observation.get("bang_4x4") is not None
+                    or observation.get("bang_3x3") is not None
+                ):
+                    context["state"] = "classifying"
+                    continue
+
                 found = observation.get("loi_vao")
                 if found is not None:
                     x, y = click_match(device, found)
