@@ -4375,9 +4375,9 @@
           "description": "[Màn hình chính] - Xã giao",
           "rect": {
             "top": 272,
-            "left": 300,
-            "right": 372,
-            "bottom": 312
+            "left": 304,
+            "right": 332,
+            "bottom": 314
           },
           "search_rect": {
             "top": 953,
@@ -4386,7 +4386,8 @@
             "bottom": 1079
           },
           "threshold": 0.85,
-          "match_method": "TM_CCOEFF_NORMED"
+          "match_method": "TM_CCOEFF_NORMED",
+          "grayscale": true
         },
         "loi_vao": {
           "description": "[Màn hình chính] - Lối vào [Bạn bè]",
