@@ -90,6 +90,7 @@ class LightsOutRunner:
         coordinates = []
         click_index = 0
         expected_status = None
+        board = None
 
         log(f"[{account.display_name}] [Tranh đoạt lương lăng] Bắt đầu.")
 
@@ -173,23 +174,16 @@ class LightsOutRunner:
                 continue
 
             if state == "playing":
-                log(
-                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                    "Trạng thái bàn cờ:\n"
-                    f"{self._format_board(self._organize_board(observation['cells'])[0])}"
-                )
-
                 if click_index >= len(clicks):
+                    context.pop("verify_cell", None)
                     context["state"] = "reward"
                     continue
 
                 row, col = clicks[click_index]
                 point = coordinates[row][col]
                 if expected_status is None:
-                    current_status = self._status_at(observation["cells"], point)
-                    if current_status is None:
-                        continue
-                    expected_status = "up" if current_status == "lat" else "lat"
+                    expected_status = "up" if board[row][col] == 1 else "lat"
+                    context["verify_cell"] = (row, col)
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
                         f"Click ô ({row + 1};{col + 1}) tại {point}. "
@@ -197,9 +191,11 @@ class LightsOutRunner:
                     tap(device, point, account=account, log=log)
                     continue
 
-                if self._status_at(observation["cells"], point) == expected_status:
+                if observation.get("cell_status") == expected_status:
+                    board[row][col] = _CELL_STATUS[expected_status]
                     click_index += 1
                     expected_status = None
+                    context.pop("verify_cell", None)
                 continue
 
             if state == "reward":
