@@ -11,6 +11,7 @@ class ImagePreview(QWidget):
     """Display an image and optionally let the user select pixel rectangles."""
 
     region_selected = Signal(dict)
+    point_selected = Signal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -21,6 +22,7 @@ class ImagePreview(QWidget):
         self._zoom = 1.0
         self._pan = QPoint(0, 0)
         self._selection_enabled = False
+        self._point_selection_enabled = False
         self._drag_start = None
         self._drag_current = None
         self._pan_start = None
@@ -43,8 +45,23 @@ class ImagePreview(QWidget):
         self._search_rect = search_rect
         self.update()
 
+    def image_size(self):
+        if self._pixmap.isNull():
+            return 0, 0
+        return self._pixmap.width(), self._pixmap.height()
+
+    def set_point_selection_enabled(self, enabled: bool):
+        self._point_selection_enabled = bool(enabled)
+        self._selection_enabled = False
+        self._drag_start = self._drag_current = None
+        self.setCursor(
+            Qt.CursorShape.CrossCursor if enabled else Qt.CursorShape.ArrowCursor
+        )
+        self.update()
+
     def set_selection_enabled(self, enabled: bool):
         self._selection_enabled = bool(enabled)
+        self._point_selection_enabled = False
         self._drag_start = self._drag_current = None
         self.setCursor(
             Qt.CursorShape.CrossCursor if enabled else Qt.CursorShape.ArrowCursor
@@ -111,6 +128,15 @@ class ImagePreview(QWidget):
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
             return
+        if event.button() == Qt.MouseButton.LeftButton and self._point_selection_enabled:
+            point = self._image_point(event.position().toPoint())
+            if point is not None:
+                self._point_selection_enabled = False
+                self.setCursor(Qt.CursorShape.ArrowCursor)
+                self.point_selected.emit({"x": point[0], "y": point[1]})
+                self.update()
+                event.accept()
+                return
         if event.button() == Qt.MouseButton.LeftButton and self._selection_enabled:
             point = self._image_point(event.position().toPoint())
             if point is not None:
