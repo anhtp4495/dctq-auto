@@ -144,6 +144,10 @@ class LightsOutRunner:
             if state == "solving":
                 try:
                     board, coordinates = self._organize_board(observation["cells"])
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Trạng thái bàn cờ ban đầu:\\n{self._format_board(board)}"
+                    )
                     clicks = solve(board)
                 except (KeyError, ValueError) as exc:
                     log(
