@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from dctq_auto.config.constants import (
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
     _STEP_TRUONG_THANH,
     _STEP_SU_KIEN_DONG_NGO_MAT_KHO,
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
@@ -126,6 +127,14 @@ class GeneralTab(QWidget):
         giftcode_file_row.addWidget(self.giftcode_file_button)
         phuc_loi_layout.addLayout(giftcode_file_row)
         layout.addWidget(phuc_loi_group)
+
+        ngay_le_group = QGroupBox("Hoạt động - Ngày lễ")
+        ngay_le_layout = QVBoxLayout(ngay_le_group)
+        self.clone_ngay_le_tranh_doat_luong_lang = self._create_step_checkbox(
+            _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG
+        )
+        ngay_le_layout.addWidget(self.clone_ngay_le_tranh_doat_luong_lang)
+        layout.addWidget(ngay_le_group)
 
         maturity_group = QGroupBox("Trưởng thành")
         maturity_layout = QVBoxLayout(maturity_group)
