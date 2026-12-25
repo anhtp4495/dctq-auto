@@ -35,7 +35,6 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     if not selected_perk_steps and not selected_event:
         return steps
 
-    activity_close_needed = True
     try:
         if selected_perk_steps:
             task_perk.run(worker, account, steps, device, ocr_client, log)
@@ -96,19 +95,18 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
                 if succeeded and _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG in steps:
                     steps.remove(_STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG)
     finally:
-        if activity_close_needed:
-            try:
-                closed = close_knowned_dialog.close_knowned_dialog(
-                    worker,
-                    account,
-                    device,
-                    ocr_client,
-                    log,
-                    screen_bgr(device),
-                )
-                if not closed:
-                    log(f"[{account.display_name}] Cảnh báo: chưa xác nhận đóng được màn hình [Hoạt động].")
-            except Exception as exc:
-                log(f"[{account.display_name}] Lỗi khi đóng màn hình [Hoạt động]: {exc}")
+        try:
+            closed = close_knowned_dialog.close_knowned_dialog(
+                worker,
+                account,
+                device,
+                ocr_client,
+                log,
+                screen_bgr(device),
+            )
+            if not closed:
+                log(f"[{account.display_name}] Cảnh báo: chưa xác nhận đóng được màn hình [Hoạt động].")
+        except Exception as exc:
+            log(f"[{account.display_name}] Lỗi khi đóng màn hình [Hoạt động]: {exc}")
 
     return steps
