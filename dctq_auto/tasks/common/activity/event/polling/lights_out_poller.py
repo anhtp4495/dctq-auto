@@ -8,6 +8,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_GOC_TREN_TRANG_THAI_UP,
     _TEMPLATE_CHUA_CHON_PHUC_LOI,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
@@ -27,11 +28,11 @@ class LightsOutPoller(BasePoller):
         "loi_vao": _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
         "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
         "trang_thai_lat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT,
-        "trang_thai_up": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
+        "trang_thai_up": _TEMPLATE_TRANH_DOAT_LUONG_LANG_GOC_TREN_TRANG_THAI_UP,
     }
     BOARD_TEMPLATES = {
         "lat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT,
-        "up": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
+        "up": _TEMPLATE_TRANH_DOAT_LUONG_LANG_GOC_TREN_TRANG_THAI_UP,
     }
 
     def __init__(self):
@@ -39,6 +40,7 @@ class LightsOutPoller(BasePoller):
         names = (
             *self.ENTRY_TEMPLATES.values(),
             *self.BOARD_TEMPLATES.values(),
+            _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG,
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT,
             _TEMPLATE_CHUA_CHON_PHUC_LOI,
@@ -65,12 +67,25 @@ class LightsOutPoller(BasePoller):
                 screen, template, account=context["account"],
                 log=context["log"], max_matches=16,
             ):
-                cells.append({
-                    "status": status,
-                    "center": (
+                if status == "up":
+                    # Template góc trên chỉ là dải viền; quy đổi về tâm ô
+                    # bằng vị trí tương đối của rect trạng thái úp trên ảnh nguồn.
+                    anchor_top, anchor_left, _, _ = template.rect
+                    up_top, up_left, up_right, up_bottom = self.templates[
+                        _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP
+                    ].rect
+                    center = (
+                        round(found.left + (up_left + up_right) / 2 - anchor_left),
+                        round(found.top + (up_top + up_bottom) / 2 - anchor_top),
+                    )
+                else:
+                    center = (
                         round((found.left + found.right) / 2),
                         round((found.top + found.bottom) / 2),
-                    ),
+                    )
+                cells.append({
+                    "status": status,
+                    "center": center,
                     "match": found,
                 })
         cells.sort(key=lambda cell: (cell["center"][1], cell["center"][0]))
