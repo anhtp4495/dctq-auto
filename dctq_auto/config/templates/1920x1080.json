@@ -1341,49 +1341,46 @@
             "bottom": 883
           },
           "search_rect": {
-            "top": 772,
-            "left": 484,
-            "right": 1224,
-            "bottom": 951
+            "top": 797,
+            "left": 629,
+            "right": 775,
+            "bottom": 932
           },
           "threshold": 0.85,
-          "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "nhan_thuong2": {
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
           "rect": {
-            "top": 833,
-            "left": 673,
-            "right": 737,
-            "bottom": 883
+            "top": 835,
+            "left": 881,
+            "right": 931,
+            "bottom": 880
           },
           "search_rect": {
-            "top": 772,
-            "left": 484,
-            "right": 1224,
-            "bottom": 951
+            "top": 805,
+            "left": 834,
+            "right": 975,
+            "bottom": 916
           },
           "threshold": 0.85,
-          "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "nhan_thuong3": {
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
           "rect": {
-            "top": 833,
-            "left": 673,
-            "right": 737,
-            "bottom": 883
+            "top": 838,
+            "left": 1078,
+            "right": 1133,
+            "bottom": 877
           },
           "search_rect": {
-            "top": 772,
-            "left": 484,
-            "right": 1224,
-            "bottom": 951
+            "top": 805,
+            "left": 1061,
+            "right": 1147,
+            "bottom": 910
           },
           "threshold": 0.85,
-          "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "thoat": {
@@ -1455,6 +1452,56 @@
           "threshold": 0.85,
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "description": "",
+          "rect": {
+            "top": 550,
+            "left": 908,
+            "right": 1257,
+            "bottom": 658
+          },
+          "search_rect": {
+            "bottom": 903,
+            "left": 741,
+            "right": 1191,
+            "top": 728
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "bottom": 864,
+            "left": 786,
+            "right": 1135,
+            "top": 756
+          },
+          "_import_source_image": "artifacts/screenshots/screenshot_20261225_142804_147291.png"
+        },
+        "an_cho_trong_de_thoat": {
+          "description": "",
+          "rect": {
+            "top": 244,
+            "left": 1158,
+            "right": 1636,
+            "bottom": 332
+          },
+          "search_rect": {
+            "bottom": 1004,
+            "left": 501,
+            "right": 1636,
+            "top": 770
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "bottom": 927,
+            "left": 720,
+            "right": 1198,
+            "top": 839
+          },
+          "_import_source_image": "artifacts/screenshots/screenshot_20261225_142955_250603.png"
         }
       }
     },
