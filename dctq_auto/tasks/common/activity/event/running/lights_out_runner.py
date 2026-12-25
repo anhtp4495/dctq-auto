@@ -109,10 +109,6 @@ class LightsOutRunner:
             state = context["state"]
 
             if state == "entry":
-                if observation.get("trang_thai_lat") is not None or observation.get("trang_thai_up") is not None:
-                    context["state"] = "solving"
-                    continue
-
                 found = observation.get("loi_vao")
                 if found is not None:
                     x, y = click_match(device, found)
@@ -123,6 +119,18 @@ class LightsOutRunner:
                 if found is not None:
                     x, y = click_match(device, found)
                     log(f"[{account.display_name}] Click bắt đầu tại ({x}, {y}).")
+                continue
+
+            if state == "classifying":
+                board_size = observation.get("board_size")
+                if board_size not in (3, 4):
+                    continue
+                context["board_size"] = board_size
+                log(
+                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                    f"Đã nhận diện bàn cờ {board_size}x{board_size}."
+                )
+                context["state"] = "solving"
                 continue
 
             if state == "solving":
