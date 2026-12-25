@@ -196,6 +196,30 @@ class LightsOutRunner:
                 continue
 
             if state == "playing":
+                ai_ke_tiep = observation.get("ai_ke_tiep")
+                if ai_ke_tiep is not None:
+                    x, y = click_match(device, ai_ke_tiep)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Phát hiện ải kế tiếp trong lúc chơi; click tại ({x}, {y})."
+                    )
+                    expected_status = None
+                    context.pop("verify_cell", None)
+                    context["state"] = "classifying"
+                    continue
+
+                tro_ve = observation.get("tro_ve")
+                if tro_ve is not None:
+                    x, y = click_match(device, tro_ve)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Phát hiện nút trở về trong lúc chơi; click tại ({x}, {y})."
+                    )
+                    expected_status = None
+                    context.pop("verify_cell", None)
+                    context["state"] = "exiting"
+                    continue
+
                 row, col = clicks[click_index]
                 if observation.get("cell_status") == expected_status:
                     # Một lần click lật cả ô được chọn và bốn ô kề cạnh.
