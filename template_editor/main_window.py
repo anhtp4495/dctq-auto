@@ -722,6 +722,7 @@ class TemplateEditorWindow(QMainWindow):
         return candidates[0]
 
     def _show_screen(self, screen_name: str):
+        self._selection_mode = None
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
         self.preview.set_selection_enabled(False)
@@ -735,6 +736,7 @@ class TemplateEditorWindow(QMainWindow):
         self._set_editor_enabled(False)
 
     def _show_template(self, screen_name: str, name: str):
+        self._selection_mode = None
         definition = self.document["screens"][screen_name]["templates"][name]
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
