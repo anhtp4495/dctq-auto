@@ -1296,25 +1296,7 @@
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "trang_thai_up": {
-          "description": "Trạng thái úp",
-          "rect": {
-            "top": 168,
-            "left": 536,
-            "right": 674,
-            "bottom": 319
-          },
-          "search_rect": {
-            "top": 126,
-            "left": 546,
-            "right": 1375,
-            "bottom": 958
-          },
-          "threshold": 0.8,
-          "grayscale": true,
-          "match_method": "TM_CCOEFF_NORMED"
-        },
-        "trang_thai_lat": {
+        "trang_thai_lat_4x4": {
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Lật",
           "rect": {
             "top": 179,
@@ -1323,10 +1305,28 @@
             "bottom": 306
           },
           "search_rect": {
-            "top": 126,
-            "left": 546,
-            "right": 1375,
-            "bottom": 958
+            "bottom": 907,
+            "left": 589,
+            "right": 1324,
+            "top": 177
+          },
+          "threshold": 0.8,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trang_thai_lat_3x3": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Lật",
+          "rect": {
+            "top": 179,
+            "left": 728,
+            "right": 843,
+            "bottom": 306
+          },
+          "search_rect": {
+            "bottom": 814,
+            "left": 682,
+            "right": 1236,
+            "top": 265
           },
           "threshold": 0.8,
           "grayscale": true,
@@ -1368,22 +1368,38 @@
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "goc_tren_trang_thai_up": {
+        "bang_4x4": {
           "description": "",
           "rect": {
-            "bottom": 158,
-            "left": 512,
-            "right": 691,
-            "top": 150
+            "top": 370,
+            "left": 515,
+            "right": 1334,
+            "bottom": 407
           },
           "search_rect": {
-            "top": 126,
-            "left": 546,
-            "right": 1375,
-            "bottom": 958
+            "bottom": 210,
+            "left": 521,
+            "right": 1403,
+            "top": 98
           },
           "threshold": 0.85,
-          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bang_3x3": {
+          "description": "",
+          "rect": {
+            "top": 444,
+            "left": 524,
+            "right": 1170,
+            "bottom": 490
+          },
+          "search_rect": {
+            "bottom": 283,
+            "left": 618,
+            "right": 1300,
+            "top": 208
+          },
+          "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
