@@ -517,6 +517,8 @@ class TemplateEditorWindow(QMainWindow):
         self.undo_shortcut.activated.connect(self.undo)
         self.redo_shortcut = QShortcut(QKeySequence.StandardKey.Redo, self)
         self.redo_shortcut.activated.connect(self.redo)
+        self.redo_shift_z_shortcut = QShortcut(QKeySequence("Ctrl+Shift+Z"), self)
+        self.redo_shift_z_shortcut.activated.connect(self.redo)
         self.redo_y_shortcut = QShortcut(QKeySequence("Ctrl+Y"), self)
         self.redo_y_shortcut.activated.connect(self.redo)
 
@@ -921,6 +923,8 @@ class TemplateEditorWindow(QMainWindow):
     def save_file(self):
         if not self.template_path:
             return
+        self._history_timer.stop()
+        self._commit_history()
         try:
             content = json.dumps(self.document, ensure_ascii=False, indent=2) + "\n"
             temporary = self.template_path.with_suffix(self.template_path.suffix + ".tmp")
