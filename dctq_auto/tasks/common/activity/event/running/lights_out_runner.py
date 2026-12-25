@@ -218,10 +218,12 @@ class LightsOutRunner:
 
                 tro_ve = observation.get("tro_ve")
                 if tro_ve is not None:
+                    x, y = click_match(device, tro_ve)
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        "Phát hiện nút trở về; chuyển sang xử lý nhận thưởng trước."
+                        f"Phát hiện nút trở về; Click tại ({x}, {y}); chuyển sang state nhận diện phần thưởng."
                     )
+
                     expected_status = None
                     context.pop("verify_cell", None)
                     context["state"] = "reward"
