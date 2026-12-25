@@ -1364,7 +1364,8 @@
             "bottom": 916
           },
           "threshold": 0.5,
-          "match_method": "TM_CCOEFF_NORMED"
+          "match_method": "TM_CCOEFF_NORMED",
+          "grayscale": true
         },
         "nhan_thuong3": {
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
@@ -1527,6 +1528,49 @@
             "top": 814
           },
           "_import_source_image": "artifacts/screenshots/screenshot_20261225_151836_966675.png"
+        },
+        "dang_chon_ngay_le": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - Đang chọn",
+          "rect": {
+            "top": 215,
+            "left": 82,
+            "right": 173,
+            "bottom": 251
+          },
+          "search_rect": {
+            "top": 143,
+            "left": 36,
+            "right": 201,
+            "bottom": 549
+          },
+          "threshold": 0.95,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_ngay_le": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - Chưa chọn",
+          "rect": {
+            "top": 658,
+            "left": 82,
+            "right": 171,
+            "bottom": 689
+          },
+          "search_rect": {
+            "top": 126,
+            "left": 24,
+            "right": 210,
+            "bottom": 621
+          },
+          "threshold": 0.9,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "bottom": 294,
+            "left": 52,
+            "right": 196,
+            "top": 154
+          },
+          "_import_source_image": "artifacts/screenshots/screenshot_20261225_163200_571614.png"
         }
       }
     },
