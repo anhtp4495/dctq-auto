@@ -24,6 +24,7 @@ class ImagePreview(QWidget):
         self._drag_start = None
         self._drag_current = None
         self._pan_start = None
+        self._pan_button = None
         self.setMinimumSize(300, 220)
         self.setMouseTracking(True)
 
@@ -101,8 +102,12 @@ class ImagePreview(QWidget):
         event.accept()
 
     def mousePressEvent(self, event):
-        if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton):
+        if (
+            event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton)
+            or (event.button() == Qt.MouseButton.LeftButton and not self._selection_enabled)
+        ):
             self._pan_start = event.position().toPoint()
+            self._pan_button = event.button()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
             return
@@ -134,8 +139,9 @@ class ImagePreview(QWidget):
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
-        if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton):
+        if self._pan_start is not None and event.button() == self._pan_button:
             self._pan_start = None
+            self._pan_button = None
             self.setCursor(
                 Qt.CursorShape.CrossCursor if self._selection_enabled
                 else Qt.CursorShape.ArrowCursor
