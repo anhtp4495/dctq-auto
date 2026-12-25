@@ -17,6 +17,7 @@ Từ thư mục gốc repository:
 - Duyệt tất cả screen và template object trong file.
 - Tải source_image của screen và vẽ rect / search_rect theo tọa độ pixel ảnh gốc.
 - Chỉnh sửa description, tọa độ, threshold, grayscale và match method.
+- **Chọn RECT / SEARCH_RECT trên ảnh**: bấm nút chọn tương ứng trong Properties rồi kéo chuột trái trên preview; tọa độ pixel tự cập nhật vào các ô. Vẫn có thể nhập hoặc tinh chỉnh tọa độ thủ công. Khi đang chọn vùng, chuột phải/giữa vẫn dùng để pan và con lăn để zoom.
 - Export nhiều template đã chọn từ các screen nguồn vào một target screen: tách từng RECT thành PNG trong thư mục `<source>_templates/`, sau đó tự động ghép bằng MaxRects Best Short Side Fit (padding 2 px, không resize). Ảnh atlas được lưu thành `<source>_templates.png`; các template đang có ở target cũng được đưa vào atlas để giữ nguyên khả năng nhận diện. `source_image` và RECT được cập nhật, các thuộc tính template khác được giữ nguyên. Thư mục ảnh con được giữ lại để kiểm tra/debug và người dùng tự xóa thủ công khi không cần nữa.
 - **Add Template**: kéo chọn trực tiếp vùng RECT trên source image để tạo template key mới; `source_rect` được khởi tạo bằng RECT vừa chọn.
 - **Import Template**: chọn một ảnh tham chiếu, kéo chọn RECT nguồn và vùng tương ứng trên source image hiện tại; có thể chọn thêm SEARCH RECT trên ảnh đích. Hai ảnh được preview cạnh nhau để đối chiếu; `source_rect` lưu tọa độ vùng tương ứng trên source image đích.
