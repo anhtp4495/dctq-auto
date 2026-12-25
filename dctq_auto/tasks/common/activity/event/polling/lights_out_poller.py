@@ -28,6 +28,8 @@ class LightsOutPoller(BasePoller):
     ENTRY_TEMPLATES = {
         "loi_vao": _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
         "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
+        "bang_4x4": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
+        "bang_3x3": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3,
     }
     BOARD_TEMPLATES = {
         4: {
