@@ -10,7 +10,8 @@ from dctq_auto.config.constants import (
     _STEP_TRUNG_THU_THUE,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
-from dctq_auto.tasks.common.activity import task_close_activity
+from dctq_auto.tasks.common import close_knowned_dialog
+from dctq_auto.tasks.common.battle.battle_utils import screen_bgr
 from dctq_auto.tasks.common.activity.event.polling import create_poller
 from dctq_auto.tasks.common.activity.event.running.lights_out_runner import (
     LightsOutRunner,
@@ -97,8 +98,13 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     finally:
         if activity_close_needed:
             try:
-                closed = task_close_activity.run(
-                    worker, account, device, ocr_client, log
+                closed = close_knowned_dialog.close_knowned_dialog(
+                    worker,
+                    account,
+                    device,
+                    ocr_client,
+                    log,
+                    screen_bgr(device),
                 )
                 if not closed:
                     log(f"[{account.display_name}] Cảnh báo: chưa xác nhận đóng được màn hình [Hoạt động].")
