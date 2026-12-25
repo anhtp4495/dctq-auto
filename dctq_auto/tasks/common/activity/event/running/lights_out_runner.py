@@ -103,6 +103,24 @@ class LightsOutRunner:
                 )
                 return False
 
+            # Khi đang chơi và chưa cần xác minh lượt trước, click ngay.
+            # Không chụp màn hình ở đầu mỗi lượt vì poller chỉ cần chạy sau click.
+            if context["state"] == "playing":
+                if click_index >= len(clicks):
+                    context.pop("verify_cell", None)
+                    context["state"] = "reward"
+                elif expected_status is None:
+                    row, col = clicks[click_index]
+                    point = coordinates[row][col]
+                    expected_status = "up" if board[row][col] == 1 else "lat"
+                    context["verify_cell"] = (row, col)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click ô ({row + 1};{col + 1}) tại {point}."
+                    )
+                    tap(device, point, account=account, log=log)
+                    continue
+
             observation = self.poller.poll(context)
             if observation is None:
                 return False
@@ -178,23 +196,7 @@ class LightsOutRunner:
                 continue
 
             if state == "playing":
-                if click_index >= len(clicks):
-                    context.pop("verify_cell", None)
-                    context["state"] = "reward"
-                    continue
-
                 row, col = clicks[click_index]
-                point = coordinates[row][col]
-                if expected_status is None:
-                    expected_status = "up" if board[row][col] == 1 else "lat"
-                    context["verify_cell"] = (row, col)
-                    log(
-                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Click ô ({row + 1};{col + 1}) tại {point}."
-                    )
-                    tap(device, point, account=account, log=log)
-                    continue
-
                 if observation.get("cell_status") == expected_status:
                     # Một lần click lật cả ô được chọn và bốn ô kề cạnh.
                     for affected_row, affected_col in (
