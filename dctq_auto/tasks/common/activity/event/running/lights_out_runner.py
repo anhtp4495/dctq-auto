@@ -136,10 +136,13 @@ class LightsOutRunner:
                     return False
 
                 click_index = 0
+                click_positions = [
+                    (row + 1, col + 1) for row, col in clicks
+                ]
                 log(
                     f"[{account.display_name}] [Tranh đoạt lương lăng] "
                     f"Đã nhận diện bàn cờ {len(board)}x{len(board)}; "
-                    f"cần click {len(clicks)} ô."
+                    f"cần click {len(clicks)} ô: {click_positions}"
                 )
                 context["state"] = "playing"
                 if not clicks:
