@@ -6,8 +6,10 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_4X4,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_3X3,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3,
     _TEMPLATE_CHUA_CHON_PHUC_LOI,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
@@ -21,24 +23,32 @@ class LightsOutPoller(BasePoller):
 
     step_id = _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG
     name = get_clone_step_registry().get_label(step_id)
-    states = ("entry", "solving", "playing", "reward", "exiting")
+    states = ("entry", "classifying", "solving", "playing", "reward", "exiting")
 
     ENTRY_TEMPLATES = {
         "loi_vao": _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
         "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
-        "trang_thai_lat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT,
-        "trang_thai_up": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
     }
     BOARD_TEMPLATES = {
-        "lat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT,
-        "up": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP,
+        4: {
+            "board": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
+            "lat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_4X4,
+        },
+        3: {
+            "board": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3,
+            "lat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_3X3,
+        },
     }
 
     def __init__(self):
         super().__init__()
         names = (
             *self.ENTRY_TEMPLATES.values(),
-            *self.BOARD_TEMPLATES.values(),
+            *(
+                template_name
+                for templates in self.BOARD_TEMPLATES.values()
+                for template_name in templates.values()
+            ),
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG,
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT,
             _TEMPLATE_CHUA_CHON_PHUC_LOI,
@@ -54,27 +64,46 @@ class LightsOutPoller(BasePoller):
             account=context["account"], log=context["log"],
         )
 
-    def _board(self, screen, context):
-        """Quét mọi ô lật/úp; vị trí được xác định từ RECT từng template."""
+    def _board_size(self, screen, context):
+        """Nhận diện loại bàn cờ trước khi dựng ma trận."""
+        for size, names in self.BOARD_TEMPLATES.items():
+            if self._match(screen, names["board"], context) is not None:
+                return size
+        return None
+
+    def _board(self, screen, context, size):
+        """Chia search_rect thành lưới; ô khớp template lật, còn lại là úp."""
+        names = self.BOARD_TEMPLATES[size]
+        template = self.templates.get(names["lat"])
+        if template is None or template.search_rect is None:
+            return []
+
+        top, left, right, bottom = map(int, template.search_rect)
+        cell_width = (right - left) / size
+        cell_height = (bottom - top) / size
+        flipped = set()
+
+        for found in match_all(
+            screen, template, account=context["account"],
+            log=context["log"], max_matches=size * size,
+        ):
+            center_x = (found.left + found.right) / 2
+            center_y = (found.top + found.bottom) / 2
+            col = int((center_x - left) / cell_width)
+            row = int((center_y - top) / cell_height)
+            if 0 <= row < size and 0 <= col < size:
+                flipped.add((row, col))
+
         cells = []
-        for status, template_name in self.BOARD_TEMPLATES.items():
-            template = self.templates.get(template_name)
-            if template is None:
-                continue
-            for found in match_all(
-                screen, template, account=context["account"],
-                log=context["log"], max_matches=16,
-            ):
-                center = (
-                    round((found.left + found.right) / 2),
-                    round((found.top + found.bottom) / 2),
-                )
+        for row in range(size):
+            for col in range(size):
                 cells.append({
-                    "status": status,
-                    "center": center,
-                    "match": found,
+                    "status": "lat" if (row, col) in flipped else "up",
+                    "center": (
+                        round(left + (col + 0.5) * cell_width),
+                        round(top + (row + 0.5) * cell_height),
+                    ),
                 })
-        cells.sort(key=lambda cell: (cell["center"][1], cell["center"][0]))
         return cells
 
     def check(self, context) -> dict | None:
@@ -98,8 +127,14 @@ class LightsOutPoller(BasePoller):
                 for key, template_name in self.ENTRY_TEMPLATES.items()
             }
 
+        if state == "classifying":
+            return {"board_size": self._board_size(screen, context)}
+
         if state in ("solving", "playing"):
-            return {"cells": self._board(screen, context)}
+            size = context.get("board_size")
+            if size not in self.BOARD_TEMPLATES:
+                return {"cells": []}
+            return {"cells": self._board(screen, context, size)}
 
         if state == "reward":
             return {
