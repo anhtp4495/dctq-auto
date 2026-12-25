@@ -229,17 +229,17 @@ class TemplateImportDialog(QDialog):
         previews.addLayout(source_panel, 1)
 
         target_panel = QVBoxLayout()
-        target_panel.addWidget(QLabel("ẢNH ĐÍCH — chọn vị trí đặt RECT nguồn"))
+        target_panel.addWidget(QLabel("ẢNH ĐÍCH — click điểm neo (góc trên-trái)"))
         self.target_preview = ImagePreview()
         self.target_preview.set_content(target_path)
-        self.target_preview.region_selected.connect(self._on_target_selected)
+        self.target_preview.point_selected.connect(self._on_target_point_selected)
         target_panel.addWidget(self.target_preview, 1)
         previews.addLayout(target_panel, 1)
         layout.addLayout(previews, 1)
 
         self.instruction = QLabel(
-            "Bước 1/2: Kéo chọn RECT cần lấy trên ảnh nguồn. "
-            "Sau đó chọn vị trí tương ứng trên ảnh đích."
+            "Bước 1: Kéo chọn RECT trên ảnh nguồn. "
+            "Bước 2: Click điểm neo trên ảnh đích (góc trên-trái của RECT)."
         )
         self.instruction.setWordWrap(True)
         layout.addWidget(self.instruction)
@@ -274,7 +274,7 @@ class TemplateImportDialog(QDialog):
             self.target_preview.set_selection_enabled(True)
             self.instruction.setText(
                 "Đã chọn SEARCH RECT trên ảnh nguồn. "
-                "Bước 2/2: Kéo chọn vị trí đặt RECT nguồn trên ảnh đích."
+                "Bước 2/2: Click điểm neo trên ảnh đích để đặt RECT nguồn."
             )
             return
 
@@ -283,7 +283,7 @@ class TemplateImportDialog(QDialog):
         self.source_rect = rect
         self.source_preview.set_selection_enabled(False)
         self.source_preview.set_overlays(rect=rect)
-        self.target_preview.set_selection_enabled(True)
+        self.target_preview.set_point_selection_enabled(True)
         self.search_button.setEnabled(True)
         width = rect["right"] - rect["left"]
         height = rect["bottom"] - rect["top"]
@@ -294,26 +294,36 @@ class TemplateImportDialog(QDialog):
             "Có thể chọn SEARCH RECT trên ảnh nguồn trước hoặc sau bước này."
         )
 
-    def _on_target_selected(self, rect):
-        self.target_rect = rect
-        self.target_preview.set_selection_enabled(False)
-        self.target_preview.set_overlays(rect=rect)
-        source_size = (
-            self.source_rect["right"] - self.source_rect["left"],
-            self.source_rect["bottom"] - self.source_rect["top"],
-        )
-        target_size = (rect["right"] - rect["left"], rect["bottom"] - rect["top"])
+    def _on_target_point_selected(self, point):
+        if self.source_rect is None:
+            return
+        width = self.source_rect["right"] - self.source_rect["left"]
+        height = self.source_rect["bottom"] - self.source_rect["top"]
+        image_width, image_height = self.target_preview.image_size()
+        left, top = point["x"], point["y"]
+        right, bottom = left + width, top + height
+        if right > image_width or bottom > image_height:
+            QMessageBox.warning(
+                self, "Vượt ngoài ảnh đích",
+                f"RECT nguồn có kích thước {width}×{height} px, "
+                "không vừa tại điểm đã chọn trên ảnh đích.",
+            )
+            self.target_preview.set_point_selection_enabled(True)
+            return
+        self.target_rect = {
+            "top": top, "left": left, "right": right, "bottom": bottom,
+        }
+        self.target_preview.set_overlays(rect=self.target_rect)
         self.instruction.setText(
-            f"RECT nguồn: {source_size[0]}×{source_size[1]} px · "
-            f"Vị trí RECT trên ảnh đích: {target_size[0]}×{target_size[1]} px. "
-            "Nhấn Import để chèn template."
+            f"Đã chọn điểm neo ({left}, {top}). "
+            f"RECT đích tự tính: {width}×{height} px. Nhấn Import để tiếp tục."
         )
 
     def _start_search_selection(self):
         if self.source_rect is None:
             return
         self._phase = "search"
-        self.target_preview.set_selection_enabled(False)
+        self.target_preview.set_point_selection_enabled(False)
         self.source_preview.set_selection_enabled(True)
         self.source_preview.set_overlays(rect=self.source_rect, search_rect=self.search_rect)
         self.instruction.setText(
