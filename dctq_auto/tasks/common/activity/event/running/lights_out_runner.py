@@ -57,7 +57,7 @@ class LightsOutRunner:
     @staticmethod
     def _format_board(board):
         """Định dạng trạng thái toàn bộ bàn cờ để ghi log."""
-        return "\\n".join(
+        return "\n".join(
             " | ".join("lat" if status == 1 else "up" for status in row)
             for row in board
         )
@@ -174,22 +174,16 @@ class LightsOutRunner:
                     if current_status is None:
                         continue
                     expected_status = "up" if current_status == "lat" else "lat"
-                    tap(device, point, account=account, log=log)
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Click ô ({row + 1}, {col + 1}) tại {point}; "
-                        f"chờ ô đổi sang trạng thái {expected_status}."
+                        f"Chuẩn bị click ô ({row + 1};{col + 1}) tại {point}. "
+                        "Trạng thái bàn cờ trước khi click:\n"
+                        f"{self._format_board(self._organize_board(observation['cells'])[0])}"
                     )
+                    tap(device, point, account=account, log=log)
                     continue
 
                 if self._status_at(observation["cells"], point) == expected_status:
-                    board, _ = self._organize_board(observation["cells"])
-                    log(
-                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Đã click ô ({row + 1};{col + 1}) tại {point}. "
-                        "Trạng thái toàn bộ bàn cờ sau click:\\n"
-                        f"{self._format_board(board)}"
-                    )
                     click_index += 1
                     expected_status = None
                 continue
