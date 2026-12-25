@@ -1103,9 +1103,19 @@ class TemplateEditorWindow(QMainWindow):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         name = dialog.name_edit.text().strip()
-        search_rect = dialog.search_rect or {
-            "top": -1, "left": -1, "right": -1, "bottom": -1
-        }
+        if dialog.search_rect:
+            dx = dialog.target_rect["left"] - dialog.source_rect["left"]
+            dy = dialog.target_rect["top"] - dialog.source_rect["top"]
+            search_rect = {
+                "top": dialog.search_rect["top"] + dy,
+                "left": dialog.search_rect["left"] + dx,
+                "right": dialog.search_rect["right"] + dx,
+                "bottom": dialog.search_rect["bottom"] + dy,
+            }
+        else:
+            search_rect = {
+                "top": -1, "left": -1, "right": -1, "bottom": -1
+            }
         source_image_value = Path(source_file).resolve()
         try:
             source_image_value = source_image_value.relative_to(REPO_ROOT).as_posix()
