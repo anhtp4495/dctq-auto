@@ -120,7 +120,10 @@ _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_4X4 = "hoat_dong.su_kien.tranh_do
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_3X3 = "hoat_dong.su_kien.tranh_doat_luong_lang/trang_thai_lat_3x3"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4 = "hoat_dong.su_kien.tranh_doat_luong_lang/bang_4x4"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3 = "hoat_dong.su_kien.tranh_doat_luong_lang/bang_3x3"
-_TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP = "hoat_dong.su_kien.tranh_doat_luong_lang/ai_ke_tiep"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1 = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong1"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2 = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong2"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3 = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong3"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT = "hoat_dong.su_kien.tranh_doat_luong_lang/thoat"
 _STEP_CHIEN_TRANH_QUOC_CHIEN = "chien_tranh_quoc_chien"
 
