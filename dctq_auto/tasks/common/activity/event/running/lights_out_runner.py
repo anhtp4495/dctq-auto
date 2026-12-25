@@ -55,6 +55,14 @@ class LightsOutRunner:
         return board, coordinates
 
     @staticmethod
+    def _format_board(board):
+        """Định dạng trạng thái toàn bộ bàn cờ để ghi log."""
+        return "\\n".join(
+            " | ".join("lat" if status == 1 else "up" for status in row)
+            for row in board
+        )
+
+    @staticmethod
     def _status_at(cells, point):
         """Tìm trạng thái ô gần tọa độ click nhất."""
         if not cells:
@@ -136,6 +144,11 @@ class LightsOutRunner:
                     return False
 
                 click_index = 0
+                log(
+                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                    "Trạng thái bàn cờ trước khi chơi:\\n"
+                    f"{self._format_board(board)}"
+                )
                 click_positions = [
                     (row + 1, col + 1) for row, col in clicks
                 ]
@@ -170,6 +183,13 @@ class LightsOutRunner:
                     continue
 
                 if self._status_at(observation["cells"], point) == expected_status:
+                    board, _ = self._organize_board(observation["cells"])
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Đã click ô ({row + 1};{col + 1}) tại {point}. "
+                        "Trạng thái toàn bộ bàn cờ sau click:\\n"
+                        f"{self._format_board(board)}"
+                    )
                     click_index += 1
                     expected_status = None
                 continue
