@@ -78,6 +78,12 @@ class LightsOutPoller(BasePoller):
         )
         self.templates = get_templates(names)
 
+    def start(self, context) -> None:
+        """Khởi tạo tiến trình mini game với tổng ba bước."""
+        super().start(context)
+        self._ensure_progress(context)
+        context["worker"].UpdateProcessInfo(self._progress_id, 0, 3)
+
     def _match(self, screen, template_name, context):
         template = self.templates.get(template_name)
         if template is None:
