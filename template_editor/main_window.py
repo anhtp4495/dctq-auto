@@ -271,7 +271,7 @@ class TemplateImportDialog(QDialog):
                 f"{rect['right']},{rect['bottom']}"
             )
             self._phase = "target"
-            self.target_preview.set_selection_enabled(True)
+            self.target_preview.set_point_selection_enabled(True)
             self.instruction.setText(
                 "Đã chọn SEARCH RECT trên ảnh nguồn. "
                 "Bước 2/2: Click điểm neo trên ảnh đích để đặt RECT nguồn."
@@ -290,7 +290,7 @@ class TemplateImportDialog(QDialog):
         self._phase = "target"
         self.instruction.setText(
             f"RECT nguồn: {width}×{height} px. "
-            "Kéo chọn vị trí tương ứng trên ảnh đích. "
+            "Click điểm neo trên ảnh đích. "
             "Có thể chọn SEARCH RECT trên ảnh nguồn trước hoặc sau bước này."
         )
 
