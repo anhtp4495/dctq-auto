@@ -19,6 +19,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3,
     _TEMPLATE_CHUA_CHON_PHUC_LOI,
+    _TEMPLATE_MAIN_HOAT_DONG,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import match, match_all, screen_bgr
@@ -37,12 +38,13 @@ class LightsOutPoller(BasePoller):
     states = ("entry", "classifying", "solving", "playing", "reward", "exiting")
 
     ENTRY_TEMPLATES = {
+        "loi_vao_hoat_dong": _TEMPLATE_MAIN_HOAT_DONG,
+        "chua_chon_ngay_le": _TEMPLATE_TRANH_DOAT_LUONG_LANG_CHUA_CHON_NGAY_LE,
         "loi_vao": _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
         "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
         "bang_4x4": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
         "bang_3x3": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3,
         "da_hoan_thanh": _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
-        "chua_chon_ngay_le": _TEMPLATE_TRANH_DOAT_LUONG_LANG_CHUA_CHON_NGAY_LE,
     }
     BOARD_TEMPLATES = {
         4: {
