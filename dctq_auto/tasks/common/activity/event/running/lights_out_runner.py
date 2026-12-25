@@ -159,11 +159,6 @@ class LightsOutRunner:
                     return False
 
                 click_index = 0
-                log(
-                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                    "Trạng thái bàn cờ trước khi chơi:\\n"
-                    f"{self._format_board(board)}"
-                )
                 click_positions = [
                     (row + 1, col + 1) for row, col in clicks
                 ]
@@ -178,6 +173,12 @@ class LightsOutRunner:
                 continue
 
             if state == "playing":
+                log(
+                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                    "Trạng thái bàn cờ:\n"
+                    f"{self._format_board(self._organize_board(observation['cells'])[0])}"
+                )
+
                 if click_index >= len(clicks):
                     context["state"] = "reward"
                     continue
@@ -191,9 +192,7 @@ class LightsOutRunner:
                     expected_status = "up" if current_status == "lat" else "lat"
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Chuẩn bị click ô ({row + 1};{col + 1}) tại {point}. "
-                        "Trạng thái bàn cờ trước khi click:\n"
-                        f"{self._format_board(self._organize_board(observation['cells'])[0])}"
+                        f"Click ô ({row + 1};{col + 1}) tại {point}. "
                     )
                     tap(device, point, account=account, log=log)
                     continue

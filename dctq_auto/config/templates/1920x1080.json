@@ -1332,7 +1332,43 @@
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
-        "nhan_thuong": {
+        "nhan_thuong1": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
+          "rect": {
+            "top": 833,
+            "left": 673,
+            "right": 737,
+            "bottom": 883
+          },
+          "search_rect": {
+            "top": 772,
+            "left": 484,
+            "right": 1224,
+            "bottom": 951
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong2": {
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
+          "rect": {
+            "top": 833,
+            "left": 673,
+            "right": 737,
+            "bottom": 883
+          },
+          "search_rect": {
+            "top": 772,
+            "left": 484,
+            "right": 1224,
+            "bottom": 951
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong3": {
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Tranh đoạt lương lăng] - Nhận thưởng",
           "rect": {
             "top": 833,
@@ -1400,6 +1436,24 @@
             "top": 208
           },
           "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "ai_ke_tiep": {
+          "description": "",
+          "rect": {
+            "top": 540,
+            "left": 525,
+            "right": 864,
+            "bottom": 648
+          },
+          "search_rect": {
+            "bottom": 895,
+            "left": 505,
+            "right": 1426,
+            "top": 723
+          },
+          "threshold": 0.85,
+          "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
