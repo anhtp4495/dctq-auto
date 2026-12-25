@@ -118,6 +118,7 @@ _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO = "hoat_dong.su_kien.tranh_doat_luong_la
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU = "hoat_dong.su_kien.tranh_doat_luong_lang/bat_dau"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT = "hoat_dong.su_kien.tranh_doat_luong_lang/trang_thai_lat"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_UP = "hoat_dong.su_kien.tranh_doat_luong_lang/trang_thai_up"
+_TEMPLATE_TRANH_DOAT_LUONG_LANG_GOC_TREN_TRANG_THAI_UP = "hoat_dong.su_kien.tranh_doat_luong_lang/goc_tren_trang_thai_up"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG = "hoat_dong.su_kien.tranh_doat_luong_lang/nhan_thuong"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT = "hoat_dong.su_kien.tranh_doat_luong_lang/thoat"
 _STEP_CHIEN_TRANH_QUOC_CHIEN = "chien_tranh_quoc_chien"
