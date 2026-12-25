@@ -960,6 +960,8 @@ class TemplateEditorWindow(QMainWindow):
             source_image = image_path.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             source_image = str(image_path)
+        self._history_timer.stop()
+        self._commit_history()
         self.document["screens"][name] = {"source_image": source_image, "templates": {}}
         self._dirty = True
         self._commit_history()
@@ -990,6 +992,8 @@ class TemplateEditorWindow(QMainWindow):
         if name in templates:
             QMessageBox.warning(self, "Trùng tên", f"Template '{name}' đã tồn tại trong screen '{screen_name}'.")
             return False
+        self._history_timer.stop()
+        self._commit_history()
         templates[name] = definition
         self._dirty = True
         self._commit_history()
@@ -1109,6 +1113,8 @@ class TemplateEditorWindow(QMainWindow):
         if name in templates:
             QMessageBox.warning(self, "Trùng tên", "Object này đã tồn tại trong screen.")
             return
+        self._history_timer.stop()
+        self._commit_history()
         templates[name] = self._new_template_definition()
         self._dirty = True
         self._commit_history()
@@ -1134,6 +1140,8 @@ class TemplateEditorWindow(QMainWindow):
         )
         if answer != QMessageBox.StandardButton.Yes:
             return
+        self._history_timer.stop()
+        self._commit_history()
         del self.document["screens"][self.current_screen]["templates"][self.current_name]
         self.current_name = None
         self._dirty = True
@@ -1247,6 +1255,9 @@ class TemplateEditorWindow(QMainWindow):
             source_image_value = output_path.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             source_image_value = str(output_path)
+
+        self._history_timer.stop()
+        self._commit_history()
 
         # Rebuild rects from the packed crop positions; retain all other metadata.
         for item in crop_items:
