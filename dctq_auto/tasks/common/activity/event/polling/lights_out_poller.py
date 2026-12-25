@@ -4,8 +4,10 @@ from dctq_auto.config.constants import (
     _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_4X4,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_3X3,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
@@ -51,8 +53,10 @@ class LightsOutPoller(BasePoller):
                 for templates in self.BOARD_TEMPLATES.values()
                 for template_name in templates.values()
             ),
-            _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG,
-            _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT,
+            _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP,
+            _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1,
+            _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2,
+            _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3,
             _TEMPLATE_CHUA_CHON_PHUC_LOI,
         )
         self.templates = get_templates(names)
@@ -140,11 +144,17 @@ class LightsOutPoller(BasePoller):
 
         if state == "reward":
             return {
-                "nhan_thuong": self._match(
-                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG, context
+                "ai_ke_tiep": self._match(
+                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP, context
                 ),
-                "thoat": self._match(
-                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_THOAT, context
+                "nhan_thuong1": self._match(
+                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1, context
+                ),
+                "nhan_thuong2": self._match(
+                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2, context
+                ),
+                "nhan_thuong3": self._match(
+                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3, context
                 ),
             }
 
