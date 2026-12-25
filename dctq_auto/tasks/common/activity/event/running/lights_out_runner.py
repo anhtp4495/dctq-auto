@@ -203,25 +203,28 @@ class LightsOutRunner:
                 continue
 
             if state == "reward":
-                nhan_thuong = observation.get("nhan_thuong")
-                if nhan_thuong is not None:
+                ai_ke_tiep = observation.get("ai_ke_tiep")
+                if ai_ke_tiep is not None:
+                    x, y = click_match(device, ai_ke_tiep)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click ải kế tiếp tại ({x}, {y}); chuyển sang phân loại bàn cờ."
+                    )
+                    context["state"] = "classifying"
+                    continue
+
+                for key in ("nhan_thuong1", "nhan_thuong2", "nhan_thuong3"):
+                    nhan_thuong = observation.get(key)
+                    if nhan_thuong is None:
+                        continue
                     x, y = click_match(device, nhan_thuong)
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Click nhận thưởng tại ({x}, {y})."
+                        f"Click {key} tại ({x}, {y})."
                     )
-                    continue
-
-                thoat = observation.get("thoat")
-                if thoat is not None:
-                    x, y = click_match(device, thoat)
-                    log(
-                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Click thoát tại ({x}, {y})."
-                    )
-                    continue
-
-                context["state"] = "exiting"
+                    break
+                else:
+                    context["state"] = "exiting"
                 continue
 
             if state == "exiting":
