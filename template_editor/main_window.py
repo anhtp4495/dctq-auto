@@ -1099,6 +1099,62 @@ class TemplateEditorWindow(QMainWindow):
         ):
             self._set_editor_enabled(bool(self.current_name))
 
+    @staticmethod
+    def _replace_image_region(source_path: Path, target_path: Path, source_rect: dict, target_rect: dict):
+        """Paste the source crop into the destination image and replace it on disk."""
+        left, top, right, bottom = (int(source_rect[key]) for key in ("left", "top", "right", "bottom"))
+        target_left, target_top, target_right, target_bottom = (
+            int(target_rect[key]) for key in ("left", "top", "right", "bottom")
+        )
+        width, height = right - left, bottom - top
+        if width <= 0 or height <= 0:
+            raise ValueError("RECT ảnh nguồn không hợp lệ.")
+        if target_right - target_left != width or target_bottom - target_top != height:
+            raise ValueError("Kích thước RECT đích không khớp RECT nguồn.")
+
+        with Image.open(source_path) as source_file:
+            source_image = source_file.convert("RGBA")
+            if left < 0 or top < 0 or right > source_image.width or bottom > source_image.height:
+                raise ValueError("RECT ảnh nguồn vượt ngoài kích thước ảnh.")
+            crop = source_image.crop((left, top, right, bottom))
+
+        with Image.open(target_path) as target_file:
+            target_format = target_file.format
+            target_info = target_file.info.copy()
+            target_image = target_file.copy()
+            if target_left < 0 or target_top < 0 or target_right > target_image.width or target_bottom > target_image.height:
+                raise ValueError("RECT ảnh đích vượt ngoài kích thước ảnh.")
+            if target_image.mode in ("RGBA", "LA"):
+                replacement = crop.convert(target_image.mode)
+            elif target_image.mode == "RGB":
+                replacement = crop.convert("RGB")
+            else:
+                target_image = target_image.convert("RGBA")
+                replacement = crop
+            target_image.paste(replacement, (target_left, target_top))
+
+        if target_format is None:
+            target_format = Image.registered_extensions().get(target_path.suffix.lower())
+        if not target_format:
+            raise ValueError("Không xác định được định dạng ảnh đích.")
+
+        temp_path = target_path.with_name(f".{target_path.stem}.import_tmp{target_path.suffix}")
+        save_options = {}
+        if target_format == "JPEG":
+            if target_image.mode != "RGB":
+                target_image = target_image.convert("RGB")
+            save_options["quality"] = 95
+        if target_info.get("exif"):
+            save_options["exif"] = target_info["exif"]
+        if target_info.get("icc_profile"):
+            save_options["icc_profile"] = target_info["icc_profile"]
+        try:
+            target_image.save(temp_path, format=target_format, **save_options)
+            os.replace(temp_path, target_path)
+        finally:
+            if temp_path.exists():
+                temp_path.unlink()
+
     def import_template(self):
         if not self.current_screen or self.current_screen not in self.document.get("screens", {}):
             QMessageBox.information(self, "Chưa chọn screen", "Hãy chọn screen đích trước.")
@@ -1119,6 +1175,20 @@ class TemplateEditorWindow(QMainWindow):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         name = dialog.name_edit.text().strip()
+        try:
+            self._replace_image_region(
+                Path(source_file),
+                target_path,
+                dialog.source_rect,
+                dialog.target_rect,
+            )
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(
+                self, "Không cập nhật được ảnh đích",
+                f"Không thể ghi vùng ảnh nguồn vào ảnh đích:\n{exc}",
+            )
+            return
+
         if dialog.search_rect:
             dx = dialog.target_rect["left"] - dialog.source_rect["left"]
             dy = dialog.target_rect["top"] - dialog.source_rect["top"]
