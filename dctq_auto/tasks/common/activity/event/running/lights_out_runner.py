@@ -143,6 +143,15 @@ class LightsOutRunner:
                     context["state"] = "classifying"
                     continue
 
+                found = observation.get("chua_chon_ngay_le")
+                if found is not None:
+                    x, y = click_match(device, found)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click chọn ngày lễ tại ({x}, {y})."
+                    )
+                    continue
+
                 found = observation.get("loi_vao")
                 if found is not None:
                     x, y = click_match(device, found)
