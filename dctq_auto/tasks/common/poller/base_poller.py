@@ -8,7 +8,6 @@ class BasePoller:
     """Định nghĩa polling và cập nhật tiến trình dùng chung."""
 
     poll_interval = 0.3
-    log_poll_timing = False
     name = ""
     category_key = ""
     progress_steps = ()
@@ -103,23 +102,8 @@ class BasePoller:
             self.finish(context, "stopped", "Đã dừng")
             return None
 
-        sleep_started = time.perf_counter()
         time.sleep(self.poll_interval)
-        sleep_elapsed = time.perf_counter() - sleep_started
-
-        check_started = time.perf_counter()
         observation = self.check(context)
-        check_elapsed = time.perf_counter() - check_started
-
-        if self.log_poll_timing:
-            context["log"](
-                f"[{context['account'].display_name}] "
-                f"[{context.get('label', self.name or self.category_key)}] "
-                f"Poll timing: sleep={sleep_elapsed:.3f}s, "
-                f"check={check_elapsed:.3f}s, "
-                f"total={sleep_elapsed + check_elapsed:.3f}s."
-            )
-
         if observation is None:
             self.finish(context, "failed", "Không chụp được màn hình")
         return observation
