@@ -131,7 +131,7 @@ class LightsOutRunner:
             if state == "entry":
                 if observation.get("da_hoan_thanh") is not None:
                     context["worker"].UpdateProcessInfo(
-                        context["process_id"], 3, 3
+                        self.poller._progress_id, 3, 3
                     )
                     self.poller.finish(context, "success", "Hoàn thành")
                     log(
@@ -270,7 +270,7 @@ class LightsOutRunner:
                     click_index += 1
                     progress_current = min(3, progress_current + 1)
                     context["worker"].UpdateProcessInfo(
-                        context["process_id"], progress_current, 3
+                        self.poller._progress_id, progress_current, 3
                     )
                     expected_status = None
                     context.pop("verify_cell", None)
@@ -313,6 +313,9 @@ class LightsOutRunner:
 
             if state == "exiting":
                 if observation.get("da_hoan_thanh") is not None:
+                    context["worker"].UpdateProcessInfo(
+                        self.poller._progress_id, 3, 3
+                    )
                     self.poller.finish(context, "success", "Hoàn thành")
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
