@@ -16,6 +16,8 @@ class ImagePreview(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._pixmap = QPixmap()
+        self._replacement_pixmap = QPixmap()
+        self._replacement_rect = None
         self._rect = None
         self._search_rect = None
         self._image_path = ""
@@ -33,6 +35,8 @@ class ImagePreview(QWidget):
     def set_content(self, image_path: str | Path | None, rect=None, search_rect=None):
         self._image_path = str(image_path or "")
         self._pixmap = QPixmap(self._image_path) if self._image_path else QPixmap()
+        self._replacement_pixmap = QPixmap()
+        self._replacement_rect = None
         self._rect = rect
         self._search_rect = search_rect
         self._zoom = 1.0
@@ -43,6 +47,21 @@ class ImagePreview(QWidget):
     def set_overlays(self, rect=None, search_rect=None):
         self._rect = rect
         self._search_rect = search_rect
+        self.update()
+
+    def set_replacement_preview(self, source_path=None, source_rect=None, target_rect=None):
+        """Show the selected source crop at its destination position."""
+        self._replacement_pixmap = QPixmap()
+        self._replacement_rect = target_rect
+        if source_path and source_rect and target_rect:
+            source = QPixmap(str(source_path))
+            if not source.isNull():
+                left = int(source_rect["left"])
+                top = int(source_rect["top"])
+                width = int(source_rect["right"]) - left
+                height = int(source_rect["bottom"]) - top
+                if width > 0 and height > 0:
+                    self._replacement_pixmap = source.copy(left, top, width, height)
         self.update()
 
     def image_size(self):
@@ -119,15 +138,6 @@ class ImagePreview(QWidget):
         event.accept()
 
     def mousePressEvent(self, event):
-        if (
-            event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton)
-            or (event.button() == Qt.MouseButton.LeftButton and not self._selection_enabled)
-        ):
-            self._pan_start = event.position().toPoint()
-            self._pan_button = event.button()
-            self.setCursor(Qt.CursorShape.ClosedHandCursor)
-            event.accept()
-            return
         if event.button() == Qt.MouseButton.LeftButton and self._point_selection_enabled:
             point = self._image_point(event.position().toPoint())
             if point is not None:
@@ -137,6 +147,19 @@ class ImagePreview(QWidget):
                 self.update()
                 event.accept()
                 return
+        if (
+            event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton)
+            or (
+                event.button() == Qt.MouseButton.LeftButton
+                and not self._selection_enabled
+                and not self._point_selection_enabled
+            )
+        ):
+            self._pan_start = event.position().toPoint()
+            self._pan_button = event.button()
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.LeftButton and self._selection_enabled:
             point = self._image_point(event.position().toPoint())
             if point is not None:
@@ -207,6 +230,16 @@ class ImagePreview(QWidget):
 
         target = self._target_rect()
         painter.drawPixmap(target, self._pixmap, self._pixmap.rect())
+        replacement = self._valid_rect(self._replacement_rect)
+        if replacement is not None and not self._replacement_pixmap.isNull():
+            left, top, width, height = replacement
+            replacement_target = QRectF(
+                target.x() + left * target.width() / self._pixmap.width(),
+                target.y() + top * target.height() / self._pixmap.height(),
+                width * target.width() / self._pixmap.width(),
+                height * target.height() / self._pixmap.height(),
+            )
+            painter.drawPixmap(replacement_target, self._replacement_pixmap, self._replacement_pixmap.rect())
         sx = target.width() / self._pixmap.width()
         sy = target.height() / self._pixmap.height()
 
