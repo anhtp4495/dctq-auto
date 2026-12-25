@@ -128,6 +128,14 @@ class LightsOutRunner:
             state = context["state"]
 
             if state == "entry":
+                if observation.get("da_hoan_thanh") is not None:
+                    self.poller.finish(context, "success", "Hoàn thành")
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        "Đã nhận diện trạng thái hoàn thành ngay tại entry."
+                    )
+                    return True
+
                 if (
                     observation.get("bang_4x4") is not None
                     or observation.get("bang_3x3") is not None
@@ -275,11 +283,19 @@ class LightsOutRunner:
                 continue
 
             if state == "exiting":
-                if observation.get("chua_chon_phuc_loi") is not None:
+                if observation.get("da_hoan_thanh") is not None:
+                    self.poller.finish(context, "success", "Hoàn thành")
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        "Đã nhận diện trạng thái hoàn thành. Hoàn thành."
+                    )
+                    return True
+
+                found = observation.get("an_cho_trong_de_thoat")
+                if found is not None:
+                    x, y = click_match(device, found)
+                    log(
+                        f"[{account.display_name}] [Tranh đoạt lương lăng] "
+                        f"Click ấn chỗ trống để thoát tại ({x}, {y})."
+                    )
                     continue
-                self.poller.finish(context, "success", "Hoàn thành")
-                log(
-                    f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                    "Đã xác nhận trở về mục Phúc lợi. Hoàn thành."
-                )
-                return True
