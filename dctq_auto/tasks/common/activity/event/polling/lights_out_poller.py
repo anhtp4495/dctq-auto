@@ -74,10 +74,16 @@ class LightsOutPoller(BasePoller):
         template = self.templates.get(template_name)
         if template is None:
             return None
-        return match(
+        started = time.perf_counter()
+        result = match(
             screen, template,
             account=context["account"], log=context["log"],
         )
+        context["log"](
+            f"[{context['account'].display_name}] [Tranh đoạt lương lăng] "
+            f"Template {template_name}: {time.perf_counter() - started:.3f}s."
+        )
+        return result
 
     def _board_size(self, screen, context):
         """Nhận diện loại bàn cờ trước khi dựng ma trận."""
@@ -98,10 +104,17 @@ class LightsOutPoller(BasePoller):
         cell_height = (bottom - top) / size
         flipped = set()
 
-        for found in match_all(
+        matching_started = time.perf_counter()
+        matches = match_all(
             screen, template, account=context["account"],
             log=context["log"], max_matches=size * size,
-        ):
+        )
+        context["log"](
+            f"[{context['account'].display_name}] [Tranh đoạt lương lăng] "
+            f"Nhận diện các ô đã lật ({size}x{size}): "
+            f"{time.perf_counter() - matching_started:.3f}s."
+        )
+        for found in matches:
             center_x = (found.left + found.right) / 2
             center_y = (found.top + found.bottom) / 2
             col = int((center_x - left) / cell_width)
@@ -139,6 +152,7 @@ class LightsOutPoller(BasePoller):
         if region.size == 0:
             return None
 
+        matching_started = time.perf_counter()
         found = match_template(
             region,
             template.image,
@@ -146,6 +160,11 @@ class LightsOutPoller(BasePoller):
             method=template.method,
             search_rect=(0, 0, region.shape[1], region.shape[0]),
             grayscale=template.grayscale,
+        )
+        context["log"](
+            f"[{context['account'].display_name}] [Tranh đoạt lương lăng] "
+            f"Matching ô ({row + 1};{col + 1}): "
+            f"{time.perf_counter() - matching_started:.3f}s."
         )
         status = "lat" if found is not None else "up"
         context["log"](
