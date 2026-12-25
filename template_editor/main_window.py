@@ -199,16 +199,17 @@ class TemplateExportDialog(QDialog):
 
 
 class TemplateImportDialog(QDialog):
-    """Select source RECT/SEARCH_RECT, then map the source RECT onto the target image."""
+    """Choose a source RECT and an anchor point on the destination image."""
 
     def __init__(self, source_path: Path, target_path: Path, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Import Template")
         self.resize(1180, 760)
+        self.source_path = source_path
         self.source_rect = None
         self.target_rect = None
         self.search_rect = None
-        self._phase = "source"
+        self._phase = None
 
         layout = QVBoxLayout(self)
         name_row = QHBoxLayout()
@@ -220,16 +221,15 @@ class TemplateImportDialog(QDialog):
 
         previews = QHBoxLayout()
         source_panel = QVBoxLayout()
-        source_panel.addWidget(QLabel("ẢNH NGUỒN — chọn RECT và SEARCH RECT"))
+        source_panel.addWidget(QLabel("ẢNH NGUỒN"))
         self.source_preview = ImagePreview()
         self.source_preview.set_content(source_path)
         self.source_preview.region_selected.connect(self._on_source_selected)
-        self.source_preview.set_selection_enabled(True)
         source_panel.addWidget(self.source_preview, 1)
         previews.addLayout(source_panel, 1)
 
         target_panel = QVBoxLayout()
-        target_panel.addWidget(QLabel("ẢNH ĐÍCH — click điểm neo (góc trên-trái)"))
+        target_panel.addWidget(QLabel("ẢNH ĐÍCH — xem trước vùng ảnh sẽ được thay thế"))
         self.target_preview = ImagePreview()
         self.target_preview.set_content(target_path)
         self.target_preview.point_selected.connect(self._on_target_point_selected)
@@ -237,21 +237,26 @@ class TemplateImportDialog(QDialog):
         previews.addLayout(target_panel, 1)
         layout.addLayout(previews, 1)
 
-        self.instruction = QLabel(
-            "Bước 1: Kéo chọn RECT trên ảnh nguồn. "
-            "Bước 2: Click điểm neo trên ảnh đích (góc trên-trái của RECT)."
-        )
-        self.instruction.setWordWrap(True)
-        layout.addWidget(self.instruction)
-
         controls = QHBoxLayout()
-        self.search_button = QPushButton("Chọn SEARCH RECT trên ảnh nguồn")
+        self.source_rect_button = QPushButton("Chọn RECT ảnh nguồn")
+        self.source_rect_button.clicked.connect(self._start_source_selection)
+        controls.addWidget(self.source_rect_button)
+        self.anchor_button = QPushButton("Chọn điểm neo ảnh đích")
+        self.anchor_button.setEnabled(False)
+        self.anchor_button.clicked.connect(self._start_anchor_selection)
+        controls.addWidget(self.anchor_button)
+        self.search_button = QPushButton("Chọn SEARCH RECT (không bắt buộc)")
         self.search_button.setEnabled(False)
         self.search_button.clicked.connect(self._start_search_selection)
         controls.addWidget(self.search_button)
-        self.search_status = QLabel("SEARCH RECT nguồn: chưa chọn (có thể bỏ trống)")
-        controls.addWidget(self.search_status, 1)
+        controls.addStretch(1)
         layout.addLayout(controls)
+
+        self.search_status = QLabel("SEARCH RECT: chưa chọn (có thể bỏ trống)")
+        layout.addWidget(self.search_status)
+        self.instruction = QLabel("Nhấn 'Chọn RECT ảnh nguồn', sau đó chọn điểm neo trên ảnh đích.")
+        self.instruction.setWordWrap(True)
+        layout.addWidget(self.instruction)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
@@ -261,38 +266,50 @@ class TemplateImportDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
+    def _start_source_selection(self):
+        self._phase = "source"
+        self.target_preview.set_point_selection_enabled(False)
+        self.source_preview.set_selection_enabled(True)
+        self.source_preview.set_overlays(rect=self.source_rect, search_rect=self.search_rect)
+        self.instruction.setText("Kéo chuột trên ảnh nguồn để chọn RECT cần import.")
+
     def _on_source_selected(self, rect):
         if self._phase == "search":
             self.search_rect = rect
             self.source_preview.set_selection_enabled(False)
             self.source_preview.set_overlays(rect=self.source_rect, search_rect=rect)
             self.search_status.setText(
-                f"SEARCH RECT nguồn: {rect['left']},{rect['top']} → "
-                f"{rect['right']},{rect['bottom']}"
+                f"SEARCH RECT: {rect['left']},{rect['top']} → {rect['right']},{rect['bottom']}"
             )
-            self._phase = "target"
-            self.target_preview.set_point_selection_enabled(True)
-            self.instruction.setText(
-                "Đã chọn SEARCH RECT trên ảnh nguồn. "
-                "Bước 2/2: Click điểm neo trên ảnh đích để đặt RECT nguồn."
-            )
+            self._phase = None
+            self.instruction.setText("Đã chọn SEARCH RECT. Preview ảnh thay thế vẫn được giữ trên ảnh đích.")
             return
-
         if self._phase != "source":
             return
+
         self.source_rect = rect
+        self.target_rect = None
         self.source_preview.set_selection_enabled(False)
-        self.source_preview.set_overlays(rect=rect)
-        self.target_preview.set_point_selection_enabled(True)
+        self.source_preview.set_overlays(rect=rect, search_rect=self.search_rect)
+        self.target_preview.set_replacement_preview(None)
+        self.target_preview.set_overlays()
+        self.anchor_button.setEnabled(True)
         self.search_button.setEnabled(True)
         width = rect["right"] - rect["left"]
         height = rect["bottom"] - rect["top"]
-        self._phase = "target"
+        self._phase = None
         self.instruction.setText(
-            f"RECT nguồn: {width}×{height} px. "
-            "Click điểm neo trên ảnh đích. "
-            "Có thể chọn SEARCH RECT trên ảnh nguồn trước hoặc sau bước này."
+            f"Đã chọn RECT nguồn {width}×{height} px. "
+            "Nhấn 'Chọn điểm neo ảnh đích', sau đó click vào góc trên-trái."
         )
+
+    def _start_anchor_selection(self):
+        if self.source_rect is None:
+            return
+        self._phase = "anchor"
+        self.source_preview.set_selection_enabled(False)
+        self.target_preview.set_point_selection_enabled(True)
+        self.instruction.setText("Click một điểm trên ảnh đích. Điểm này là góc trên-trái của RECT thay thế.")
 
     def _on_target_point_selected(self, point):
         if self.source_rect is None:
@@ -305,18 +322,20 @@ class TemplateImportDialog(QDialog):
         if right > image_width or bottom > image_height:
             QMessageBox.warning(
                 self, "Vượt ngoài ảnh đích",
-                f"RECT nguồn có kích thước {width}×{height} px, "
-                "không vừa tại điểm đã chọn trên ảnh đích.",
+                f"RECT nguồn {width}×{height} px không vừa tại điểm đã chọn.",
             )
-            self.target_preview.set_point_selection_enabled(True)
+            self._start_anchor_selection()
             return
-        self.target_rect = {
-            "top": top, "left": left, "right": right, "bottom": bottom,
-        }
+
+        self.target_rect = {"top": top, "left": left, "right": right, "bottom": bottom}
+        self.target_preview.set_replacement_preview(
+            self.source_path, self.source_rect, self.target_rect
+        )
         self.target_preview.set_overlays(rect=self.target_rect)
+        self._phase = None
         self.instruction.setText(
-            f"Đã chọn điểm neo ({left}, {top}). "
-            f"RECT đích tự tính: {width}×{height} px. Nhấn Import để tiếp tục."
+            f"Preview vùng thay thế tại ({left}, {top}), kích thước {width}×{height} px. "
+            "Ảnh nguồn được hiển thị trực tiếp trên ảnh đích."
         )
 
     def _start_search_selection(self):
@@ -326,10 +345,7 @@ class TemplateImportDialog(QDialog):
         self.target_preview.set_point_selection_enabled(False)
         self.source_preview.set_selection_enabled(True)
         self.source_preview.set_overlays(rect=self.source_rect, search_rect=self.search_rect)
-        self.instruction.setText(
-            "Kéo chọn SEARCH RECT trên ảnh nguồn. Đây là vùng quét tìm template "
-            "và tọa độ được lưu theo ảnh nguồn."
-        )
+        self.instruction.setText("Kéo chọn SEARCH RECT trên ảnh nguồn.")
 
     def _accept_import(self):
         if not self.name_edit.text().strip():
@@ -338,7 +354,7 @@ class TemplateImportDialog(QDialog):
         if self.source_rect is None or self.target_rect is None:
             QMessageBox.warning(
                 self, "Chưa chọn đủ vùng",
-                "Hãy chọn RECT trên ảnh nguồn và vị trí đặt RECT trên ảnh đích.",
+                "Hãy chọn RECT ảnh nguồn và điểm neo ảnh đích.",
             )
             return
         self.accept()
