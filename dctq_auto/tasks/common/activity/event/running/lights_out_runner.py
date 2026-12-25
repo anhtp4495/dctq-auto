@@ -146,7 +146,7 @@ class LightsOutRunner:
                     board, coordinates = self._organize_board(observation["cells"])
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Trạng thái bàn cờ ban đầu:\\n{self._format_board(board)}"
+                        f"Trạng thái bàn cờ ban đầu:\n{self._format_board(board)}"
                     )
                     clicks = solve(board)
                 except (KeyError, ValueError) as exc:
@@ -164,13 +164,13 @@ class LightsOutRunner:
                     return False
 
                 click_index = 0
-                click_positions = [
-                    (row + 1, col + 1) for row, col in clicks
-                ]
+                click_positions = ", ".join(
+                    f"({row + 1};{col + 1})" for row, col in clicks
+                )
                 log(
                     f"[{account.display_name}] [Tranh đoạt lương lăng] "
                     f"Đã nhận diện bàn cờ {len(board)}x{len(board)}; "
-                    f"cần click {len(clicks)} ô: {click_positions}"
+                    f"cần click {len(clicks)} ô: [{click_positions}]"
                 )
                 context["state"] = "playing"
                 if not clicks:
@@ -190,13 +190,25 @@ class LightsOutRunner:
                     context["verify_cell"] = (row, col)
                     log(
                         f"[{account.display_name}] [Tranh đoạt lương lăng] "
-                        f"Click ô ({row + 1};{col + 1}) tại {point}. "
+                        f"Click ô ({row + 1};{col + 1}) tại {point}."
                     )
                     tap(device, point, account=account, log=log)
                     continue
 
                 if observation.get("cell_status") == expected_status:
-                    board[row][col] = _CELL_STATUS[expected_status]
+                    # Một lần click lật cả ô được chọn và bốn ô kề cạnh.
+                    for affected_row, affected_col in (
+                        (row, col),
+                        (row - 1, col),
+                        (row + 1, col),
+                        (row, col - 1),
+                        (row, col + 1),
+                    ):
+                        if (
+                            0 <= affected_row < len(board)
+                            and 0 <= affected_col < len(board[0])
+                        ):
+                            board[affected_row][affected_col] ^= 1
                     click_index += 1
                     expected_status = None
                     context.pop("verify_cell", None)
