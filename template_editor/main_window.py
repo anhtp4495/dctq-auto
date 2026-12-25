@@ -6,7 +6,8 @@ import json
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
@@ -338,6 +339,15 @@ class TemplateEditorWindow(QMainWindow):
         self._loading = False
         self._dirty = False
         self._selection_mode = None
+        self._undo_stack: list[str] = []
+        self._redo_stack: list[str] = []
+        self._history_current = None
+        self._saved_document_snapshot = None
+        self._history_limit = 100
+        self._history_timer = QTimer(self)
+        self._history_timer.setSingleShot(True)
+        self._history_timer.setInterval(450)
+        self._history_timer.timeout.connect(self._commit_history)
         self._build_ui()
         self._load_history()
 
@@ -371,6 +381,16 @@ class TemplateEditorWindow(QMainWindow):
         self.save_button.setObjectName("primaryButton")
         self.save_button.clicked.connect(self.save_file)
         actions.addWidget(self.save_button)
+        self.undo_button = QPushButton("↶")
+        self.undo_button.setFixedWidth(34)
+        self.undo_button.setToolTip("Undo (Ctrl+Z)")
+        self.undo_button.clicked.connect(self.undo)
+        actions.addWidget(self.undo_button)
+        self.redo_button = QPushButton("↷")
+        self.redo_button.setFixedWidth(34)
+        self.redo_button.setToolTip("Redo (Ctrl+Y / Ctrl+Shift+Z)")
+        self.redo_button.clicked.connect(self.redo)
+        actions.addWidget(self.redo_button)
         self.remove_file_button = QPushButton("Xóa file")
         self.remove_file_button.clicked.connect(self.remove_file)
         actions.addWidget(self.remove_file_button)
@@ -493,6 +513,12 @@ class TemplateEditorWindow(QMainWindow):
         splitter.setSizes([280, 700, 390])
         root.addWidget(splitter, 1)
         self.setCentralWidget(central)
+        self.undo_shortcut = QShortcut(QKeySequence.StandardKey.Undo, self)
+        self.undo_shortcut.activated.connect(self.undo)
+        self.redo_shortcut = QShortcut(QKeySequence.StandardKey.Redo, self)
+        self.redo_shortcut.activated.connect(self.redo)
+        self.redo_y_shortcut = QShortcut(QKeySequence("Ctrl+Y"), self)
+        self.redo_y_shortcut.activated.connect(self.redo)
 
         dark = QApplication.instance().property("theme_mode") == "dark"
         if dark:
@@ -559,6 +585,98 @@ class TemplateEditorWindow(QMainWindow):
         self.save_button.setEnabled(bool(self.template_path))
         self.remove_file_button.setEnabled(bool(self.template_path))
         self.export_templates_button.setEnabled(bool(self.document.get("screens")))
+        self._update_history_controls()
+
+    def _snapshot_document(self) -> str:
+        return json.dumps(self.document, ensure_ascii=False, sort_keys=True)
+
+    def _reset_history(self):
+        self._history_timer.stop()
+        snapshot = self._snapshot_document()
+        self._undo_stack.clear()
+        self._redo_stack.clear()
+        self._history_current = snapshot
+        self._saved_document_snapshot = snapshot
+        self._update_history_controls()
+
+    def _update_history_controls(self):
+        can_edit = bool(self.template_path)
+        self.undo_button.setEnabled(can_edit and bool(self._undo_stack))
+        self.redo_button.setEnabled(can_edit and bool(self._redo_stack))
+
+    def _commit_history(self):
+        if not self.template_path:
+            return
+        snapshot = self._snapshot_document()
+        if snapshot == self._history_current:
+            return
+        if self._history_current is not None:
+            self._undo_stack.append(self._history_current)
+            if len(self._undo_stack) > self._history_limit:
+                del self._undo_stack[0]
+        self._redo_stack.clear()
+        self._history_current = snapshot
+        self._dirty = snapshot != self._saved_document_snapshot
+        self._update_history_controls()
+
+    def _schedule_history_commit(self):
+        if self.template_path:
+            self._history_timer.start()
+
+    def _restore_history_snapshot(self, snapshot: str):
+        self._history_timer.stop()
+        self.document = json.loads(snapshot)
+        self._history_current = snapshot
+        self._dirty = snapshot != self._saved_document_snapshot
+        screen_name, template_name = self.current_screen, self.current_name
+        self._populate_tree()
+        selected = None
+        for i in range(self.tree.topLevelItemCount()):
+            parent = self.tree.topLevelItem(i)
+            data = parent.data(0, Qt.ItemDataRole.UserRole)
+            if data and data[1] == screen_name:
+                selected = parent
+                if template_name:
+                    for j in range(parent.childCount()):
+                        child = parent.child(j)
+                        child_data = child.data(0, Qt.ItemDataRole.UserRole)
+                        if child_data and child_data[2] == template_name:
+                            selected = child
+                            break
+                break
+        if selected is None and self.tree.topLevelItemCount():
+            selected = self.tree.topLevelItem(0)
+            if selected.childCount():
+                selected = selected.child(0)
+        if selected is not None:
+            self.tree.setCurrentItem(selected)
+        else:
+            self.current_screen = self.current_name = None
+            self.preview.set_content(None)
+            self._set_editor_enabled(False)
+        if self._dirty:
+            self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        else:
+            self.status_label.setText(f"Đã lưu {self.template_path.name}")
+        self._update_history_controls()
+
+    def undo(self):
+        self._history_timer.stop()
+        self._commit_history()
+        if not self._undo_stack:
+            return
+        self._redo_stack.append(self._history_current)
+        snapshot = self._undo_stack.pop()
+        self._restore_history_snapshot(snapshot)
+
+    def redo(self):
+        self._history_timer.stop()
+        self._commit_history()
+        if not self._redo_stack:
+            return
+        self._undo_stack.append(self._history_current)
+        snapshot = self._redo_stack.pop()
+        self._restore_history_snapshot(snapshot)
 
     def _load_history(self):
         paths = self.settings.value("recent_files", [], type=list)
@@ -658,6 +776,7 @@ class TemplateEditorWindow(QMainWindow):
         self.document = document
         self.current_screen = self.current_name = None
         self._dirty = False
+        self._reset_history()
         self._populate_tree()
         self._remember_file(self.template_path)
         self.status_label.setText(f"{self.template_path.name}  ·  {len(self.document['screens'])} screen")
@@ -794,6 +913,7 @@ class TemplateEditorWindow(QMainWindow):
         definition["match_method"] = self.method_combo.currentText()
         self._dirty = True
         self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        self._schedule_history_commit()
         screen = self.document["screens"][self.current_screen]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
         self.preview.set_content(image_path, definition["rect"], definition["search_rect"])
@@ -810,6 +930,8 @@ class TemplateEditorWindow(QMainWindow):
             QMessageBox.critical(self, "Không lưu được template", str(exc))
             return
         self._dirty = False
+        self._saved_document_snapshot = self._snapshot_document()
+        self._history_current = self._saved_document_snapshot
         self.status_label.setText(f"Đã lưu {self.template_path.name}")
         self.settings.setValue("last_file", str(self.template_path))
 
@@ -836,6 +958,7 @@ class TemplateEditorWindow(QMainWindow):
             source_image = str(image_path)
         self.document["screens"][name] = {"source_image": source_image, "templates": {}}
         self._dirty = True
+        self._commit_history()
         self._populate_tree()
         for index in range(self.tree.topLevelItemCount()):
             item = self.tree.topLevelItem(index)
@@ -865,6 +988,7 @@ class TemplateEditorWindow(QMainWindow):
             return False
         templates[name] = definition
         self._dirty = True
+        self._commit_history()
         self._populate_tree()
         for i in range(self.tree.topLevelItemCount()):
             parent = self.tree.topLevelItem(i)
@@ -983,6 +1107,7 @@ class TemplateEditorWindow(QMainWindow):
             return
         templates[name] = self._new_template_definition()
         self._dirty = True
+        self._commit_history()
         self._populate_tree()
         for i in range(self.tree.topLevelItemCount()):
             parent = self.tree.topLevelItem(i)
@@ -1008,6 +1133,7 @@ class TemplateEditorWindow(QMainWindow):
         del self.document["screens"][self.current_screen]["templates"][self.current_name]
         self.current_name = None
         self._dirty = True
+        self._commit_history()
         self._populate_tree()
         self._set_editor_enabled(False)
         self.preview.set_content(None)
@@ -1132,6 +1258,7 @@ class TemplateEditorWindow(QMainWindow):
         target_screen["source_image"] = source_image_value
         target_screen["templates"] = definitions
         self._dirty = True
+        self._commit_history()
         self._populate_tree()
         self.current_screen, self.current_name = target_name, None
         self._show_screen(target_name)
@@ -1172,6 +1299,7 @@ class TemplateEditorWindow(QMainWindow):
         self.document = {}
         self.current_screen = self.current_name = None
         self._dirty = False
+        self._reset_history()
         self.file_combo.blockSignals(True)
         self.file_combo.clear()
         for value in paths:
