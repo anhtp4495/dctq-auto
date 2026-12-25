@@ -19,6 +19,7 @@ from dctq_auto.config.constants import (
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import match, match_all, screen_bgr
 from dctq_auto.tasks.common.poller import BasePoller
+from dctq_auto.vision.template_matching import match_template
 from dctq_auto.vision.template_store import get_templates
 
 
@@ -116,6 +117,39 @@ class LightsOutPoller(BasePoller):
                 })
         return cells
 
+    def _cell_status(self, screen, context, size):
+        """Chỉ matching template lật trong ô vừa click để xác nhận thay đổi."""
+        template = self.templates.get(self.BOARD_TEMPLATES[size]["lat"])
+        if template is None or template.search_rect is None:
+            return None
+
+        row, col = context["verify_cell"]
+        top, left, right, bottom = map(int, template.search_rect)
+        cell_width = (right - left) / size
+        cell_height = (bottom - top) / size
+        cell_left = round(left + col * cell_width)
+        cell_right = round(left + (col + 1) * cell_width)
+        cell_top = round(top + row * cell_height)
+        cell_bottom = round(top + (row + 1) * cell_height)
+        region = screen[cell_top:cell_bottom, cell_left:cell_right]
+        if region.size == 0:
+            return None
+
+        found = match_template(
+            region,
+            template.image,
+            threshold=template.threshold,
+            method=template.method,
+            search_rect=(0, 0, region.shape[1], region.shape[0]),
+            grayscale=template.grayscale,
+        )
+        status = "lat" if found is not None else "up"
+        context["log"](
+            f"[{context['account'].display_name}] [Tranh đoạt lương lăng] "
+            f"Xác nhận ô ({row + 1};{col + 1}): {status}."
+        )
+        return status
+
     def check(self, context) -> dict | None:
         state = context["state"]
         if state not in self.states:
@@ -144,6 +178,10 @@ class LightsOutPoller(BasePoller):
             size = context.get("board_size")
             if size not in self.BOARD_TEMPLATES:
                 return {"cells": []}
+            if state == "playing" and context.get("verify_cell") is not None:
+                return {"cell_status": self._cell_status(screen, context, size)}
+            if state == "playing":
+                return {"cell_status": None}
             return {"cells": self._board(screen, context, size)}
 
         if state == "reward":
