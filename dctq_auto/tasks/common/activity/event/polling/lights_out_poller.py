@@ -12,6 +12,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_4X4,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_3X3,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
@@ -39,6 +40,7 @@ class LightsOutPoller(BasePoller):
         "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
         "bang_4x4": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_4X4,
         "bang_3x3": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BANG_3X3,
+        "da_hoan_thanh": _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
     }
     BOARD_TEMPLATES = {
         4: {
@@ -66,6 +68,7 @@ class LightsOutPoller(BasePoller):
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3,
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE,
             _TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT,
+            _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
             _TEMPLATE_CHUA_CHON_PHUC_LOI,
         )
         self.templates = get_templates(names)
@@ -247,7 +250,10 @@ class LightsOutPoller(BasePoller):
             }
 
         return {
-            "chua_chon_phuc_loi": self._match(
-                screen, _TEMPLATE_CHUA_CHON_PHUC_LOI, context
-            )
+            "da_hoan_thanh": self._match(
+                screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH, context
+            ),
+            "an_cho_trong_de_thoat": self._match(
+                screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT, context
+            ),
         }
