@@ -20,6 +20,7 @@ from dctq_auto.tasks.common.accounts import CURRENT_ACCOUNT, GameAccount, load_a
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
     _CURRENT_ACCOUNT_DISPLAY_NAME,
+    _STEP_CUA_HANG_THAN_BI,
     _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
@@ -174,7 +175,10 @@ def create_common_tasks(steps):
             _STEP_QUAN_DOAN_DONG_GOP_KNB,
             _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
         }),
-        ("Cửa hàng", "shop", {_STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH}),
+        ("Cửa hàng", "shop", {
+            _STEP_CUA_HANG_THAN_BI,
+            _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
+        }),
         ("Chiến tranh - Giao tranh", "raid_battle", {_STEP_QUAN_SU_GIAO_TRANH}),
         ("Chiến tranh - Tranh bá", "ranked_battle", {_STEP_QUAN_SU_TRANH_BA}),
         ("Quốc chiến", "state_war", {_STEP_CHIEN_TRANH_QUOC_CHIEN}),
