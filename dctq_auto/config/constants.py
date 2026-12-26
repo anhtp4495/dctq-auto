@@ -267,9 +267,12 @@ _STEP_QUAN_DOAN_NHAN_THUONG_BOSS = "quan_doan_nhan_thuong_boss"
 _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN = "quan_doan_anh_hung_liet_truyen"
 
 # Step cửa hàng
+_STEP_CUA_HANG_THAN_BI = "cua_hang_than_bi"
 _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH = "cua_hang_danh_vong_mua_que_lanh"
 
 # Template dùng trong màn hình Cửa hàng.
+_TEMPLATE_CUA_HANG_HE_THONG_CHUA_CHON = "cua_hang.he_thong.than_bi/cua_hang_he_thong_chua_chon"
+_TEMPLATE_CUA_HANG_TIEM_THAN_BI_CHUA_CHON = "cua_hang.he_thong.than_bi/tiem_than_bi_chua_chon"
 _TEMPLATE_MAIN_CUA_HANG = "main/cua_hang"
 _TEMPLATE_CUA_HANG_THUONG_THANH = "cua_hang/thuong_thanh"
 _TEMPLATE_CUA_HANG_DONG_MAN_HINH = "cua_hang/dong_man_hinh_cua_hang"
