@@ -57,7 +57,7 @@ class MysticShopRunner:
 
             context["state"] = "done"
 
-        self.poller.finish(context, "success", "Đã mở Tiệm thần bí")
+        self.poller.finish(context, "skipped", "Chỉ điều hướng; chưa cấu hình mua vật phẩm")
         log(
             f"[{account.display_name}] Đã xác nhận tab [Tiệm thần bí]. "
             "Chưa thực hiện mua vật phẩm vì chưa có danh sách/quy tắc mua."
