@@ -6458,6 +6458,135 @@
           "match_method": "TM_CCOEFF_NORMED"
         }
       }
+    },
+    "cua_hang.he_thong.than_bi": {
+      "source_image": "resources/screens/cua_hang/shop_than_bi.png",
+      "templates": {
+        "cua_hang_he_thong_chua_chon": {
+          "description": "",
+          "rect": {
+            "top": 94,
+            "left": 364,
+            "right": 606,
+            "bottom": 194
+          },
+          "search_rect": {
+            "top": 101,
+            "left": 2,
+            "right": 300,
+            "bottom": 868
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "top": 532,
+            "left": 20,
+            "right": 262,
+            "bottom": 632
+          }
+        },
+        "tiem_than_bi_chua_chon": {
+          "description": "",
+          "rect": {
+            "top": 198,
+            "left": 364,
+            "right": 592,
+            "bottom": 267
+          },
+          "search_rect": {
+            "top": 1,
+            "left": 17,
+            "right": 276,
+            "bottom": 1021
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "top": 531,
+            "left": 284,
+            "right": 512,
+            "bottom": 600
+          }
+        },
+        "sach_hoang_de_noi_kinh": {
+          "description": "",
+          "rect": {
+            "top": 359,
+            "left": 2,
+            "right": 356,
+            "bottom": 714
+          },
+          "search_rect": {
+            "top": 217,
+            "left": 317,
+            "right": 1886,
+            "bottom": 934
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "top": 14,
+            "left": 412,
+            "right": 766,
+            "bottom": 369
+          }
+        },
+        "tui_bao_chau": {
+          "description": "",
+          "rect": {
+            "top": 2,
+            "left": 2,
+            "right": 360,
+            "bottom": 355
+          },
+          "search_rect": {
+            "top": 234,
+            "left": 310,
+            "right": 1883,
+            "bottom": 931
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "top": 12,
+            "left": 24,
+            "right": 382,
+            "bottom": 365
+          }
+        },
+        "cua_hang_tuong_hon": {
+          "description": "",
+          "rect": {
+            "top": 2,
+            "left": 364,
+            "right": 614,
+            "bottom": 90
+          },
+          "search_rect": {
+            "top": 60,
+            "left": 317,
+            "right": 1204,
+            "bottom": 252
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED",
+          "source_rect": {
+            "top": 398,
+            "left": 26,
+            "right": 276,
+            "bottom": 486
+          }
+        }
+      }
+    },
+    "cua_hang.he_thong.than_bi_": {
+      "source_image": "resources/screens/cua_hang/shop_than_bi_.png",
+      "templates": {}
     }
   }
 }
