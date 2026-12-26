@@ -62,4 +62,4 @@ class MysticShopRunner:
             f"[{account.display_name}] Đã xác nhận tab [Tiệm thần bí]. "
             "Chưa thực hiện mua vật phẩm vì chưa có danh sách/quy tắc mua."
         )
-        return True
+        return False
