@@ -14,11 +14,10 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Callable
 
 import cv2
 import numpy as np
-from adbutils import adb
+from adbutils import adb, adb_path
 
 
 def capture_current(device) -> tuple[np.ndarray, int]:
@@ -28,10 +27,10 @@ def capture_current(device) -> tuple[np.ndarray, int]:
     return screen, 0
 
 
-def capture_pipe(serial: str, adb_path: str) -> tuple[np.ndarray, int]:
+def capture_pipe(serial: str, executable: str) -> tuple[np.ndarray, int]:
     """Luồng pipe: adb exec-out screencap -p -> bytes -> OpenCV BGR."""
     result = subprocess.run(
-        [adb_path, "-s", serial, "exec-out", "screencap", "-p"],
+        [executable, "-s", serial, "exec-out", "screencap", "-p"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         check=False,
@@ -49,40 +48,6 @@ def capture_pipe(serial: str, adb_path: str) -> tuple[np.ndarray, int]:
 
 def percentile(values: list[float], percent: float) -> float:
     return float(np.percentile(values, percent))
-
-
-def benchmark(
-    name: str,
-    capture: Callable[[], tuple[np.ndarray, int]],
-    iterations: int,
-    warmup: int,
-) -> dict:
-    for _ in range(warmup):
-        capture()
-
-    durations: list[float] = []
-    byte_sizes: list[int] = []
-    image_shape = None
-
-    for _ in range(iterations):
-        started = time.perf_counter()
-        screen, byte_size = capture()
-        durations.append((time.perf_counter() - started) * 1000)
-        image_shape = screen.shape
-        if byte_size:
-            byte_sizes.append(byte_size)
-
-    return {
-        "name": name,
-        "iterations": iterations,
-        "mean_ms": statistics.mean(durations),
-        "median_ms": statistics.median(durations),
-        "p95_ms": percentile(durations, 95),
-        "min_ms": min(durations),
-        "max_ms": max(durations),
-        "image_shape": image_shape,
-        "mean_png_bytes": statistics.mean(byte_sizes) if byte_sizes else None,
-    }
 
 
 def print_result(result: dict) -> None:
@@ -103,7 +68,11 @@ def main() -> int:
     parser.add_argument("--serial", default="emulator-5554", help="ADB serial của emulator.")
     parser.add_argument("--iterations", type=int, default=50, help="Số lần đo mỗi phương pháp.")
     parser.add_argument("--warmup", type=int, default=5, help="Số lần chạy làm nóng, không tính kết quả.")
-    parser.add_argument("--adb", default="adb", help="Đường dẫn adb executable (mặc định: adb trong PATH).")
+    parser.add_argument(
+        "--adb",
+        default=None,
+        help="Đường dẫn adb executable. Mặc định tự lấy đúng ADB mà adbutils đang sử dụng.",
+    )
     parser.add_argument("--json", dest="json_path", help="Tùy chọn: lưu kết quả JSON vào file.")
     args = parser.parse_args()
 
@@ -111,24 +80,26 @@ def main() -> int:
         parser.error("--iterations phải >= 1 và --warmup phải >= 0.")
 
     try:
+        # adbutils có thể dùng adb.exe đóng gói sẵn, dù adb.exe không nằm trong PATH.
+        executable = str(Path(args.adb or adb_path()).resolve())
         device = adb.device(serial=args.serial)
         device.get_state()
 
         methods = [
             ("Hiện tại: device.screenshot() + RGB->BGR", lambda: capture_current(device)),
-            ("Pipe: adb exec-out screencap -p + imdecode", lambda: capture_pipe(args.serial, args.adb)),
+            ("Pipe: adb exec-out screencap -p + imdecode", lambda: capture_pipe(args.serial, executable)),
         ]
 
-        # Chạy luân phiên thứ tự để giảm sai lệch do nhiệt độ/tải emulator.
-        results: dict[str, dict] = {}
         durations: dict[str, list[float]] = {name: [] for name, _ in methods}
         byte_sizes: dict[str, list[int]] = {name: [] for name, _ in methods}
         shapes: dict[str, tuple | None] = {name: None for name, _ in methods}
 
+        # Làm nóng cả hai phương pháp trước khi bắt đầu đo.
         for _ in range(args.warmup):
             for _, capture in methods:
                 capture()
 
+        # Chạy luân phiên thứ tự để giảm sai lệch do tải emulator.
         for index in range(args.iterations):
             ordered = methods if index % 2 == 0 else list(reversed(methods))
             for name, capture in ordered:
@@ -139,6 +110,7 @@ def main() -> int:
                 if byte_size:
                     byte_sizes[name].append(byte_size)
 
+        results: dict[str, dict] = {}
         for name, _ in methods:
             values = durations[name]
             results[name] = {
@@ -154,6 +126,7 @@ def main() -> int:
             }
 
         print(f"Benchmark screenshot | serial={args.serial} | iterations={args.iterations} | warmup={args.warmup}")
+        print(f"ADB executable: {executable}")
         for name, _ in methods:
             print_result(results[name])
 
@@ -174,6 +147,7 @@ def main() -> int:
                 json.dumps(
                     {
                         "serial": args.serial,
+                        "adb_executable": executable,
                         "iterations": args.iterations,
                         "warmup": args.warmup,
                         "results": results,
