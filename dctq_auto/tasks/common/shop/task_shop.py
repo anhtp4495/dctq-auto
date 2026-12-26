@@ -2,16 +2,21 @@
 
 from dctq_auto.tasks.common.shop import task_close_shop, task_open_shop
 from dctq_auto.tasks.common.shop.shop_war import task_shop_war
+from dctq_auto.tasks.common.shop_new.shop_mystic import task_shop_mystic
 
 
 _SHOP_TASKS = (
+    (task_shop_mystic, "Cửa hàng thần bí"),
     (task_shop_war, "Shop Chiến Tranh"),
 )
 
 
 def pre_shop(steps, log) -> bool:
     """Kiểm tra trước khi mở Cửa hàng xem có step nào đã triển khai được chọn không."""
-    return task_shop_war.pre_shop_war(steps, log)
+    return (
+        task_shop_mystic.pre_shop_mystic(steps, log)
+        or task_shop_war.pre_shop_war(steps, log)
+    )
 
 
 def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
