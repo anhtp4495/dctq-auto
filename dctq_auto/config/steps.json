@@ -75,6 +75,11 @@
     "priority": 10110
   },
   {
+    "id": "cua_hang_than_bi",
+    "display_name": "Cửa hàng thần bí",
+    "priority": 10251
+  },
+  {
     "id": "cua_hang_danh_vong_mua_que_lanh",
     "display_name": "Cửa hàng Danh Vọng - Mua quẻ lành",
     "priority": 10301
