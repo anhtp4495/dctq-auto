@@ -31,6 +31,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
         "log": log,
         "label": "Cửa hàng thần bí",
     }
+    poller.start(context)
     runner.run(context)
     # Chưa xóa step: mới điều hướng tới cửa hàng, chưa có thao tác mua hoàn tất.
     return steps
