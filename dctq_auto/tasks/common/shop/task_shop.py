@@ -11,18 +11,23 @@ _SHOP_TASKS = (
 )
 
 
+def _get_selected_shop_tasks(steps, log):
+    return [
+        (task, task_name)
+        for task, task_name, predicate in _SHOP_TASKS
+        if predicate(steps, log)
+    ]
+
+
 def pre_shop(steps, log) -> bool:
     """Kiểm tra các shop con có step đã triển khai được chọn không."""
-    selected = [
-        predicate(steps, log)
-        for _, _, predicate in _SHOP_TASKS
-    ]
-    return any(selected)
+    return bool(_get_selected_shop_tasks(steps, log))
 
 
 def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
     """Mở shop, chạy đúng các shop con được chọn, sau đó đóng giao diện."""
-    if not pre_shop(steps, log):
+    selected_tasks = _get_selected_shop_tasks(steps, log)
+    if not selected_tasks:
         return steps
 
     shop_opened = False
@@ -34,9 +39,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             return steps
         shop_opened = True
 
-        for task, task_name, predicate in _SHOP_TASKS:
-            if not predicate(steps, lambda message: None):
-                continue
+        for task, task_name in selected_tasks:
             try:
                 steps = task.run(
                     worker, account, steps, device, ocr_client, log, screenshot=None
