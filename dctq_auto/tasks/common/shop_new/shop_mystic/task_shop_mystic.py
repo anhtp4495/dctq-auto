@@ -1,6 +1,7 @@
 """Điều phối task Cửa hàng thần bí theo mô hình polling/running."""
 
 from dctq_auto.config.constants import _STEP_CUA_HANG_THAN_BI
+from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.shop_new.shop_mystic.polling.mystic_shop_poller import (
     MysticShopPoller,
 )
@@ -24,12 +25,14 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
 
     poller = MysticShopPoller()
     runner = MysticShopRunner(poller)
+    process_ids = getattr(worker, "_current_process_ids", None) or {}
     context = {
         "worker": worker,
         "account": account,
         "device": device,
         "log": log,
-        "label": "Cửa hàng thần bí",
+        "label": get_clone_step_registry().get_label(_STEP_CUA_HANG_THAN_BI),
+        "process_id": process_ids.get(_STEP_CUA_HANG_THAN_BI),
     }
     poller.start(context)
     runner.run(context)
