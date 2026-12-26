@@ -6,21 +6,22 @@ from dctq_auto.tasks.common.shop_new.shop_mystic import task_shop_mystic
 
 
 _SHOP_TASKS = (
-    (task_shop_mystic, "Cửa hàng thần bí"),
-    (task_shop_war, "Shop Chiến Tranh"),
+    (task_shop_mystic, "Cửa hàng thần bí", task_shop_mystic.pre_shop_mystic),
+    (task_shop_war, "Shop Chiến Tranh", task_shop_war.pre_shop_war),
 )
 
 
 def pre_shop(steps, log) -> bool:
-    """Kiểm tra trước khi mở Cửa hàng xem có step nào đã triển khai được chọn không."""
-    return (
-        task_shop_mystic.pre_shop_mystic(steps, log)
-        or task_shop_war.pre_shop_war(steps, log)
-    )
+    """Kiểm tra các shop con có step đã triển khai được chọn không."""
+    selected = [
+        predicate(steps, log)
+        for _, _, predicate in _SHOP_TASKS
+    ]
+    return any(selected)
 
 
 def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
-    """Mở shop, lần lượt chạy danh sách task con, sau đó đóng giao diện shop."""
+    """Mở shop, chạy đúng các shop con được chọn, sau đó đóng giao diện."""
     if not pre_shop(steps, log):
         return steps
 
@@ -33,7 +34,9 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
             return steps
         shop_opened = True
 
-        for task, task_name in _SHOP_TASKS:
+        for task, task_name, predicate in _SHOP_TASKS:
+            if not predicate(steps, lambda message: None):
+                continue
             try:
                 steps = task.run(
                     worker, account, steps, device, ocr_client, log, screenshot=None
