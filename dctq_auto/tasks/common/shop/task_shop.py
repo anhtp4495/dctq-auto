@@ -1,22 +1,21 @@
 """Điều phối các tác vụ thuộc màn hình [Cửa hàng]."""
 
+from dctq_auto.config.constants import (
+    _STEP_CUA_HANG_THAN_BI,
+    _STEP_CUA_HANG_THAN_BINH,
+)
 from dctq_auto.tasks.common.shop import task_close_shop, task_open_shop
 from dctq_auto.tasks.common.shop.shop_war import task_shop_war
 from dctq_auto.tasks.common.shop_new import task_shop
 
 
-_SHOP_TASKS = (
-    (task_shop, "Cửa hàng mới", task_shop.pre_shop),
-    (task_shop_war, "Shop Chiến Tranh", task_shop_war.pre_shop_war),
-)
-
-
 def _get_selected_shop_tasks(steps, log):
-    return [
-        (task, task_name)
-        for task, task_name, predicate in _SHOP_TASKS
-        if predicate(steps, log)
-    ]
+    selected = []
+    if any(step in steps for step in (_STEP_CUA_HANG_THAN_BI, _STEP_CUA_HANG_THAN_BINH)):
+        selected.append((task_shop, "Cửa hàng mới"))
+    if task_shop_war.pre_shop_war(steps, log):
+        selected.append((task_shop_war, "Shop Chiến Tranh"))
+    return selected
 
 
 def pre_shop(steps, log) -> bool:
