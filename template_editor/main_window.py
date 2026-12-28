@@ -1009,6 +1009,8 @@ class TemplateEditorWindow(QMainWindow):
                 screen_item.setExpanded(True)
 
     def _on_tree_selection(self):
+        if not self.template_path or not isinstance(self.document.get("screens"), dict):
+            return
         item = self.tree.currentItem()
         if item is None:
             return
@@ -1666,12 +1668,14 @@ class TemplateEditorWindow(QMainWindow):
             return
 
         self._history_timer.stop()
+        self.tree.blockSignals(True)
+        self.tree.clear()
+        self.tree.blockSignals(False)
         self.template_path = None
-        self.document = {}
+        self.document = {"screens": {}}
         self.current_screen = self.current_name = None
         self._dirty = False
         self._reset_history()
-        self.tree.clear()
         self.preview.set_content(None)
         self.image_path_label.setText("Source image: —")
         self.current_file_label.setText("Chưa mở template")
