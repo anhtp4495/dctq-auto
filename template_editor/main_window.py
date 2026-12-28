@@ -315,6 +315,10 @@ class DerivedScreenExportDialog(QDialog):
         layout.addWidget(QLabel("Chọn các template cần đưa sang screen phụ:"))
         self.template_list = QListWidget()
         layout.addWidget(self.template_list, 1)
+        self.template_warning_label = QLabel()
+        self.template_warning_label.setWordWrap(True)
+        self.template_warning_label.setStyleSheet("color: #c08020;")
+        layout.addWidget(self.template_warning_label)
         self.parent_combo.currentTextChanged.connect(
             lambda _name: self._populate_templates(self.screen_name_edit.text())
         )
@@ -372,9 +376,18 @@ class DerivedScreenExportDialog(QDialog):
 
     def _populate_templates(self, screen_name):
         self.template_list.clear()
-        target_screen = self.target_screens.get(screen_name, {})
+        target_screen = self.target_screens.get(screen_name.strip(), {})
         existing_names = set(target_screen.get("templates", {}))
         source_screen = self.screens.get(self.parent_combo.currentText(), {})
+        source_names = set(source_screen.get("templates", {}))
+        absent_names = sorted(existing_names - source_names)
+        if absent_names:
+            self.template_warning_label.setText(
+                "Cảnh báo: Screen đích có các template không tồn tại trong screen nguồn: "
+                + ", ".join(absent_names)
+            )
+        else:
+            self.template_warning_label.clear()
         for name in source_screen.get("templates", {}):
             item = QListWidgetItem(name)
             item.setData(Qt.ItemDataRole.UserRole, name)
@@ -2172,27 +2185,6 @@ class TemplateEditorWindow(QMainWindow):
                     raise ValueError(f"File JSON đích không có cấu trúc screens hợp lệ: {output_path}")
             else:
                 target_document = {"screens": {}}
-            existing_target_screen = target_document["screens"].get(screen_name)
-            if existing_target_screen is not None:
-                existing_names = set(existing_target_screen.get("templates", {}))
-                source_names = set(parent_screen.get("templates", {}))
-                missing_names = sorted(existing_names - source_names)
-                if missing_names:
-                    answer = QMessageBox.question(
-                        self,
-                        "Template chưa có trong screen đích",
-                        "Các template sau đang có trong screen đích nhưng không tồn tại "
-                        "trong screen nguồn:\n\n"
-                        + "\n".join(missing_names)
-                        + "\n\nNếu tiếp tục, screen đích sẽ được tạo lại từ các template "
-                        "được chọn ở screen nguồn; các template trên sẽ không còn trong screen đích.\n\n"
-                        "Tiếp tục?",
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-                        QMessageBox.StandardButton.Cancel,
-                    )
-                    if answer != QMessageBox.StandardButton.Yes:
-                        return
-
             image_value, image_path, crop_items, placements = self._write_derived_image(
                 parent_screen, source_templates, screen_name, self.template_path
             )
