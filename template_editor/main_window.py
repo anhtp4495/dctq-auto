@@ -200,17 +200,19 @@ class TemplateExportDialog(QDialog):
 
 
 class TemplateImportDialog(QDialog):
-    """Choose a source RECT and an anchor point on the destination image."""
+    """Import an image region with editable coordinates on both previews."""
 
     def __init__(self, source_path: Path, target_path: Path, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Import Template")
-        self.resize(1180, 760)
+        self.resize(1220, 820)
         self.source_path = source_path
         self.source_rect = None
         self.target_rect = None
         self.search_rect = None
+        self.anchor = {"x": -1, "y": -1}
         self._phase = None
+        self._updating = False
 
         layout = QVBoxLayout(self)
         name_row = QHBoxLayout()
@@ -222,7 +224,7 @@ class TemplateImportDialog(QDialog):
 
         previews = QHBoxLayout()
         source_panel = QVBoxLayout()
-        source_panel.addWidget(QLabel("ẢNH NGUỒN"))
+        source_panel.addWidget(QLabel("ẢNH NGUỒN — SOURCE_RECT"))
         self.source_preview = ImagePreview()
         self.source_preview.set_content(source_path)
         self.source_preview.region_selected.connect(self._on_source_selected)
@@ -230,32 +232,66 @@ class TemplateImportDialog(QDialog):
         previews.addLayout(source_panel, 1)
 
         target_panel = QVBoxLayout()
-        target_panel.addWidget(QLabel("ẢNH ĐÍCH — xem trước vùng ảnh sẽ được thay thế"))
+        target_panel.addWidget(QLabel("ẢNH ĐÍCH — RECT / SEARCH_RECT / ANCHOR"))
         self.target_preview = ImagePreview()
         self.target_preview.set_content(target_path)
-        self.target_preview.point_selected.connect(self._on_target_point_selected)
+        self.target_preview.region_selected.connect(self._on_target_selected)
+        self.target_preview.point_selected.connect(self._on_anchor_selected)
         target_panel.addWidget(self.target_preview, 1)
         previews.addLayout(target_panel, 1)
         layout.addLayout(previews, 1)
 
         controls = QHBoxLayout()
-        self.source_rect_button = QPushButton("Chọn RECT ảnh nguồn")
-        self.source_rect_button.clicked.connect(self._start_source_selection)
-        controls.addWidget(self.source_rect_button)
-        self.anchor_button = QPushButton("Chọn điểm neo ảnh đích")
-        self.anchor_button.setEnabled(False)
-        self.anchor_button.clicked.connect(self._start_anchor_selection)
-        controls.addWidget(self.anchor_button)
-        self.search_button = QPushButton("Chọn SEARCH RECT (không bắt buộc)")
-        self.search_button.setEnabled(False)
-        self.search_button.clicked.connect(self._start_search_selection)
-        controls.addWidget(self.search_button)
-        controls.addStretch(1)
+        self.source_pick_button = QPushButton("⌖ Chọn SOURCE_RECT")
+        self.source_pick_button.clicked.connect(self._start_source_selection)
+        controls.addWidget(self.source_pick_button)
+        self.rect_pick_button = QPushButton("⌖ Chọn RECT")
+        self.rect_pick_button.clicked.connect(self._start_rect_selection)
+        controls.addWidget(self.rect_pick_button)
+        self.search_pick_button = QPushButton("⌖ Chọn SEARCH_RECT")
+        self.search_pick_button.clicked.connect(self._start_search_selection)
+        controls.addWidget(self.search_pick_button)
+        self.anchor_pick_button = QPushButton("⌖ Chọn ANCHOR")
+        self.anchor_pick_button.clicked.connect(self._start_anchor_selection)
+        controls.addWidget(self.anchor_pick_button)
         layout.addLayout(controls)
 
-        self.search_status = QLabel("SEARCH RECT: chưa chọn (có thể bỏ trống)")
-        layout.addWidget(self.search_status)
-        self.instruction = QLabel("Nhấn 'Chọn RECT ảnh nguồn', sau đó chọn điểm neo trên ảnh đích.")
+        self.fields = {}
+        for field_name in ("source_rect", "rect", "search_rect"):
+            group = QGroupBox(field_name.upper())
+            row = QHBoxLayout(group)
+            self.fields[field_name] = {}
+            for key in RECT_KEYS:
+                column = QVBoxLayout()
+                column.addWidget(QLabel(key.capitalize()))
+                spin = QSpinBox()
+                spin.setRange(-1, 100000)
+                spin.setKeyboardTracking(False)
+                spin.valueChanged.connect(self._coordinates_changed)
+                self.fields[field_name][key] = spin
+                column.addWidget(spin)
+                row.addLayout(column, 1)
+            layout.addWidget(group)
+
+        anchor_group = QGroupBox("ANCHOR (tọa độ trên ảnh đích)")
+        anchor_row = QHBoxLayout(anchor_group)
+        self.anchor_fields = {}
+        for key in ("x", "y"):
+            column = QVBoxLayout()
+            column.addWidget(QLabel(key.upper()))
+            spin = QSpinBox()
+            spin.setRange(-1, 100000)
+            spin.setKeyboardTracking(False)
+            spin.valueChanged.connect(self._coordinates_changed)
+            self.anchor_fields[key] = spin
+            column.addWidget(spin)
+            anchor_row.addLayout(column, 1)
+        layout.addWidget(anchor_group)
+
+        self.instruction = QLabel(
+            "Chọn SOURCE_RECT trên ảnh nguồn, sau đó chọn RECT và SEARCH_RECT trên ảnh đích. "
+            "Có thể nhập tọa độ trực tiếp."
+        )
         self.instruction.setWordWrap(True)
         layout.addWidget(self.instruction)
 
@@ -267,222 +303,124 @@ class TemplateImportDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
+    @staticmethod
+    def _empty_rect():
+        return {"top": -1, "left": -1, "right": -1, "bottom": -1}
+
+    def _read_rect(self, name):
+        return {key: self.fields[name][key].value() for key in RECT_KEYS}
+
+    def _set_rect(self, name, rect):
+        self._updating = True
+        for key in RECT_KEYS:
+            self.fields[name][key].setValue(int(rect[key]))
+        self._updating = False
+        self._coordinates_changed()
+
+    def _set_anchor(self, point):
+        self._updating = True
+        self.anchor_fields["x"].setValue(int(point["x"]))
+        self.anchor_fields["y"].setValue(int(point["y"]))
+        self._updating = False
+        self._coordinates_changed()
+
+    def _coordinates_changed(self, *_):
+        if self._updating:
+            return
+        self.source_rect = self._read_rect("source_rect")
+        self.target_rect = self._read_rect("rect")
+        self.search_rect = self._read_rect("search_rect")
+        self.anchor = {key: self.anchor_fields[key].value() for key in ("x", "y")}
+        self.source_preview.set_overlays(rect=self.source_rect)
+        self.target_preview.set_overlays(
+            rect=self.target_rect, search_rect=self.search_rect
+        )
+        if self._valid_rect(self.source_rect) and self._valid_rect(self.target_rect):
+            self.target_preview.set_replacement_preview(
+                self.source_path, self.source_rect, self.target_rect
+            )
+        else:
+            self.target_preview.set_replacement_preview(None)
+
+    @staticmethod
+    def _valid_rect(rect):
+        try:
+            return (
+                all(int(rect[key]) >= 0 for key in RECT_KEYS)
+                and int(rect["right"]) > int(rect["left"])
+                and int(rect["bottom"]) > int(rect["top"])
+            )
+        except (KeyError, TypeError, ValueError):
+            return False
+
     def _start_source_selection(self):
         self._phase = "source"
+        self.target_preview.set_selection_enabled(False)
         self.target_preview.set_point_selection_enabled(False)
+        self.source_preview.set_point_selection_enabled(False)
         self.source_preview.set_selection_enabled(True)
-        self.source_preview.set_overlays(rect=self.source_rect, search_rect=self.search_rect)
-        self.instruction.setText("Kéo chuột trên ảnh nguồn để chọn RECT cần import.")
+        self.instruction.setText("Kéo chọn SOURCE_RECT trên ảnh nguồn.")
 
-    def _on_source_selected(self, rect):
-        if self._phase == "search":
-            self.search_rect = rect
-            self.source_preview.set_selection_enabled(False)
-            self.source_preview.set_overlays(rect=self.source_rect, search_rect=rect)
-            self.search_status.setText(
-                f"SEARCH RECT: {rect['left']},{rect['top']} → {rect['right']},{rect['bottom']}"
-            )
-            self._phase = None
-            self.instruction.setText("Đã chọn SEARCH RECT. Preview ảnh thay thế vẫn được giữ trên ảnh đích.")
-            return
-        if self._phase != "source":
-            return
-
-        self.source_rect = rect
-        self.target_rect = None
+    def _start_rect_selection(self):
+        self._phase = "rect"
         self.source_preview.set_selection_enabled(False)
-        self.source_preview.set_overlays(rect=rect, search_rect=self.search_rect)
-        self.target_preview.set_replacement_preview(None)
-        self.target_preview.set_overlays()
-        self.anchor_button.setEnabled(True)
-        self.search_button.setEnabled(True)
-        width = rect["right"] - rect["left"]
-        height = rect["bottom"] - rect["top"]
-        self._phase = None
-        self.instruction.setText(
-            f"Đã chọn RECT nguồn {width}×{height} px. "
-            "Nhấn 'Chọn điểm neo ảnh đích', sau đó click vào góc trên-trái."
-        )
-
-    def _start_anchor_selection(self):
-        if self.source_rect is None:
-            return
-        self._phase = "anchor"
-        self.source_preview.set_selection_enabled(False)
-        self.target_preview.set_point_selection_enabled(True)
-        self.instruction.setText("Click một điểm trên ảnh đích. Điểm này là góc trên-trái của RECT thay thế.")
-
-    def _on_target_point_selected(self, point):
-        if self.source_rect is None:
-            return
-        width = self.source_rect["right"] - self.source_rect["left"]
-        height = self.source_rect["bottom"] - self.source_rect["top"]
-        image_width, image_height = self.target_preview.image_size()
-        left, top = point["x"], point["y"]
-        right, bottom = left + width, top + height
-        if right > image_width or bottom > image_height:
-            QMessageBox.warning(
-                self, "Vượt ngoài ảnh đích",
-                f"RECT nguồn {width}×{height} px không vừa tại điểm đã chọn.",
-            )
-            self._start_anchor_selection()
-            return
-
-        self.target_rect = {"top": top, "left": left, "right": right, "bottom": bottom}
-        self.target_preview.set_replacement_preview(
-            self.source_path, self.source_rect, self.target_rect
-        )
-        self.target_preview.set_overlays(rect=self.target_rect)
-        self._phase = None
-        self.instruction.setText(
-            f"Preview vùng thay thế tại ({left}, {top}), kích thước {width}×{height} px. "
-            "Ảnh nguồn được hiển thị trực tiếp trên ảnh đích."
-        )
+        self.target_preview.set_point_selection_enabled(False)
+        self.target_preview.set_selection_enabled(True)
+        self.instruction.setText("Kéo chọn RECT trên ảnh đích.")
 
     def _start_search_selection(self):
-        if self.source_rect is None:
-            return
         self._phase = "search"
+        self.source_preview.set_selection_enabled(False)
         self.target_preview.set_point_selection_enabled(False)
-        self.source_preview.set_selection_enabled(True)
-        self.source_preview.set_overlays(rect=self.source_rect, search_rect=self.search_rect)
-        self.instruction.setText("Kéo chọn SEARCH RECT trên ảnh nguồn.")
+        self.target_preview.set_selection_enabled(True)
+        self.instruction.setText("Kéo chọn SEARCH_RECT trên ảnh đích.")
+
+    def _start_anchor_selection(self):
+        self._phase = "anchor"
+        self.source_preview.set_selection_enabled(False)
+        self.target_preview.set_selection_enabled(False)
+        self.target_preview.set_point_selection_enabled(True)
+        self.instruction.setText("Click lên ảnh đích để đặt ANCHOR (x, y).")
+
+    def _on_source_selected(self, rect):
+        if self._phase != "source":
+            return
+        self._phase = None
+        self.source_preview.set_selection_enabled(False)
+        self._set_rect("source_rect", rect)
+        self.instruction.setText("Đã cập nhật SOURCE_RECT.")
+
+    def _on_target_selected(self, rect):
+        if self._phase not in ("rect", "search"):
+            return
+        phase, self._phase = self._phase, None
+        self.target_preview.set_selection_enabled(False)
+        field_name = "rect" if phase == "rect" else "search_rect"
+        self._set_rect(field_name, rect)
+        self.instruction.setText(f"Đã cập nhật {field_name.upper()}.")
+
+    def _on_anchor_selected(self, point):
+        if self._phase != "anchor":
+            return
+        self._phase = None
+        self._set_anchor(point)
+        self.target_preview.set_point_selection_enabled(False)
+        self.instruction.setText(f"ANCHOR: ({point['x']}, {point['y']}).")
 
     def _accept_import(self):
+        self._coordinates_changed()
         if not self.name_edit.text().strip():
             QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên template key.")
             return
-        if self.source_rect is None or self.target_rect is None:
-            QMessageBox.warning(
-                self, "Chưa chọn đủ vùng",
-                "Hãy chọn RECT ảnh nguồn và điểm neo ảnh đích.",
-            )
+        if not self._valid_rect(self.source_rect):
+            QMessageBox.warning(self, "SOURCE_RECT không hợp lệ", "Hãy nhập hoặc chọn SOURCE_RECT hợp lệ.")
             return
-        self.accept()
-
-
-
-class AddTemplateDialog(QDialog):
-    """Coordinate editor used only by the Add Template workflow."""
-
-    def __init__(self, image_path: Path, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Add Template")
-        self.resize(1120, 760)
-        self._mode = None
-        layout = QVBoxLayout(self)
-        name_row = QHBoxLayout()
-        name_row.addWidget(QLabel("Tên template key:"))
-        self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("ten_template")
-        name_row.addWidget(self.name_edit, 1)
-        layout.addLayout(name_row)
-        self.preview = ImagePreview()
-        self.preview.set_content(image_path)
-        self.preview.region_selected.connect(self._region_selected)
-        self.preview.point_selected.connect(self._point_selected)
-        layout.addWidget(self.preview, 1)
-        self.fields = {name: {key: QSpinBox() for key in RECT_KEYS}
-                       for name in ("rect", "source_rect", "search_rect")}
-        for group in self.fields.values():
-            for spin in group.values():
-                spin.setRange(-1, 100000)
-                spin.setKeyboardTracking(False)
-        for name in ("rect", "search_rect"):
-            for spin in self.fields[name].values():
-                spin.valueChanged.connect(self._update_overlays)
-        self.anchor = {key: QSpinBox() for key in ("x", "y")}
-        for spin in self.anchor.values():
-            spin.setRange(-1, 100000)
-            spin.setKeyboardTracking(False)
-        for name in ("rect", "source_rect", "search_rect"):
-            layout.addWidget(QLabel(name.upper()))
-            row = QHBoxLayout()
-            for key in RECT_KEYS:
-                col = QVBoxLayout()
-                col.addWidget(QLabel(key.capitalize()))
-                col.addWidget(self.fields[name][key])
-                row.addLayout(col, 1)
-            layout.addLayout(row)
-            button = QPushButton(f"⌖  Chọn {name.upper()} trên ảnh")
-            button.clicked.connect(lambda checked=False, mode=name: self._start_rect(mode))
-            layout.addWidget(button)
-        layout.addWidget(QLabel("Điểm neo"))
-        anchor_row = QHBoxLayout()
-        for key in ("x", "y"):
-            col = QVBoxLayout()
-            col.addWidget(QLabel(key.upper()))
-            col.addWidget(self.anchor[key])
-            anchor_row.addLayout(col, 1)
-        anchor_button = QPushButton("⌖  Chọn điểm neo")
-        anchor_button.clicked.connect(self._start_anchor)
-        anchor_row.addWidget(anchor_button)
-        layout.addLayout(anchor_row)
-        self.hint = QLabel("Nhập tọa độ hoặc chọn trực tiếp trên ảnh.")
-        layout.addWidget(self.hint)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Add Template")
-        buttons.accepted.connect(self._accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
-
-    def _start_rect(self, mode):
-        self._mode = mode
-        self.preview.set_point_selection_enabled(False)
-        self.preview.set_selection_enabled(True)
-        self.hint.setText(f"Kéo chuột trên ảnh để chọn {mode.upper()}.")
-
-    def _start_anchor(self):
-        self._mode = "anchor"
-        self.preview.set_selection_enabled(False)
-        self.preview.set_point_selection_enabled(True)
-        self.hint.setText("Click một điểm trên ảnh để đặt điểm neo (x, y).")
-
-    def _region_selected(self, rect):
-        if self._mode not in self.fields:
-            return
-        mode, self._mode = self._mode, None
-        self.preview.set_selection_enabled(False)
-        for key in RECT_KEYS:
-            self.fields[mode][key].setValue(int(rect[key]))
-        self._update_overlays()
-        self.hint.setText(f"Đã chọn {mode.upper()}.")
-
-    def _point_selected(self, point):
-        if self._mode != "anchor":
-            return
-        self._mode = None
-        self.anchor["x"].setValue(int(point["x"]))
-        self.anchor["y"].setValue(int(point["y"]))
-        self.hint.setText(f"Điểm neo: ({point['x']}, {point['y']}).")
-
-    def _update_overlays(self):
-        rect = {key: self.fields["rect"][key].value() for key in RECT_KEYS}
-        search = {key: self.fields["search_rect"][key].value() for key in RECT_KEYS}
-        self.preview.set_overlays(rect=rect, search_rect=search)
-
-    def _accept(self):
-        rect = {key: self.fields["rect"][key].value() for key in RECT_KEYS}
-        if not self.name_edit.text().strip():
-            QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên template key.")
-        elif rect["left"] < 0 or rect["top"] < 0 or rect["right"] <= rect["left"] or rect["bottom"] <= rect["top"]:
+        if not self._valid_rect(self.target_rect):
             QMessageBox.warning(self, "RECT không hợp lệ", "Hãy nhập hoặc chọn RECT hợp lệ.")
-        else:
-            self.accept()
-
-    def definition(self):
-        rect = {key: self.fields["rect"][key].value() for key in RECT_KEYS}
-        source = {key: self.fields["source_rect"][key].value() for key in RECT_KEYS}
-        search = {key: self.fields["search_rect"][key].value() for key in RECT_KEYS}
-        if source["left"] < 0 or source["top"] < 0 or source["right"] <= source["left"] or source["bottom"] <= source["top"]:
-            source = dict(rect)
-        return {
-            "description": "", "rect": rect, "source_rect": source,
-            "search_rect": search,
-            "anchor": {key: self.anchor[key].value() for key in ("x", "y")},
-            "threshold": 0.85, "grayscale": True,
-            "match_method": "TM_CCOEFF_NORMED",
-        }
+            return
+        if not self._valid_rect(self.search_rect):
+            self.search_rect = self._empty_rect()
+        self.accept()
 
 
 class CustomTitleBar(QWidget):
@@ -1433,16 +1371,17 @@ class TemplateEditorWindow(QMainWindow):
         if not self.current_screen or self.current_screen not in self.document.get("screens", {}):
             QMessageBox.information(self, "Chưa chọn screen", "Hãy chọn screen cần thêm template trước.")
             return
-        screen_name = self.current_screen
-        screen = self.document["screens"][screen_name]
+        screen = self.document["screens"][self.current_screen]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
         if not image_path or not image_path.is_file():
             QMessageBox.critical(self, "Không tìm thấy ảnh", "Không đọc được source_image của screen hiện tại.")
             return
-        dialog = AddTemplateDialog(image_path, self)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._insert_template(screen_name, dialog.name_edit.text().strip(), dialog.definition())
+        self._selection_mode = "add_template"
+        self._set_editor_enabled(False)
+        self.preview.set_selection_enabled(True)
+        self.status_label.setText(
+            "Kéo chuột trên ảnh để chọn RECT cho template mới · lăn chuột zoom · chuột phải/giữa để pan"
+        )
 
     def _start_rect_selection(self, mode: str):
         if not self.current_screen or not self.current_name:
@@ -1455,17 +1394,36 @@ class TemplateEditorWindow(QMainWindow):
         )
 
     def _on_preview_region_selected(self, rect):
-        if self._selection_mode not in ("rect", "search_rect"):
+        if self._selection_mode in ("rect", "search_rect"):
+            mode, self._selection_mode = self._selection_mode, None
+            self.preview.set_selection_enabled(False)
+            inputs = self.rect_spins if mode == "rect" else self.search_spins
+            self._loading = True
+            for key in RECT_KEYS:
+                inputs[key].setValue(int(rect[key]))
+            self._loading = False
+            self._on_field_changed()
+            self.status_label.setText(
+                f"Đã cập nhật {mode.upper()} từ vùng chọn trên ảnh · chưa lưu"
+            )
             return
-        mode, self._selection_mode = self._selection_mode, None
+
+        if self._selection_mode != "add_template" or not self.current_screen:
+            return
+        self._selection_mode = None
         self.preview.set_selection_enabled(False)
-        inputs = self.rect_spins if mode == "rect" else self.search_spins
-        self._loading = True
-        for key in RECT_KEYS:
-            inputs[key].setValue(int(rect[key]))
-        self._loading = False
-        self._on_field_changed()
-        self.status_label.setText(f"Đã cập nhật {mode.upper()} từ vùng chọn trên ảnh · chưa lưu")
+        name, accepted = QInputDialog.getText(self, "Add Template", "Tên template key:")
+        name = name.strip()
+        if not accepted or not name:
+            self._set_editor_enabled(bool(self.current_name))
+            self.status_label.setText("Đã hủy Add Template")
+            return
+        if not self._insert_template(
+            self.current_screen,
+            name,
+            self._new_template_definition(rect=rect, source_rect=rect),
+        ):
+            self._set_editor_enabled(bool(self.current_name))
 
     @staticmethod
     def _replace_image_region(source_path: Path, target_path: Path, source_rect: dict, target_rect: dict):
@@ -1557,18 +1515,12 @@ class TemplateEditorWindow(QMainWindow):
             )
             return
 
-        # Keep SEARCH_RECT in its original coordinates; only RECT is mapped
-        # to the destination image.
-        search_rect = (
-            dict(dialog.search_rect)
-            if dialog.search_rect
-            else {"top": -1, "left": -1, "right": -1, "bottom": -1}
-        )
         definition = self._new_template_definition(
             rect=dialog.target_rect,
-            search_rect=search_rect,
+            search_rect=dialog.search_rect,
             source_rect=dialog.source_rect,
         )
+        definition["anchor"] = dict(dialog.anchor)
         self._insert_template(self.current_screen, name, definition)
 
     def add_object(self):
