@@ -1,4 +1,4 @@
-""""Điều phối task Cửa hàng thần bí theo mô hình polling/running."""
+"""Điều phối task Cửa hàng thần bí theo mô hình polling/running."""
 
 from dctq_auto.config.constants import _STEP_CUA_HANG_THAN_BI
 from dctq_auto.config.step_registry import get_clone_step_registry
