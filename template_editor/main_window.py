@@ -2003,8 +2003,14 @@ class TemplateEditorWindow(QMainWindow):
         temporary.replace(path)
         self._json_cache.pop(str(path.resolve()), None)
 
-    def _write_derived_image(self, parent_screen, templates, screen_name):
-        source_path = self._resolve_image_path(str(parent_screen.get("source_image", "")))
+    def _write_derived_image(self, parent_screen, templates, screen_name, parent_file_path=None):
+        source_value = str(parent_screen.get("source_image", ""))
+        candidates = [REPO_ROOT / source_value]
+        if parent_file_path is not None:
+            candidates.append(parent_file_path.parent / source_value)
+        if self.template_path:
+            candidates.append(self.template_path.parent / source_value)
+        source_path = next((path for path in candidates if path.is_file()), candidates[0])
         if not source_path or not source_path.is_file():
             raise FileNotFoundError(
                 f"Không tìm thấy source_image của screen nguồn: {parent_screen.get('source_image', '')}"
@@ -2067,7 +2073,7 @@ class TemplateEditorWindow(QMainWindow):
 
         try:
             image_value, image_path, crop_rect = self._write_derived_image(
-                parent_screen, source_templates, screen_name
+                parent_screen, source_templates, screen_name, self.template_path
             )
             offset_left, offset_top = crop_rect["left"], crop_rect["top"]
             child_templates = {}
@@ -2146,8 +2152,25 @@ class TemplateEditorWindow(QMainWindow):
                 if current_parent_checksum == saved_checksum:
                     QMessageBox.information(self, "Pull", "Screen phụ đã đồng bộ, không có thay đổi.")
                     return
+                offset = child_screen.get("parent_offset", {})
+                old_offset_top = int(offset.get("top", 0))
+                old_offset_left = int(offset.get("left", 0))
+                child_parent_view = {}
+                for name, definition in child_templates.items():
+                    restored = json.loads(json.dumps(definition))
+                    for field in ("rect", "search_rect", "source_rect"):
+                        restored[field] = self._translate_derived_rect(
+                            restored.get(field), old_offset_left, old_offset_top, reverse=True
+                        )
+                    child_parent_view[name] = restored
+                if self._calculate_derived_checksum(child_parent_view) != saved_checksum:
+                    raise ValueError(
+                        "Screen nguồn và screen phụ đều đã thay đổi. "
+                        "Không thể Pull tự động vì sẽ mất chỉnh sửa trên screen phụ. "
+                        "Hãy Push hoặc xử lý xung đột trước."
+                    )
                 image_value, image_path, crop_rect = self._write_derived_image(
-                    parent_screen, source_subset, self.current_screen
+                    parent_screen, source_subset, self.current_screen, parent_path
                 )
                 offset_left, offset_top = crop_rect["left"], crop_rect["top"]
                 updated_templates = {}
@@ -2216,7 +2239,8 @@ class TemplateEditorWindow(QMainWindow):
                 self, "Push hoàn tất",
                 f"Đã đẩy {len(names)} template từ '{self.current_screen}' về "
                 f"'{parent_name}'.\n"
-                "Hãy lưu file JSON hiện tại để hoàn tất.",
+                + ("File nguồn đã được lưu ngay." if parent_path != self.template_path.resolve()
+                   else "Hãy lưu file JSON hiện tại để hoàn tất."),
             )
         except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             QMessageBox.critical(self, direction.capitalize() + " thất bại", str(exc))
