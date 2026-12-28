@@ -9,7 +9,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtCore import QSettings, QStringListModel, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QCompleter, QDialog, QDialogButtonBox,
@@ -367,11 +367,7 @@ class DerivedScreenExportDialog(QDialog):
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 self.target_document_error = str(exc)
         self.target_screens = target_screens
-        self.screen_completer.setModel(
-            __import__("PySide6.QtCore", fromlist=["QStringListModel"]).QStringListModel(
-                list(target_screens), self
-            )
-        )
+        self.screen_completer.setModel(QStringListModel(list(target_screens), self))
         self._populate_templates(self.screen_name_edit.text())
 
     def _populate_templates(self, screen_name):
