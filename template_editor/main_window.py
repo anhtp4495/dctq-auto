@@ -793,9 +793,9 @@ class TemplateEditorWindow(QMainWindow):
             self.preview.set_content(None)
             self._set_editor_enabled(False)
         if self._dirty:
-            self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+            self.status_label.setText("Có thay đổi chưa lưu")
         else:
-            self.status_label.setText(f"Đã lưu {self.template_path.name}")
+            self.status_label.setText("Đã lưu")
         self._update_history_controls()
 
     def undo(self):
@@ -920,7 +920,7 @@ class TemplateEditorWindow(QMainWindow):
         self._reset_history()
         self._populate_tree()
         self._remember_file(self.template_path)
-        self.status_label.setText(f"{self.template_path.name}  ·  {len(self.document['screens'])} screen")
+        self.status_label.setText("Đã mở template")
         self._set_editor_enabled(False)
 
         state_key = self._editor_state_key(self.template_path)
@@ -1090,7 +1090,7 @@ class TemplateEditorWindow(QMainWindow):
         definition["grayscale"] = self.grayscale_check.isChecked()
         definition["match_method"] = self.method_combo.currentText()
         self._dirty = True
-        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        self.status_label.setText("Có thay đổi chưa lưu")
         self._schedule_history_commit()
         screen = self.document["screens"][self.current_screen]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
@@ -1181,7 +1181,7 @@ class TemplateEditorWindow(QMainWindow):
         self._dirty = False
         self._saved_document_snapshot = self._snapshot_document()
         self._history_current = self._saved_document_snapshot
-        self.status_label.setText(f"{success_message} {self.template_path.name}")
+        self.status_label.setText(success_message)
         self.settings.setValue("last_file", str(self.template_path))
 
     def add_screen(self):
@@ -1262,7 +1262,7 @@ class TemplateEditorWindow(QMainWindow):
             if item.data(0, Qt.ItemDataRole.UserRole)[1] == name:
                 self.tree.setCurrentItem(item)
                 break
-        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        self.status_label.setText("Có thay đổi chưa lưu")
 
     def _new_template_definition(self, rect=None, search_rect=None, source_rect=None):
         empty_rect = {"top": -1, "left": -1, "right": -1, "bottom": -1}
@@ -1297,7 +1297,7 @@ class TemplateEditorWindow(QMainWindow):
                     if child.data(0, Qt.ItemDataRole.UserRole)[2] == name:
                         self.tree.setCurrentItem(child)
                         break
-        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        self.status_label.setText("Có thay đổi chưa lưu")
         return True
 
     def add_template(self):
@@ -1344,7 +1344,7 @@ class TemplateEditorWindow(QMainWindow):
         name = name.strip()
         if not accepted or not name:
             self._set_editor_enabled(bool(self.current_name))
-            self.status_label.setText(f"{self.template_path.name}  ·  Đã hủy Add Template")
+            self.status_label.setText("Đã hủy Add Template")
             return
         if not self._insert_template(
             self.current_screen, name,
@@ -1490,7 +1490,7 @@ class TemplateEditorWindow(QMainWindow):
                     if child.data(0, Qt.ItemDataRole.UserRole)[2] == name:
                         self.tree.setCurrentItem(child)
                         break
-        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        self.status_label.setText("Có thay đổi chưa lưu")
 
     def remove_object(self):
         if not self.current_screen or not self.current_name:
@@ -1514,7 +1514,7 @@ class TemplateEditorWindow(QMainWindow):
         self.preview.set_content(None)
         self.name_edit.clear()
         self.description_edit.clear()
-        self.status_label.setText(f"{self.template_path.name}  ·  Có thay đổi chưa lưu")
+        self.status_label.setText("Có thay đổi chưa lưu")
 
     def export_templates(self):
         if not self.document.get("screens"):
@@ -1643,7 +1643,7 @@ class TemplateEditorWindow(QMainWindow):
         self.current_screen, self.current_name = target_name, None
         self._show_screen(target_name)
         self.status_label.setText(
-            f"{self.template_path.name}  ·  Đã export {len(crop_items)} template, chưa lưu JSON"
+            f"Đã export {len(crop_items)} template, chưa lưu JSON"
         )
         QMessageBox.information(
             self, "Export hoàn tất",
