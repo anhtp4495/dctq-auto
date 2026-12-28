@@ -748,8 +748,8 @@ class TemplateEditorWindow(QMainWindow):
 
     def _update_history_controls(self):
         can_edit = bool(self.template_path)
-        self.undo_button.setEnabled(can_edit and bool(self._undo_stack))
-        self.redo_button.setEnabled(can_edit and bool(self._redo_stack))
+        self.title_bar.undo_button.setEnabled(can_edit and bool(self._undo_stack))
+        self.title_bar.redo_button.setEnabled(can_edit and bool(self._redo_stack))
 
     def _commit_history(self):
         if not self.template_path:
