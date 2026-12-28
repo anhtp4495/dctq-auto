@@ -2082,13 +2082,15 @@ class TemplateEditorWindow(QMainWindow):
             )
             return
 
-        if target_path:
-            output_path = target_path.with_name(
-                f"{target_path.stem.removesuffix('_templates')}_templates.png"
+        if target_path is None:
+            QMessageBox.critical(
+                self, "Thiếu ảnh đích",
+                f"Screen '{target_name}' chưa khai báo source_image. "
+                "Không thể xác định file ảnh cần được thay thế.",
             )
-        else:
-            output_dir = self.template_path.parent if self.template_path else REPO_ROOT
-            output_path = output_dir / f"{target_name}_templates.png"
+            return
+        output_path = target_path
+        temporary_path = None
 
         try:
             merged_image = Image.new(
@@ -2096,11 +2098,28 @@ class TemplateEditorWindow(QMainWindow):
             )
             for _screen_name, screen_image, top in screen_images:
                 merged_image.paste(screen_image, (0, top))
+
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            merged_image.save(output_path, format="PNG")
+            with tempfile.NamedTemporaryFile(
+                prefix=f".{output_path.stem}_",
+                suffix=".tmp.png",
+                dir=output_path.parent,
+                delete=False,
+            ) as temporary_file:
+                temporary_path = Path(temporary_file.name)
+
+            merged_image.save(temporary_path, format="PNG")
+            os.replace(temporary_path, output_path)
+            temporary_path = None
         except OSError as exc:
             QMessageBox.critical(self, "Không thể ghép ảnh", str(exc))
             return
+        finally:
+            if temporary_path and temporary_path.exists():
+                try:
+                    temporary_path.unlink()
+                except OSError:
+                    pass
 
         self._history_timer.stop()
         self._commit_history()
