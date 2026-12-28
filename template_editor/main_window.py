@@ -1898,18 +1898,22 @@ class TemplateEditorWindow(QMainWindow):
             return
 
         target_screen = self.document["screens"][target_name]
-        target_path = self._resolve_image_path(str(target_screen.get("source_image", "")))
-        if not target_path or not target_path.is_file():
-            QMessageBox.critical(
-                self, "Không tìm thấy ảnh",
-                f"Không đọc được source_image của target:\\n{target_screen.get('source_image', '')}",
-            )
-            return
+        target_source_image = str(target_screen.get("source_image", "")).strip()
+        target_path = (
+            self._resolve_image_path(target_source_image)
+            if target_source_image else None
+        )
+        target_image_exists = bool(target_path and target_path.is_file())
 
         definitions = {}
         used_names = set()
         atlas_entries = []
-        source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
+        # Keep the target's existing templates only when their source image is
+        # available. Without that image, those templates cannot be cropped.
+        source_entries = (
+            [(target_name, name) for name in target_screen.get("templates", {})]
+            if target_image_exists else []
+        )
         for source_screen_name in source_names:
             source_screen = self.document["screens"][source_screen_name]
             source_entries.extend(
@@ -1942,9 +1946,20 @@ class TemplateEditorWindow(QMainWindow):
                 "source_path": source_path,
             })
 
-        output_path = target_path.with_name(
-            f"{target_path.stem.removesuffix('_templates')}_templates.png"
-        )
+        if not atlas_entries:
+            QMessageBox.information(
+                self, "Không có template",
+                "Các screen đã chọn không có template nào để export.",
+            )
+            return
+
+        if target_path:
+            output_path = target_path.with_name(
+                f"{target_path.stem.removesuffix('_templates')}_templates.png"
+            )
+        else:
+            output_dir = self.template_path.parent if self.template_path else REPO_ROOT
+            output_path = output_dir / f"{target_name}_templates.png"
         try:
             crop_items, placements = _build_template_atlas(atlas_entries, output_path, padding=2)
         except (OSError, KeyError, TypeError, ValueError) as exc:
