@@ -714,19 +714,38 @@ class TemplateEditorWindow(QMainWindow):
             "Chọn SEARCH_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("search_rect")
         )
 
-        def rect_row(inputs, button):
+        def rect_row(inputs):
             row = QHBoxLayout()
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(6)
             for key in RECT_KEYS:
-                field = QVBoxLayout()
+                field = QHBoxLayout()
+                field.setContentsMargins(0, 0, 0, 0)
+                field.setSpacing(3)
                 field.addWidget(QLabel(key.capitalize()))
-                field.addWidget(inputs[key])
+                field.addWidget(inputs[key], 1)
                 row.addLayout(field, 1)
-            row.addWidget(button)
             return row
 
-        form.addRow("RECT", rect_row(self.rect_spins, self.pick_rect_button))
+        def rect_label(text, button):
+            label_widget = QWidget()
+            label_layout = QHBoxLayout(label_widget)
+            label_layout.setContentsMargins(0, 0, 0, 0)
+            label_layout.setSpacing(4)
+            label_layout.addWidget(QLabel(text))
+            label_layout.addWidget(button)
+            label_layout.addStretch(1)
+            return label_widget
+
+        form.addRow(
+            rect_label("RECT", self.pick_rect_button),
+            rect_row(self.rect_spins),
+        )
         form.addRow(self.source_rect_title, self.source_rect_label)
-        form.addRow("SEARCH_RECT", rect_row(self.search_spins, self.pick_search_rect_button))
+        form.addRow(
+            rect_label("SEARCH_RECT", self.pick_search_rect_button),
+            rect_row(self.search_spins),
+        )
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
@@ -818,10 +837,9 @@ class TemplateEditorWindow(QMainWindow):
     @staticmethod
     def _make_pick_button(tooltip, callback):
         button = QPushButton("⌖")
-        button.setFixedWidth(34)
-        button.setFixedHeight(52)
+        button.setFixedSize(28, 28)
         button.setToolTip(tooltip)
-        button.setStyleSheet("font-size: 22px;")
+        button.setStyleSheet("font-size: 18px; padding: 0;")
         button.clicked.connect(callback)
         return button
 
