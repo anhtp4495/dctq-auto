@@ -1252,11 +1252,6 @@ class TemplateEditorWindow(QMainWindow):
             if dialog.search_rect
             else {"top": -1, "left": -1, "right": -1, "bottom": -1}
         )
-        source_image_value = Path(source_file).resolve()
-        try:
-            source_image_value = source_image_value.relative_to(REPO_ROOT).as_posix()
-        except ValueError:
-            source_image_value = str(source_image_value)
         definition = self._new_template_definition(
             rect=dialog.target_rect,
             search_rect=search_rect,
