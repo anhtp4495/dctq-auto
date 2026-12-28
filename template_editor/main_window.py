@@ -205,7 +205,7 @@ class TemplateImportDialog(QDialog):
     def __init__(self, source_path: Path, target_path: Path, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Import Template")
-        self.resize(1220, 820)
+        self.setWindowState(self.windowState() | Qt.WindowState.WindowFullScreen)
         self.source_path = source_path
         self.source_rect = None
         self.target_rect = None
@@ -303,6 +303,29 @@ class TemplateImportDialog(QDialog):
         buttons.accepted.connect(self._accept_import)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def _confirm_exit(self):
+        answer = QMessageBox.question(
+            self,
+            "Thoát Import Template",
+            "Bạn có chắc muốn thoát Import Template? Các tọa độ chưa Import sẽ bị hủy.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Escape:
+            if self._confirm_exit():
+                self.reject()
+            return
+        super().keyPressEvent(event)
+
+    def closeEvent(self, event):
+        if self._confirm_exit():
+            event.accept()
+        else:
+            event.ignore()
 
     @staticmethod
     def _empty_rect():
