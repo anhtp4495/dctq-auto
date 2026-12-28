@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 import uuid
 from pathlib import Path
 
@@ -122,6 +123,62 @@ def _pack_rectangles(items: list[dict], padding: int = 2) -> tuple[tuple[int, in
         else:
             bin_height += max(1, int(bin_height * 0.08))
     raise ValueError("Không thể sắp xếp các template vào atlas.")
+
+
+
+def _template_source_rect(definition: dict, template_name: str = "template") -> dict:
+    """Return the valid SOURCE_RECT, falling back to RECT."""
+    rect = definition.get("source_rect")
+    if not TemplateEditorWindow._valid_coordinate_rect(rect):
+        rect = definition.get("rect")
+    if not TemplateEditorWindow._valid_coordinate_rect(rect):
+        raise ValueError(f"Template '{template_name}' không có SOURCE_RECT/RECT hợp lệ.")
+    return {key: int(rect[key]) for key in RECT_KEYS}
+
+
+def _build_template_atlas(entries: list[dict], output_path: Path, padding: int = 2):
+    """Crop each template into a temporary folder, then pack all crops into one atlas."""
+    if not entries:
+        raise ValueError("Không có template để ghép.")
+
+    crop_items = []
+    with tempfile.TemporaryDirectory(prefix="dctq_template_crops_") as temporary_dir:
+        crop_dir = Path(temporary_dir)
+        for entry in entries:
+            rect = _template_source_rect(entry["definition"], entry["name"])
+            left, top, right, bottom = (
+                rect[key] for key in ("left", "top", "right", "bottom")
+            )
+            with Image.open(entry["source_path"]) as image:
+                source_image = image.convert("RGBA")
+                if right > source_image.width or bottom > source_image.height:
+                    raise ValueError(
+                        f"SOURCE_RECT/RECT của '{entry['name']}' vượt ngoài kích thước ảnh "
+                        f"{source_image.width}x{source_image.height}."
+                    )
+                crop = source_image.crop((left, top, right, bottom))
+
+            safe_name = "".join(
+                char if char.isalnum() or char in "-_." else "_"
+                for char in str(entry["key"])
+            )
+            crop.save(crop_dir / f"{safe_name}.png", format="PNG")
+            crop_items.append({
+                "key": entry["key"],
+                "name": entry["name"],
+                "definition": entry["definition"],
+                "source_rect": rect,
+                "image": crop,
+            })
+
+        atlas_size, placements = _pack_rectangles(crop_items, padding=padding)
+        atlas = Image.new("RGBA", atlas_size, (0, 0, 0, 0))
+        for item in crop_items:
+            atlas.paste(item["image"], placements[item["key"]])
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        atlas.save(output_path, format="PNG")
+
+    return crop_items, placements
 
 
 
@@ -1814,86 +1871,43 @@ class TemplateEditorWindow(QMainWindow):
             QMessageBox.critical(self, "Không tìm thấy ảnh", f"Không đọc được source_image của target:\n{target_source}")
             return
 
-        # Keep existing target templates by extracting them into the same atlas too.
-        crop_items = []
+        # Crop each selected template separately, then pack all crops into one atlas.
         definitions = {}
         names = set()
         output_stem = target_path.stem.removesuffix("_templates")
         crop_dir = target_path.with_name(f"{output_stem}_templates")
+        source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
+        source_entries.extend(selected)
+        atlas_entries = []
+        for source_screen_name, template_name in source_entries:
+            source_screen = self.document["screens"][source_screen_name]
+            definition = source_screen.get("templates", {}).get(template_name, {})
+            source_path = self._resolve_image_path(str(source_screen.get("source_image", "")))
+            if not source_path or not source_path.is_file():
+                QMessageBox.critical(
+                    self, "Không tìm thấy ảnh",
+                    f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'.",
+                )
+                return
+            if source_screen_name != target_name:
+                if template_name in names or template_name in target_screen.get("templates", {}):
+                    QMessageBox.critical(
+                        self, "Không thể export template",
+                        f"Template '{template_name}' bị trùng tên trong target '{target_name}'.",
+                    )
+                    return
+                names.add(template_name)
+            definitions[template_name] = dict(definition)
+            atlas_entries.append({
+                "key": f"{source_screen_name}.{template_name}",
+                "name": f"{source_screen_name}.{template_name}",
+                "definition": definition,
+                "source_path": source_path,
+            })
+
+        output_path = target_path.with_name(f"{output_stem}_templates.png")
         try:
-            crop_dir.mkdir(parents=True, exist_ok=True)
-            source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
-            source_entries.extend(selected)
-
-            for source_screen_name, template_name in source_entries:
-                source_screen = self.document["screens"][source_screen_name]
-                definition = source_screen.get("templates", {}).get(template_name, {})
-                source_path = self._resolve_image_path(
-                    str(source_screen.get("source_image", ""))
-                )
-                if not source_path or not source_path.is_file():
-                    raise ValueError(
-                        f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'."
-                    )
-                source_rect = definition.get("source_rect", {})
-                rect = source_rect
-                try:
-                    source_rect_valid = (
-                        all(int(source_rect[key]) >= 0 for key in RECT_KEYS)
-                        and int(source_rect["right"]) > int(source_rect["left"])
-                        and int(source_rect["bottom"]) > int(source_rect["top"])
-                    )
-                except (KeyError, TypeError, ValueError):
-                    source_rect_valid = False
-                if not source_rect_valid:
-                    rect = definition.get("rect", {})
-                left, top, right, bottom = (
-                    int(rect[key]) for key in ("left", "top", "right", "bottom")
-                )
-                if left < 0 or top < 0 or right <= left or bottom <= top:
-                    raise ValueError(
-                        f"RECT của '{source_screen_name}.{template_name}' không hợp lệ."
-                    )
-                with Image.open(source_path) as image:
-                    source_image = image.convert("RGBA")
-                    if right > source_image.width or bottom > source_image.height:
-                        raise ValueError(
-                            f"RECT của '{source_screen_name}.{template_name}' vượt ngoài kích thước ảnh "
-                            f"{source_image.width}x{source_image.height}."
-                        )
-                    crop = source_image.crop((left, top, right, bottom))
-
-                if source_screen_name != target_name:
-                    if template_name in names or template_name in target_screen.get("templates", {}):
-                        raise ValueError(
-                            f"Template '{template_name}' bị trùng tên trong target '{target_name}'."
-                        )
-                    names.add(template_name)
-                    definitions[template_name] = dict(definition)
-                else:
-                    definitions[template_name] = dict(definition)
-
-                safe_name = "".join(
-                    char if char.isalnum() or char in "-_." else "_"
-                    for char in f"{source_screen_name}.{template_name}"
-                )
-                crop_path = crop_dir / f"{safe_name}.png"
-                crop.save(crop_path, format="PNG")
-                crop_items.append({
-                    "key": f"{source_screen_name}\0{template_name}",
-                    "name": template_name,
-                    "screen": source_screen_name,
-                    "image": crop,
-                })
-
-            atlas_size, placements = _pack_rectangles(crop_items, padding=2)
-            atlas = Image.new("RGBA", atlas_size, (0, 0, 0, 0))
-            for item in crop_items:
-                x, y = placements[item["key"]]
-                atlas.paste(item["image"], (x, y))
-
-            output_path = target_path.with_name(f"{output_stem}_templates.png")
-            atlas.save(output_path, format="PNG")
+            crop_items, placements = _build_template_atlas(atlas_entries, output_path, padding=2)
         except (OSError, KeyError, TypeError, ValueError) as exc:
             QMessageBox.critical(self, "Không thể export template", str(exc))
             return
@@ -1910,7 +1924,7 @@ class TemplateEditorWindow(QMainWindow):
         for item in crop_items:
             x, y = placements[item["key"]]
             width, height = item["image"].size
-            definition = definitions[item["name"]]
+            definition = definitions[item["name"].split(".", 1)[-1]]
             if not definition.get("source_rect"):
                 definition["source_rect"] = dict(definition.get("rect", {}))
             definition["rect"] = {
@@ -1977,24 +1991,6 @@ class TemplateEditorWindow(QMainWindow):
     def _derived_template_names(self, screen):
         return list(screen.get("templates", {}))
 
-    def _derived_crop_rect(self, templates):
-        rectangles = []
-        for name, definition in templates.items():
-            rect = definition.get("source_rect")
-            if not self._valid_coordinate_rect(rect):
-                rect = definition.get("rect")
-            if not self._valid_coordinate_rect(rect):
-                raise ValueError(f"Template '{name}' không có SOURCE_RECT/RECT hợp lệ.")
-            rectangles.append(rect)
-        if not rectangles:
-            raise ValueError("Screen phụ không có template để crop.")
-        return {
-            "top": min(int(rect["top"]) for rect in rectangles),
-            "left": min(int(rect["left"]) for rect in rectangles),
-            "right": max(int(rect["right"]) for rect in rectangles),
-            "bottom": max(int(rect["bottom"]) for rect in rectangles),
-        }
-
     def _resolve_import_path(self, parent_id):
         imports = self.document.get("imports", {})
         value = imports.get(parent_id)
@@ -2045,34 +2041,36 @@ class TemplateEditorWindow(QMainWindow):
             raise FileNotFoundError(
                 f"Không tìm thấy source_image của screen nguồn: {parent_screen.get('source_image', '')}"
             )
-        crop_rect = self._derived_crop_rect(templates)
-        left, top, right, bottom = (
-            int(crop_rect[key]) for key in ("left", "top", "right", "bottom")
-        )
-        with Image.open(source_path) as image:
-            source_image = image.convert("RGBA")
-            if right > source_image.width or bottom > source_image.height:
-                raise ValueError(
-                    f"Vùng crop {right-left}x{bottom-top} vượt ngoài ảnh "
-                    f"{source_image.width}x{source_image.height}."
-                )
-            crop = source_image.crop((left, top, right, bottom))
+
         safe_name = "".join(
             char if char.isalnum() or char in "-_." else "_"
             for char in screen_name
         )
         output_path = source_path.with_name(f"{source_path.stem}_{safe_name}_derived.png")
-        crop.save(output_path, format="PNG")
+        entries = [
+            {
+                "key": name,
+                "name": name,
+                "definition": definition,
+                "source_path": source_path,
+            }
+            for name, definition in templates.items()
+        ]
+        crop_items, placements = _build_template_atlas(entries, output_path, padding=2)
+
+        parent_offsets = {}
+        for item in crop_items:
+            source_rect = item["source_rect"]
+            parent_offsets[item["name"]] = {
+                "top": source_rect["top"],
+                "left": source_rect["left"],
+            }
+
         try:
             image_value = output_path.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             image_value = str(output_path)
-        return image_value, output_path, {
-            "top": top,
-            "left": left,
-            "right": right,
-            "bottom": bottom,
-        }
+        return image_value, output_path, crop_items, placements, parent_offsets
 
     def export_derived_screen(self):
         if not self.template_path or not self.document.get("screens"):
@@ -2119,18 +2117,21 @@ class TemplateEditorWindow(QMainWindow):
             if screen_name in target_document["screens"]:
                 raise ValueError(f"Screen '{screen_name}' đã tồn tại trong file đích.")
 
-            image_value, image_path, crop_rect = self._write_derived_image(
+            image_value, image_path, crop_items, placements, parent_offsets = self._write_derived_image(
                 parent_screen, source_templates, screen_name, self.template_path
             )
-            offset_left, offset_top = crop_rect["left"], crop_rect["top"]
             child_templates = {}
             for name, definition in source_templates.items():
                 copied = json.loads(json.dumps(definition))
-                if not copied.get("source_rect"):
-                    copied["source_rect"] = dict(copied.get("rect") or {})
+                source_rect = _template_source_rect(definition, name)
+                copied["source_rect"] = dict(source_rect)
+                atlas_left, atlas_top = placements[name]
+                delta_left = atlas_left - source_rect["left"]
+                delta_top = atlas_top - source_rect["top"]
                 for field in ("rect", "search_rect", "source_rect"):
+                    value = source_rect if field == "source_rect" else copied.get(field)
                     copied[field] = self._translate_derived_rect(
-                        copied.get(field), offset_left, offset_top
+                        value, -delta_left, -delta_top
                     )
                 child_templates[name] = copied
 
@@ -2150,10 +2151,7 @@ class TemplateEditorWindow(QMainWindow):
                 "source_image": image_value,
                 "parent_id": parent_id,
                 "parent_screen": parent_name,
-                "parent_offset": {
-                    "top": offset_top,
-                    "left": offset_left,
-                },
+                "parent_offsets": parent_offsets,
                 "checksum": self._calculate_derived_checksum(source_templates),
                 "templates": child_templates,
             }
@@ -2226,15 +2224,16 @@ class TemplateEditorWindow(QMainWindow):
                 if current_parent_checksum == saved_checksum:
                     QMessageBox.information(self, "Pull", "Screen phụ đã đồng bộ, không có thay đổi.")
                     return
-                offset = child_screen.get("parent_offset", {})
-                old_offset_top = int(offset.get("top", 0))
-                old_offset_left = int(offset.get("left", 0))
+                parent_offsets = child_screen.get("parent_offsets", {})
                 child_parent_view = {}
                 for name, definition in child_templates.items():
+                    offset = parent_offsets.get(name, {})
+                    offset_top = int(offset.get("top", 0))
+                    offset_left = int(offset.get("left", 0))
                     restored = json.loads(json.dumps(definition))
                     for field in ("rect", "search_rect", "source_rect"):
                         restored[field] = self._translate_derived_rect(
-                            restored.get(field), old_offset_left, old_offset_top, reverse=True
+                            restored.get(field), offset_left, offset_top, reverse=True
                         )
                     child_parent_view[name] = restored
                 if self._calculate_derived_checksum(child_parent_view) != saved_checksum:
@@ -2243,29 +2242,28 @@ class TemplateEditorWindow(QMainWindow):
                         "Không thể Pull tự động vì sẽ mất chỉnh sửa trên screen phụ. "
                         "Hãy Push hoặc xử lý xung đột trước."
                     )
-                image_value, image_path, crop_rect = self._write_derived_image(
+                image_value, image_path, crop_items, placements, parent_offsets = self._write_derived_image(
                     parent_screen, source_subset, self.current_screen, parent_path
                 )
-                offset_left, offset_top = crop_rect["left"], crop_rect["top"]
                 updated_templates = {}
                 for name in names:
                     current = json.loads(json.dumps(child_templates[name]))
                     source = source_subset[name]
-                    source_rect = source.get("source_rect") or source.get("rect")
+                    source_rect = _template_source_rect(source, name)
+                    atlas_left, atlas_top = placements[name]
+                    delta_left = atlas_left - source_rect["left"]
+                    delta_top = atlas_top - source_rect["top"]
                     for field in ("rect", "search_rect", "source_rect"):
                         value = source_rect if field == "source_rect" else source.get(field)
                         current[field] = self._translate_derived_rect(
-                            value, offset_left, offset_top
+                            value, -delta_left, -delta_top
                         )
                     updated_templates[name] = current
                 self._history_timer.stop()
                 self._commit_history()
                 child_screen["templates"] = updated_templates
                 child_screen["source_image"] = image_value
-                child_screen["parent_offset"] = {
-                    "top": offset_top,
-                    "left": offset_left,
-                }
+                child_screen["parent_offsets"] = parent_offsets
                 child_screen["checksum"] = current_parent_checksum
                 self._dirty = True
                 self._commit_history()
@@ -2285,11 +2283,12 @@ class TemplateEditorWindow(QMainWindow):
                 )
             self._history_timer.stop()
             self._commit_history()
-            offset = child_screen.get("parent_offset", {})
-            offset_top = int(offset.get("top", 0))
-            offset_left = int(offset.get("left", 0))
+            parent_offsets = child_screen.get("parent_offsets", {})
             updated_parent_templates = json.loads(json.dumps(parent_screen.get("templates", {})))
             for name in names:
+                offset = parent_offsets.get(name, {})
+                offset_top = int(offset.get("top", 0))
+                offset_left = int(offset.get("left", 0))
                 updated = dict(updated_parent_templates[name])
                 child = child_templates[name]
                 for field in ("rect", "search_rect", "source_rect"):
