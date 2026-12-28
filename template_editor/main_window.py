@@ -511,7 +511,6 @@ class TemplateEditorWindow(QMainWindow):
         self.source_rect_title = QLabel("SOURCE RECT · tọa độ trước khi cắt")
         self.source_rect_label = QLabel("—")
         self.source_rect_label.setWordWrap(True)
-        form.addRow(self.source_rect_title, self.source_rect_label)
 
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
@@ -533,6 +532,7 @@ class TemplateEditorWindow(QMainWindow):
         form.addRow(self.pick_search_rect_button)
         for key in RECT_KEYS:
             form.addRow(key.capitalize(), self.search_spins[key])
+        form.addRow(self.source_rect_title, self.source_rect_label)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
@@ -919,8 +919,8 @@ class TemplateEditorWindow(QMainWindow):
         self.source_rect_label.setVisible(has_source_rect)
         if has_source_rect:
             self.source_rect_label.setText(
-                f"Top: {source_rect['top']} · Left: {source_rect['left']} · "
-                f"Right: {source_rect['right']} · Bottom: {source_rect['bottom']}"
+                f"{{\"bottom\": {source_rect['bottom']}, \"left\": {source_rect['left']}, "
+                f"\"right\": {source_rect['right']}, \"top\": {source_rect['top']}}}"
             )
         for key in RECT_KEYS:
             self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
@@ -940,12 +940,6 @@ class TemplateEditorWindow(QMainWindow):
         definition = self.document["screens"][self.current_screen]["templates"][self.current_name]
         definition["description"] = self.description_edit.text()
         rect = {key: self.rect_spins[key].value() for key in RECT_KEYS}
-        if definition.get("source_rect") == definition.get("rect"):
-            definition["source_rect"] = dict(rect)
-            self.source_rect_label.setText(
-                f"Top: {rect['top']} · Left: {rect['left']} · "
-                f"Right: {rect['right']} · Bottom: {rect['bottom']}"
-            )
         definition["rect"] = rect
         definition["search_rect"] = {key: self.search_spins[key].value() for key in RECT_KEYS}
         definition["threshold"] = self.threshold_spin.value()
@@ -958,13 +952,75 @@ class TemplateEditorWindow(QMainWindow):
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
         self.preview.set_content(image_path, definition["rect"], definition["search_rect"])
 
+    @staticmethod
+    def _compact_rect_json(content: str) -> str:
+        """Keep the three coordinate objects compact and easy to scan."""
+        import re
+
+        pattern = re.compile(
+            r'("(?:rect|search_rect|source_rect)": )\{\n'
+            r'\s+"(top|left|right|bottom)": (-?\d+),\n'
+            r'\s+"(top|left|right|bottom)": (-?\d+),\n'
+            r'\s+"(top|left|right|bottom)": (-?\d+),\n'
+            r'\s+"(top|left|right|bottom)": (-?\d+)\n'
+            r'(\s*)\}'
+        )
+
+        def compact(match):
+            values = dict(zip(
+                (match.group(2), match.group(4), match.group(6), match.group(8)),
+                (match.group(3), match.group(5), match.group(7), match.group(9)),
+            ))
+            ordered = ", ".join(
+                f'"{key}": {values[key]}'
+                for key in ("bottom", "left", "right", "top")
+            )
+            return f'{match.group(1)}{{ {ordered} }}'
+
+        return pattern.sub(compact, content)
+
+    def _document_for_save(self) -> dict:
+        """Remove obsolete import metadata and keep coordinate fields adjacent."""
+        import copy
+
+        document = copy.deepcopy(self.document)
+
+        def clean(value):
+            if isinstance(value, dict):
+                value.pop("_import_source_image", None)
+                for child in value.values():
+                    clean(child)
+            elif isinstance(value, list):
+                for child in value:
+                    clean(child)
+
+        clean(document)
+        for screen in document.get("screens", {}).values():
+            templates = screen.get("templates", {})
+            for name, definition in list(templates.items()):
+                if not isinstance(definition, dict):
+                    continue
+                ordered = {}
+                for key in ("rect", "search_rect", "source_rect"):
+                    if key in definition:
+                        ordered[key] = definition[key]
+                ordered.update(
+                    (key, value)
+                    for key, value in definition.items()
+                    if key not in ordered
+                )
+                templates[name] = ordered
+        return document
+
     def save_file(self):
         if not self.template_path:
             return
         self._history_timer.stop()
         self._commit_history()
         try:
-            content = json.dumps(self.document, ensure_ascii=False, indent=2) + "\n"
+            document = self._document_for_save()
+            content = json.dumps(document, ensure_ascii=False, indent=2)
+            content = self._compact_rect_json(content) + "\n"
             temporary = self.template_path.with_suffix(self.template_path.suffix + ".tmp")
             temporary.write_text(content, encoding="utf-8")
             temporary.replace(self.template_path)
@@ -1206,7 +1262,6 @@ class TemplateEditorWindow(QMainWindow):
             search_rect=search_rect,
             source_rect=dialog.source_rect,
         )
-        definition["_import_source_image"] = source_image_value
         self._insert_template(self.current_screen, name, definition)
 
     def add_object(self):
@@ -1310,20 +1365,14 @@ class TemplateEditorWindow(QMainWindow):
             for source_screen_name, template_name in source_entries:
                 source_screen = self.document["screens"][source_screen_name]
                 definition = source_screen.get("templates", {}).get(template_name, {})
-                imported_source = definition.get("_import_source_image")
-                source_path = (
-                    self._resolve_image_path(str(imported_source))
-                    if imported_source
-                    else self._resolve_image_path(str(source_screen.get("source_image", "")))
+                source_path = self._resolve_image_path(
+                    str(source_screen.get("source_image", ""))
                 )
                 if not source_path or not source_path.is_file():
                     raise ValueError(
                         f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'."
                     )
-                rect = (
-                    definition.get("source_rect", {})
-                    if imported_source else definition.get("rect", {})
-                )
+                rect = definition.get("rect", {})
                 left, top, right, bottom = (
                     int(rect[key]) for key in ("left", "top", "right", "bottom")
                 )
