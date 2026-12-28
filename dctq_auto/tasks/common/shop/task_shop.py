@@ -2,7 +2,7 @@
 
 from dctq_auto.tasks.common.shop import task_close_shop, task_open_shop
 from dctq_auto.tasks.common.shop.shop_war import task_shop_war
-from dctq_auto.tasks.common.shop_new.shop_mystic import task_shop_mystic
+from dctq_auto.tasks.common.shop_new import task_shop_mystic
 
 
 _SHOP_TASKS = (
