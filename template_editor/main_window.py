@@ -247,10 +247,12 @@ class TemplateImportDialog(QDialog):
             ("rect", self._start_rect_selection, "Chọn RECT trên ảnh đích"),
             ("search_rect", self._start_search_selection, "Chọn SEARCH_RECT trên ảnh đích"),
         ):
-            group = QGroupBox(field_name.upper())
-            row = QHBoxLayout(group)
-            row.setContentsMargins(8, 6, 8, 6)
+            row = QHBoxLayout()
+            row.setContentsMargins(0, 0, 0, 0)
             row.setSpacing(6)
+            label = QLabel(field_name.upper())
+            label.setFixedWidth(112)
+            row.addWidget(label)
             self.fields[field_name] = {}
             for key in RECT_KEYS:
                 spin = QSpinBox()
@@ -266,12 +268,14 @@ class TemplateImportDialog(QDialog):
             pick_button.setFixedSize(28, 28)
             pick_button.clicked.connect(pick_callback)
             row.addWidget(pick_button)
-            layout.addWidget(group)
+            layout.addLayout(row)
 
-        anchor_group = QGroupBox("ANCHOR")
-        anchor_row = QHBoxLayout(anchor_group)
-        anchor_row.setContentsMargins(8, 6, 8, 6)
+        anchor_row = QHBoxLayout()
+        anchor_row.setContentsMargins(0, 0, 0, 0)
         anchor_row.setSpacing(6)
+        anchor_label = QLabel("ANCHOR")
+        anchor_label.setFixedWidth(112)
+        anchor_row.addWidget(anchor_label)
         self.anchor_fields = {}
         for key in ("x", "y"):
             spin = QSpinBox()
@@ -287,7 +291,7 @@ class TemplateImportDialog(QDialog):
         self.anchor_pick_button.setFixedSize(28, 28)
         self.anchor_pick_button.clicked.connect(self._start_anchor_selection)
         anchor_row.addWidget(self.anchor_pick_button)
-        layout.addWidget(anchor_group)
+        layout.addLayout(anchor_row)
 
         self.instruction = QLabel(
             "Chọn SOURCE_RECT trên ảnh nguồn, sau đó chọn RECT và SEARCH_RECT trên ảnh đích. "
