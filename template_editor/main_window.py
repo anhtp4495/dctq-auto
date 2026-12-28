@@ -857,7 +857,26 @@ class TemplateEditorWindow(QMainWindow):
         left_panel = QWidget()
         left_layout = QVBoxLayout(left_panel)
         left_layout.setContentsMargins(0, 0, 6, 0)
-        left_layout.addWidget(QLabel("DANH SÁCH SCREEN / OBJECT"))
+        tree_header = QHBoxLayout()
+        tree_header.setContentsMargins(0, 0, 0, 0)
+        tree_header.setSpacing(4)
+        tree_header.addWidget(QLabel("DANH SÁCH SCREEN / OBJECT"))
+        tree_header.addStretch(1)
+        self.move_template_up_button = QToolButton()
+        self.move_template_up_button.setText("↑")
+        self.move_template_up_button.setToolTip("Di chuyển template lên")
+        self.move_template_up_button.setFixedSize(26, 24)
+        self.move_template_up_button.clicked.connect(lambda: self._move_template_order(-1))
+        self.move_template_down_button = QToolButton()
+        self.move_template_down_button.setText("↓")
+        self.move_template_down_button.setToolTip("Di chuyển template xuống")
+        self.move_template_down_button.setFixedSize(26, 24)
+        self.move_template_down_button.clicked.connect(lambda: self._move_template_order(1))
+        self.move_template_up_button.setEnabled(False)
+        self.move_template_down_button.setEnabled(False)
+        tree_header.addWidget(self.move_template_up_button)
+        tree_header.addWidget(self.move_template_down_button)
+        left_layout.addLayout(tree_header)
         self.tree_search = QLineEdit()
         self.tree_search.setPlaceholderText("Tìm screen hoặc template...")
         self.tree_search.textChanged.connect(self._on_search_text_changed)
@@ -1339,6 +1358,39 @@ class TemplateEditorWindow(QMainWindow):
         self.tree.blockSignals(False)
         self._filter_tree(self.tree_search.text())
 
+    def _move_template_order(self, direction: int):
+        if not self.current_screen or not self.current_name:
+            return
+        templates = self.document["screens"][self.current_screen].get("templates", {})
+        names = list(templates)
+        if self.current_name not in names:
+            return
+        old_index = names.index(self.current_name)
+        new_index = old_index + direction
+        if not 0 <= new_index < len(names):
+            return
+
+        names[old_index], names[new_index] = names[new_index], names[old_index]
+        reordered = {name: templates[name] for name in names}
+        self._history_timer.stop()
+        self._commit_history()
+        self.document["screens"][self.current_screen]["templates"] = reordered
+        self._dirty = True
+        self._populate_tree()
+
+        for index in range(self.tree.topLevelItemCount()):
+            screen_item = self.tree.topLevelItem(index)
+            data = screen_item.data(0, Qt.ItemDataRole.UserRole)
+            if data and data[1] == self.current_screen:
+                for child_index in range(screen_item.childCount()):
+                    child = screen_item.child(child_index)
+                    child_data = child.data(0, Qt.ItemDataRole.UserRole)
+                    if child_data and child_data[2] == self.current_name:
+                        self.tree.setCurrentItem(child)
+                        break
+                break
+        self._commit_history()
+
     @staticmethod
     def _editor_state_key(path: Path) -> str:
         digest = hashlib.sha1(str(path.resolve()).encode("utf-8")).hexdigest()
@@ -1383,6 +1435,8 @@ class TemplateEditorWindow(QMainWindow):
         if not data:
             return
         kind, screen_name, name = data
+        self.move_template_up_button.setEnabled(kind == "template")
+        self.move_template_down_button.setEnabled(kind == "template")
         if kind == "screen":
             if item.childCount():
                 self.tree.setCurrentItem(item.child(0))
