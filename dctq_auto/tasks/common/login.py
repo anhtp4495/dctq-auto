@@ -20,6 +20,7 @@ from dctq_auto.config.constants import (
     _TEMPLATE_ACCOUNT_WAITING,
 )
 from dctq_auto.tasks.common.logout import logout_account
+from dctq_auto.tasks.common.battle.battle_utils import screen_bgr as battle_utils_screen_bgr
 from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
 from dctq_auto.config.button_positions import ButtonPositions
 from dctq_auto.vision.template_matching import match_template
@@ -375,8 +376,10 @@ def prepare_login(
         current_account = SimpleNamespace(
             display_name=_CURRENT_ACCOUNT_DISPLAY_NAME
         )
+
         while not close_knowned_dialog(worker, account, device, ocr_client, worker.log_message.emit, screen_bgr):
             worker.log_message.emit(f"[{account.display_name}] Không đóng được dialog games!")
+            screen_bgr = battle_utils_screen_bgr(device)
 
         logout_result, logout_error = logout_account(
             worker, current_account, device, ocr_client
