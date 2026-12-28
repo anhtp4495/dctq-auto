@@ -2066,7 +2066,7 @@ class TemplateEditorWindow(QMainWindow):
                 used_names.add(output_name)
 
                 definition = copy.deepcopy(original_definition)
-                for rect_key in ("rect", "search_rect", "source_rect"):
+                for rect_key in ("rect", "source_rect"):
                     rect = definition.get(rect_key)
                     if isinstance(rect, dict) and "top" in rect and "bottom" in rect:
                         rect["top"] += y_offset
