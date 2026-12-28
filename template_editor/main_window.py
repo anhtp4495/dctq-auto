@@ -630,7 +630,7 @@ class TemplateEditorWindow(QMainWindow):
 
         actions = QHBoxLayout()
         actions.addStretch(1)
-        self.status_label = QLabel("Chưa mở template")
+        self.status_label = QLabel("")
         actions.addWidget(self.status_label)
         content_layout.addLayout(actions)
 
