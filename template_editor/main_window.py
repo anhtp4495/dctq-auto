@@ -599,7 +599,24 @@ class TemplateEditorWindow(QMainWindow):
         self._history_timer.setInterval(450)
         self._history_timer.timeout.connect(self._commit_history)
         self._build_ui()
+        self._restore_window_settings()
         self._load_history()
+
+    def _restore_window_settings(self):
+        geometry = self.settings.value("window/geometry")
+        if geometry:
+            self.restoreGeometry(geometry)
+        splitter_state = self.settings.value("window/splitter_state")
+        if splitter_state:
+            self.splitter.restoreState(splitter_state)
+        if self.settings.value("window/maximized", False, type=bool):
+            self.showMaximized()
+
+    def _save_window_settings(self):
+        self.settings.setValue("window/geometry", self.saveGeometry())
+        self.settings.setValue("window/splitter_state", self.splitter.saveState())
+        self.settings.setValue("window/maximized", self.isMaximized())
+        self.settings.sync()
 
     def _build_ui(self):
         central = QWidget(self)
@@ -643,6 +660,7 @@ class TemplateEditorWindow(QMainWindow):
         content_layout.addLayout(actions)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter = splitter
         splitter.setChildrenCollapsible(False)
 
         left_panel = QWidget()
@@ -1802,6 +1820,7 @@ class TemplateEditorWindow(QMainWindow):
 
     def closeEvent(self, event):
         if not self._dirty:
+            self._save_window_settings()
             event.accept()
             return
 
@@ -1816,8 +1835,13 @@ class TemplateEditorWindow(QMainWindow):
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.save_file()
-            event.accept() if not self._dirty else event.ignore()
+            if not self._dirty:
+                self._save_window_settings()
+                event.accept()
+            else:
+                event.ignore()
         elif answer == QMessageBox.StandardButton.No:
+            self._save_window_settings()
             event.accept()
         else:
             event.ignore()
