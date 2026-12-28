@@ -184,7 +184,7 @@ def _build_template_atlas(entries: list[dict], output_path: Path, padding: int =
 
 
 class TemplateExportDialog(QDialog):
-    """Choose source templates and the destination screen for a combined image."""
+    """Choose multiple source screens and a destination screen for a combined atlas."""
 
     def __init__(self, screens: dict, parent=None):
         super().__init__(parent)
@@ -193,46 +193,26 @@ class TemplateExportDialog(QDialog):
         layout = QVBoxLayout(self)
 
         target_row = QHBoxLayout()
-        target_row.addWidget(QLabel("Target screen:"))
+        target_row.addWidget(QLabel("Screen đích:"))
         self.target_combo = QComboBox()
         self.target_combo.addItems(list(screens))
         target_row.addWidget(self.target_combo, 1)
         layout.addLayout(target_row)
 
-        layout.addWidget(QLabel("Chọn các template cần ghép:"))
-        self.template_list = QListWidget()
-        for screen_name, screen in screens.items():
-            for name, definition in screen.get("templates", {}).items():
-                rect = definition.get("source_rect", {})
-                try:
-                    valid = (
-                        all(int(rect[key]) >= 0 for key in RECT_KEYS)
-                        and int(rect["right"]) > int(rect["left"])
-                        and int(rect["bottom"]) > int(rect["top"])
-                    )
-                except (KeyError, TypeError, ValueError):
-                    valid = False
-                if not valid:
-                    rect = definition.get("rect", {})
-                    try:
-                        valid = (
-                            all(int(rect[key]) >= 0 for key in RECT_KEYS)
-                            and int(rect["right"]) > int(rect["left"])
-                            and int(rect["bottom"]) > int(rect["top"])
-                        )
-                    except (KeyError, TypeError, ValueError):
-                        valid = False
-                label = f"{screen_name}.{name}" if valid else f"{screen_name}.{name}  (RECT không hợp lệ)"
-                item = QListWidgetItem(label)
-                item.setData(Qt.ItemDataRole.UserRole, (screen_name, name))
-                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Unchecked)
-                if not valid:
-                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
-                self.template_list.addItem(item)
-        layout.addWidget(self.template_list, 1)
+        layout.addWidget(QLabel("Chọn các screen nguồn cần gộp vào screen đích:"))
+        self.screen_list = QListWidget()
+        for screen_name in screens:
+            item = QListWidgetItem(screen_name)
+            item.setData(Qt.ItemDataRole.UserRole, screen_name)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Unchecked)
+            self.screen_list.addItem(item)
+        layout.addWidget(self.screen_list, 1)
 
-        layout.addWidget(QLabel("Ảnh sẽ được tự động sắp xếp gọn bằng thuật toán MaxRects (padding 2 px)."))
+        layout.addWidget(QLabel(
+            "Toàn bộ template của screen đích và các screen nguồn được chọn sẽ được gom vào một atlas. "
+            "Nếu trùng tên, template sau sẽ tự thêm hậu tố _1, _2... để có tên duy nhất."
+        ))
 
         selection = QHBoxLayout()
         select_all = QPushButton("Chọn tất cả")
@@ -253,18 +233,15 @@ class TemplateExportDialog(QDialog):
         layout.addWidget(buttons)
 
     def _set_all(self, state):
-        for index in range(self.template_list.count()):
-            item = self.template_list.item(index)
-            if item.flags() & Qt.ItemFlag.ItemIsEnabled:
-                item.setCheckState(state)
+        for index in range(self.screen_list.count()):
+            self.screen_list.item(index).setCheckState(state)
 
-    def selected_templates(self):
-        selected = []
-        for index in range(self.template_list.count()):
-            item = self.template_list.item(index)
-            if item.checkState() == Qt.CheckState.Checked:
-                selected.append(item.data(Qt.ItemDataRole.UserRole))
-        return selected
+    def selected_screens(self):
+        return [
+            self.screen_list.item(index).data(Qt.ItemDataRole.UserRole)
+            for index in range(self.screen_list.count())
+            if self.screen_list.item(index).checkState() == Qt.CheckState.Checked
+        ]
 
 
 class DerivedScreenExportDialog(QDialog):
@@ -1909,32 +1886,37 @@ class TemplateEditorWindow(QMainWindow):
             return
 
         target_name = dialog.target_combo.currentText()
-        selected = [
-            (screen_name, name)
-            for screen_name, name in dialog.selected_templates()
-            if screen_name != target_name
+        source_names = [
+            name for name in dialog.selected_screens()
+            if name != target_name
         ]
-        if not selected:
+        if not source_names:
             QMessageBox.information(
-                self, "Chưa chọn template",
-                "Hãy chọn ít nhất một template thuộc screen khác với target screen.",
+                self, "Chưa chọn screen",
+                "Hãy chọn ít nhất một screen nguồn khác với screen đích.",
             )
             return
 
         target_screen = self.document["screens"][target_name]
-        target_source = str(target_screen.get("source_image", ""))
-        target_path = self._resolve_image_path(target_source)
+        target_path = self._resolve_image_path(str(target_screen.get("source_image", "")))
         if not target_path or not target_path.is_file():
-            QMessageBox.critical(self, "Không tìm thấy ảnh", f"Không đọc được source_image của target:\n{target_source}")
+            QMessageBox.critical(
+                self, "Không tìm thấy ảnh",
+                f"Không đọc được source_image của target:\\n{target_screen.get('source_image', '')}",
+            )
             return
 
-        # Crop each selected template separately, then pack all crops into one atlas.
         definitions = {}
-        names = set()
-        output_stem = target_path.stem.removesuffix("_templates")
-        source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
-        source_entries.extend(selected)
+        used_names = set()
         atlas_entries = []
+        source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
+        for source_screen_name in source_names:
+            source_screen = self.document["screens"][source_screen_name]
+            source_entries.extend(
+                (source_screen_name, name)
+                for name in source_screen.get("templates", {})
+            )
+
         for source_screen_name, template_name in source_entries:
             source_screen = self.document["screens"][source_screen_name]
             definition = source_screen.get("templates", {}).get(template_name, {})
@@ -1945,23 +1927,24 @@ class TemplateEditorWindow(QMainWindow):
                     f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'.",
                 )
                 return
-            if source_screen_name != target_name:
-                if template_name in names or template_name in target_screen.get("templates", {}):
-                    QMessageBox.critical(
-                        self, "Không thể export template",
-                        f"Template '{template_name}' bị trùng tên trong target '{target_name}'.",
-                    )
-                    return
-                names.add(template_name)
-            definitions[template_name] = dict(definition)
+
+            output_name = template_name
+            suffix = 1
+            while output_name in used_names:
+                output_name = f"{template_name}_{suffix}"
+                suffix += 1
+            used_names.add(output_name)
+            definitions[output_name] = dict(definition)
             atlas_entries.append({
                 "key": f"{source_screen_name}\\0{template_name}",
-                "name": template_name,
+                "name": output_name,
                 "definition": definition,
                 "source_path": source_path,
             })
 
-        output_path = target_path.with_name(f"{output_stem}_templates.png")
+        output_path = target_path.with_name(
+            f"{target_path.stem.removesuffix('_templates')}_templates.png"
+        )
         try:
             crop_items, placements = _build_template_atlas(atlas_entries, output_path, padding=2)
         except (OSError, KeyError, TypeError, ValueError) as exc:
@@ -1976,7 +1959,6 @@ class TemplateEditorWindow(QMainWindow):
         self._history_timer.stop()
         self._commit_history()
 
-        # Rebuild rects from the packed crop positions; retain all other metadata.
         for item in crop_items:
             x, y = placements[item["key"]]
             width, height = item["image"].size
@@ -1996,9 +1978,10 @@ class TemplateEditorWindow(QMainWindow):
         self._show_screen(target_name)
         QMessageBox.information(
             self, "Export hoàn tất",
-            f"Đã ghép {len(crop_items)} template vào '{target_name}'.\n"
-            f"Ảnh atlas: {output_path}\n"
-            "Các ảnh crop tạm đã được gom vào atlas và tự động dọn dẹp.\n"
+            f"Đã gộp {len(source_names) + 1} screen vào '{target_name}'.\\n"
+            f"Đã ghép {len(crop_items)} template.\\n"
+            f"Ảnh atlas: {output_path}\\n"
+            "Các ảnh crop tạm đã được gom vào atlas và tự động dọn dẹp.\\n"
             "Hãy lưu file JSON để hoàn tất.",
         )
 
