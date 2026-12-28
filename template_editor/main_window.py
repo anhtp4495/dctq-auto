@@ -1053,7 +1053,6 @@ class TemplateEditorWindow(QMainWindow):
         self._reset_history()
         self._populate_tree()
         self._remember_file(self.template_path)
-        self.status_label.setText("Đã mở template")
         self._set_editor_enabled(False)
 
         state_key = self._editor_state_key(self.template_path)
