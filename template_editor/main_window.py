@@ -1899,8 +1899,8 @@ class TemplateEditorWindow(QMainWindow):
                 names.add(template_name)
             definitions[template_name] = dict(definition)
             atlas_entries.append({
-                "key": f"{source_screen_name}.{template_name}",
-                "name": f"{source_screen_name}.{template_name}",
+                "key": f"{source_screen_name}\\0{template_name}",
+                "name": template_name,
                 "definition": definition,
                 "source_path": source_path,
             })
@@ -1924,7 +1924,7 @@ class TemplateEditorWindow(QMainWindow):
         for item in crop_items:
             x, y = placements[item["key"]]
             width, height = item["image"].size
-            definition = definitions[item["name"].split(".", 1)[-1]]
+            definition = definitions[item["name"]]
             if not definition.get("source_rect"):
                 definition["source_rect"] = dict(definition.get("rect", {}))
             definition["rect"] = {
@@ -1942,8 +1942,7 @@ class TemplateEditorWindow(QMainWindow):
             self, "Export hoàn tất",
             f"Đã ghép {len(crop_items)} template vào '{target_name}'.\n"
             f"Ảnh atlas: {output_path}\n"
-            f"Ảnh con để debug: {crop_dir}\n\n"
-            "Thư mục ảnh con được giữ nguyên; bạn có thể xóa thủ công sau khi kiểm tra.\n"
+            "Các ảnh crop tạm đã được gom vào atlas và tự động dọn dẹp.\n"
             "Hãy lưu file JSON để hoàn tất.",
         )
 
