@@ -19,6 +19,7 @@ class ImagePreview(QWidget):
         self._replacement_pixmap = QPixmap()
         self._replacement_rect = None
         self._rect = None
+        self._source_rect = None
         self._search_rect = None
         self._image_path = ""
         self._zoom = 1.0
@@ -32,20 +33,22 @@ class ImagePreview(QWidget):
         self.setMinimumSize(300, 220)
         self.setMouseTracking(True)
 
-    def set_content(self, image_path: str | Path | None, rect=None, search_rect=None):
+    def set_content(self, image_path: str | Path | None, rect=None, search_rect=None, source_rect=None):
         self._image_path = str(image_path or "")
         self._pixmap = QPixmap(self._image_path) if self._image_path else QPixmap()
         self._replacement_pixmap = QPixmap()
         self._replacement_rect = None
         self._rect = rect
+        self._source_rect = source_rect
         self._search_rect = search_rect
         self._zoom = 1.0
         self._pan = QPoint(0, 0)
         self._drag_start = self._drag_current = None
         self.update()
 
-    def set_overlays(self, rect=None, search_rect=None):
+    def set_overlays(self, rect=None, search_rect=None, source_rect=None):
         self._rect = rect
+        self._source_rect = source_rect
         self._search_rect = search_rect
         self.update()
 
@@ -244,6 +247,7 @@ class ImagePreview(QWidget):
         sy = target.height() / self._pixmap.height()
 
         for value, color, label in (
+            (self._source_rect, QColor("#b58cff"), "SOURCE"),
             (self._search_rect, QColor("#36c5f0"), "SEARCH"),
             (self._rect, QColor("#ffb547"), "RECT"),
         ):
@@ -258,7 +262,7 @@ class ImagePreview(QWidget):
             painter.fillRect(overlay, QColor(color.red(), color.green(), color.blue(), 35))
             painter.setPen(QPen(color, 2))
             painter.drawRect(overlay)
-            if label == "SEARCH":
+            if label in ("SEARCH", "SOURCE"):
                 painter.setPen(QColor("#ffffff"))
                 painter.drawText(
                     overlay.adjusted(4, 2, -3, -2),
