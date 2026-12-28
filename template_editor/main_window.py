@@ -1048,24 +1048,70 @@ class TemplateEditorWindow(QMainWindow):
     def add_screen(self):
         if not self.template_path:
             return
-        name, ok = QInputDialog.getText(self, "Thêm screen", "Tên screen:")
-        name = name.strip()
-        if not ok or not name:
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Thêm Screen")
+        dialog.setMinimumWidth(620)
+        layout = QVBoxLayout(dialog)
+
+        form = QFormLayout()
+        name_edit = QLineEdit()
+        name_edit.setPlaceholderText("ten_screen")
+        form.addRow("Tên screen:", name_edit)
+
+        path_row = QHBoxLayout()
+        source_edit = QLineEdit()
+        source_edit.setPlaceholderText("Nhập đường dẫn source image, kể cả file chưa tồn tại")
+        browse_button = QPushButton("Chọn file...")
+        path_row.addWidget(source_edit, 1)
+        path_row.addWidget(browse_button)
+        form.addRow("Source image:", path_row)
+        layout.addLayout(form)
+
+        def browse_source_image():
+            start_dir = str(self.template_path.parent / "resources" / "screens")
+            image, _ = QFileDialog.getOpenFileName(
+                dialog, "Chọn source image", start_dir,
+                "Images (*.png *.jpg *.jpeg *.bmp *.webp)",
+            )
+            if image:
+                source_edit.setText(image)
+
+        browse_button.clicked.connect(browse_source_image)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Tạo Screen")
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+
+        name = name_edit.text().strip()
+        image = source_edit.text().strip()
+        if not name:
+            QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên screen.")
             return
         if name in self.document["screens"]:
             QMessageBox.warning(self, "Trùng tên", "Screen này đã tồn tại trong file.")
             return
-        image, _ = QFileDialog.getOpenFileName(
-            self, "Chọn source image cho screen", str(REPO_ROOT / "resources" / "screens"),
-            "Images (*.png *.jpg *.jpeg *.bmp)",
-        )
         if not image:
+            QMessageBox.warning(self, "Thiếu đường dẫn", "Hãy nhập hoặc chọn source image.")
             return
-        image_path = Path(image).resolve()
+
+        image_path = Path(image).expanduser()
+        if not image_path.is_absolute():
+            image_path = (self.template_path.parent / image_path).resolve()
+        else:
+            image_path = image_path.resolve()
         try:
             source_image = image_path.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             source_image = str(image_path)
+
         self._history_timer.stop()
         self._commit_history()
         self.document["screens"][name] = {"source_image": source_image, "templates": {}}
