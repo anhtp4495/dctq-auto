@@ -33,16 +33,22 @@ class ImagePreview(QWidget):
         self.setMinimumSize(300, 220)
         self.setMouseTracking(True)
 
-    def set_content(self, image_path: str | Path | None, rect=None, search_rect=None, source_rect=None):
-        self._image_path = str(image_path or "")
+    def set_content(
+        self, image_path: str | Path | None, rect=None, search_rect=None,
+        source_rect=None, preserve_view=False,
+    ):
+        new_image_path = str(image_path or "")
+        keep_view = preserve_view and new_image_path == self._image_path
+        self._image_path = new_image_path
         self._pixmap = QPixmap(self._image_path) if self._image_path else QPixmap()
         self._replacement_pixmap = QPixmap()
         self._replacement_rect = None
         self._rect = rect
         self._source_rect = source_rect
         self._search_rect = search_rect
-        self._zoom = 1.0
-        self._pan = QPoint(0, 0)
+        if not keep_view:
+            self._zoom = 1.0
+            self._pan = QPoint(0, 0)
         self._drag_start = self._drag_current = None
         self.update()
 
