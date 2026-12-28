@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QSplitter,
-    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from PIL import Image
@@ -429,26 +429,32 @@ class TemplateEditorWindow(QMainWindow):
         self.export_action.triggered.connect(self.export_templates)
         self.menu_button.setMenu(self.menu)
 
+        self.quick_access_toolbar = QToolBar("Quick Access Toolbar", self)
+        self.quick_access_toolbar.setObjectName("quickAccessToolBar")
+        self.quick_access_toolbar.setMovable(False)
+        self.quick_access_toolbar.setFloatable(False)
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.quick_access_toolbar)
+
         self.save_button = QToolButton()
         self.save_button.setText("💾")
         self.save_button.setToolTip("Lưu thay đổi (Ctrl+S)")
-        self.save_button.setFixedSize(36, 36)
+        self.save_button.setFixedSize(32, 32)
         self.save_button.clicked.connect(self.save_file)
-        header.addWidget(self.save_button)
+        self.quick_access_toolbar.addWidget(self.save_button)
 
         self.undo_button = QToolButton()
         self.undo_button.setText("↶")
         self.undo_button.setToolTip("Undo (Ctrl+Z)")
-        self.undo_button.setFixedSize(36, 36)
+        self.undo_button.setFixedSize(32, 32)
         self.undo_button.clicked.connect(self.undo)
-        header.addWidget(self.undo_button)
+        self.quick_access_toolbar.addWidget(self.undo_button)
 
         self.redo_button = QToolButton()
         self.redo_button.setText("↷")
         self.redo_button.setToolTip("Redo (Ctrl+Y / Ctrl+Shift+Z)")
-        self.redo_button.setFixedSize(36, 36)
+        self.redo_button.setFixedSize(32, 32)
         self.redo_button.clicked.connect(self.redo)
-        header.addWidget(self.redo_button)
+        self.quick_access_toolbar.addWidget(self.redo_button)
 
         header.addWidget(self.menu_button)
         root.addLayout(header)
