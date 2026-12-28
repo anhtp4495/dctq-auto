@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QSplitter,
-    QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from PIL import Image
@@ -397,6 +397,30 @@ class TemplateEditorWindow(QMainWindow):
         root.setSpacing(10)
 
         header = QHBoxLayout()
+
+        # Keep the quick-access commands in the same top row as the app heading,
+        # rather than using QMainWindow's toolbar area (which creates another row).
+        self.save_button = QToolButton()
+        self.save_button.setText("💾")
+        self.save_button.setToolTip("Lưu thay đổi (Ctrl+S)")
+        self.save_button.setFixedSize(32, 32)
+        self.save_button.clicked.connect(self.save_file)
+        header.addWidget(self.save_button)
+
+        self.undo_button = QToolButton()
+        self.undo_button.setText("↶")
+        self.undo_button.setToolTip("Undo (Ctrl+Z)")
+        self.undo_button.setFixedSize(32, 32)
+        self.undo_button.clicked.connect(self.undo)
+        header.addWidget(self.undo_button)
+
+        self.redo_button = QToolButton()
+        self.redo_button.setText("↷")
+        self.redo_button.setToolTip("Redo (Ctrl+Y / Ctrl+Shift+Z)")
+        self.redo_button.setFixedSize(32, 32)
+        self.redo_button.clicked.connect(self.redo)
+        header.addWidget(self.redo_button)
+
         title = QLabel("Template Editor")
         title.setStyleSheet("font-size: 22px; font-weight: 700;")
         header.addWidget(title)
@@ -428,33 +452,6 @@ class TemplateEditorWindow(QMainWindow):
         self.export_action = self.menu.addAction("Export Template")
         self.export_action.triggered.connect(self.export_templates)
         self.menu_button.setMenu(self.menu)
-
-        self.quick_access_toolbar = QToolBar("Quick Access Toolbar", self)
-        self.quick_access_toolbar.setObjectName("quickAccessToolBar")
-        self.quick_access_toolbar.setMovable(False)
-        self.quick_access_toolbar.setFloatable(False)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.quick_access_toolbar)
-
-        self.save_button = QToolButton()
-        self.save_button.setText("💾")
-        self.save_button.setToolTip("Lưu thay đổi (Ctrl+S)")
-        self.save_button.setFixedSize(32, 32)
-        self.save_button.clicked.connect(self.save_file)
-        self.quick_access_toolbar.addWidget(self.save_button)
-
-        self.undo_button = QToolButton()
-        self.undo_button.setText("↶")
-        self.undo_button.setToolTip("Undo (Ctrl+Z)")
-        self.undo_button.setFixedSize(32, 32)
-        self.undo_button.clicked.connect(self.undo)
-        self.quick_access_toolbar.addWidget(self.undo_button)
-
-        self.redo_button = QToolButton()
-        self.redo_button.setText("↷")
-        self.redo_button.setToolTip("Redo (Ctrl+Y / Ctrl+Shift+Z)")
-        self.redo_button.setFixedSize(32, 32)
-        self.redo_button.clicked.connect(self.redo)
-        self.quick_access_toolbar.addWidget(self.redo_button)
 
         header.addWidget(self.menu_button)
         root.addLayout(header)
