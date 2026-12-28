@@ -692,14 +692,15 @@ class TemplateEditorWindow(QMainWindow):
         splitter.addWidget(center_panel)
 
         right_panel = QWidget()
-        right_panel.setMinimumWidth(260)
-        right_panel.setMaximumWidth(340)
+        right_panel.setMinimumWidth(300)
         right_layout = QVBoxLayout(right_panel)
         right_layout.setContentsMargins(6, 0, 0, 0)
         right_layout.addWidget(QLabel("THÔNG SỐ OBJECT"))
         self.editor_group = QGroupBox("Thông tin nhận diện")
         form = QFormLayout(self.editor_group)
-        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(7)
         self.name_edit = QLineEdit()
         self.name_edit.setReadOnly(True)
         self.description_edit = QLineEdit()
@@ -744,15 +745,12 @@ class TemplateEditorWindow(QMainWindow):
             header_layout.addStretch(1)
             return header_widget
 
-        form.addRow(
-            rect_header("RECT", self.pick_rect_button),
-            rect_fields(self.rect_spins),
-        )
-        form.addRow(QLabel("SOURCE_RECT"), rect_fields(self.source_rect_spins))
-        form.addRow(
-            rect_header("SEARCH_RECT", self.pick_search_rect_button),
-            rect_fields(self.search_spins),
-        )
+        form.addRow(rect_header("RECT", self.pick_rect_button))
+        form.addRow(rect_fields(self.rect_spins))
+        form.addRow(QLabel("SOURCE_RECT"))
+        form.addRow(rect_fields(self.source_rect_spins))
+        form.addRow(rect_header("SEARCH_RECT", self.pick_search_rect_button))
+        form.addRow(rect_fields(self.search_spins))
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
@@ -771,7 +769,7 @@ class TemplateEditorWindow(QMainWindow):
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 0)
-        splitter.setSizes([240, 900, 300])
+        splitter.setSizes([240, 900, 320])
         content_layout.addWidget(splitter, 1)
         self.setCentralWidget(central)
         self.undo_shortcut = QShortcut(QKeySequence.StandardKey.Undo, self)
