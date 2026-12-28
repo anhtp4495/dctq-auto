@@ -714,37 +714,41 @@ class TemplateEditorWindow(QMainWindow):
             "Chọn SEARCH_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("search_rect")
         )
 
-        def rect_row(inputs):
-            row = QHBoxLayout()
-            row.setContentsMargins(0, 0, 0, 0)
-            row.setSpacing(6)
+        def rect_fields(inputs):
+            fields_widget = QWidget()
+            fields_layout = QVBoxLayout(fields_widget)
+            fields_layout.setContentsMargins(0, 0, 0, 0)
+            fields_layout.setSpacing(4)
             for key in RECT_KEYS:
-                field = QHBoxLayout()
-                field.setContentsMargins(0, 0, 0, 0)
-                field.setSpacing(3)
-                field.addWidget(QLabel(key.capitalize()))
-                field.addWidget(inputs[key], 1)
-                row.addLayout(field, 1)
-            return row
+                field_widget = QWidget()
+                field_layout = QHBoxLayout(field_widget)
+                field_layout.setContentsMargins(0, 0, 0, 0)
+                field_layout.setSpacing(6)
+                coordinate_label = QLabel(key.capitalize())
+                coordinate_label.setFixedWidth(52)
+                field_layout.addWidget(coordinate_label)
+                field_layout.addWidget(inputs[key], 1)
+                fields_layout.addWidget(field_widget)
+            return fields_widget
 
-        def rect_label(text, button):
-            label_widget = QWidget()
-            label_layout = QHBoxLayout(label_widget)
-            label_layout.setContentsMargins(0, 0, 0, 0)
-            label_layout.setSpacing(4)
-            label_layout.addWidget(QLabel(text))
-            label_layout.addWidget(button)
-            label_layout.addStretch(1)
-            return label_widget
+        def rect_header(text, button):
+            header_widget = QWidget()
+            header_layout = QHBoxLayout(header_widget)
+            header_layout.setContentsMargins(0, 0, 0, 0)
+            header_layout.setSpacing(4)
+            header_layout.addWidget(QLabel(text))
+            header_layout.addWidget(button)
+            header_layout.addStretch(1)
+            return header_widget
 
         form.addRow(
-            rect_label("RECT", self.pick_rect_button),
-            rect_row(self.rect_spins),
+            rect_header("RECT", self.pick_rect_button),
+            rect_fields(self.rect_spins),
         )
         form.addRow(self.source_rect_title, self.source_rect_label)
         form.addRow(
-            rect_label("SEARCH_RECT", self.pick_search_rect_button),
-            rect_row(self.search_spins),
+            rect_header("SEARCH_RECT", self.pick_search_rect_button),
+            rect_fields(self.search_spins),
         )
 
         self.threshold_spin = QDoubleSpinBox()
