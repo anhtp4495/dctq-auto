@@ -6,7 +6,7 @@ from dctq_auto.tasks.common.shop_new import task_shop
 
 
 _SHOP_TASKS = (
-    (task_shop, "Cửa hàng thần bí", task_shop.pre_shop_mystic),
+    (task_shop, "Cửa hàng mới", task_shop.pre_shop),
     (task_shop_war, "Shop Chiến Tranh", task_shop_war.pre_shop_war),
 )
 
