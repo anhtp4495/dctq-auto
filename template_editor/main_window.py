@@ -525,6 +525,8 @@ class TemplateEditorWindow(QMainWindow):
         create_action.triggered.connect(self.create_file)
         open_action = self.menu.addAction("Open Template")
         open_action.triggered.connect(self.open_file)
+        self.close_template_action = self.menu.addAction("Close Template")
+        self.close_template_action.triggered.connect(self.close_template)
         self.menu.addSeparator()
         self.recent_menu = self.menu.addMenu("Open Recent")
         self.title_bar.file_button.setMenu(self.menu)
@@ -727,6 +729,7 @@ class TemplateEditorWindow(QMainWindow):
         self.remove_object_button.setEnabled(enabled)
         self.title_bar.save_button.setEnabled(bool(self.template_path) and self._dirty)
         self.format_action.setEnabled(bool(self.template_path))
+        self.close_template_action.setEnabled(bool(self.template_path))
         self.export_action.setEnabled(bool(self.document.get("screens")))
         self._update_history_controls()
 
@@ -1657,6 +1660,27 @@ class TemplateEditorWindow(QMainWindow):
             "Thư mục ảnh con được giữ nguyên; bạn có thể xóa thủ công sau khi kiểm tra.\n"
             "Hãy lưu file JSON để hoàn tất.",
         )
+
+    def close_template(self):
+        if not self.template_path or not self._confirm_discard():
+            return
+
+        self._history_timer.stop()
+        self.template_path = None
+        self.document = {}
+        self.current_screen = self.current_name = None
+        self._dirty = False
+        self._reset_history()
+        self.tree.clear()
+        self.preview.set_content(None)
+        self.image_path_label.setText("Source image: —")
+        self.current_file_label.setText("Chưa mở template")
+        self.current_file_label.setToolTip("")
+        self.setWindowTitle("DCTQ Auto - Template Editor")
+        self.title_bar.title_label.setText("DCTQ Auto - Template Editor")
+        self.title_bar.title_label.setToolTip("")
+        self.status_label.setText("Đã đóng template")
+        self._set_editor_enabled(False)
 
     def closeEvent(self, event):
         if not self._dirty:
