@@ -361,6 +361,127 @@ class TemplateImportDialog(QDialog):
         self.accept()
 
 
+
+class AddTemplateDialog(QDialog):
+    """Coordinate editor used only by the Add Template workflow."""
+
+    def __init__(self, image_path: Path, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Add Template")
+        self.resize(1120, 760)
+        self._mode = None
+        layout = QVBoxLayout(self)
+        name_row = QHBoxLayout()
+        name_row.addWidget(QLabel("Tên template key:"))
+        self.name_edit = QLineEdit()
+        self.name_edit.setPlaceholderText("ten_template")
+        name_row.addWidget(self.name_edit, 1)
+        layout.addLayout(name_row)
+        self.preview = ImagePreview()
+        self.preview.set_content(image_path)
+        self.preview.region_selected.connect(self._region_selected)
+        self.preview.point_selected.connect(self._point_selected)
+        layout.addWidget(self.preview, 1)
+        self.fields = {name: {key: QSpinBox() for key in RECT_KEYS}
+                       for name in ("rect", "source_rect", "search_rect")}
+        for group in self.fields.values():
+            for spin in group.values():
+                spin.setRange(-1, 100000)
+                spin.setKeyboardTracking(False)
+        self.anchor = {key: QSpinBox() for key in ("x", "y")}
+        for spin in self.anchor.values():
+            spin.setRange(-1, 100000)
+            spin.setKeyboardTracking(False)
+        for name in ("rect", "source_rect", "search_rect"):
+            layout.addWidget(QLabel(name.upper()))
+            row = QHBoxLayout()
+            for key in RECT_KEYS:
+                col = QVBoxLayout()
+                col.addWidget(QLabel(key.capitalize()))
+                col.addWidget(self.fields[name][key])
+                row.addLayout(col, 1)
+            layout.addLayout(row)
+            button = QPushButton(f"⌖  Chọn {name.upper()} trên ảnh")
+            button.clicked.connect(lambda checked=False, mode=name: self._start_rect(mode))
+            layout.addWidget(button)
+        layout.addWidget(QLabel("Điểm neo"))
+        anchor_row = QHBoxLayout()
+        for key in ("x", "y"):
+            col = QVBoxLayout()
+            col.addWidget(QLabel(key.upper()))
+            col.addWidget(self.anchor[key])
+            anchor_row.addLayout(col, 1)
+        anchor_button = QPushButton("⌖  Chọn điểm neo")
+        anchor_button.clicked.connect(self._start_anchor)
+        anchor_row.addWidget(anchor_button)
+        layout.addLayout(anchor_row)
+        self.hint = QLabel("Nhập tọa độ hoặc chọn trực tiếp trên ảnh.")
+        layout.addWidget(self.hint)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Add Template")
+        buttons.accepted.connect(self._accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def _start_rect(self, mode):
+        self._mode = mode
+        self.preview.set_point_selection_enabled(False)
+        self.preview.set_selection_enabled(True)
+        self.hint.setText(f"Kéo chuột trên ảnh để chọn {mode.upper()}.")
+
+    def _start_anchor(self):
+        self._mode = "anchor"
+        self.preview.set_selection_enabled(False)
+        self.preview.set_point_selection_enabled(True)
+        self.hint.setText("Click một điểm trên ảnh để đặt điểm neo (x, y).")
+
+    def _region_selected(self, rect):
+        if self._mode not in self.fields:
+            return
+        mode, self._mode = self._mode, None
+        self.preview.set_selection_enabled(False)
+        for key in RECT_KEYS:
+            self.fields[mode][key].setValue(int(rect[key]))
+        self._update_overlays()
+        self.hint.setText(f"Đã chọn {mode.upper()}.")
+
+    def _point_selected(self, point):
+        if self._mode != "anchor":
+            return
+        self._mode = None
+        self.anchor["x"].setValue(int(point["x"]))
+        self.anchor["y"].setValue(int(point["y"]))
+        self.hint.setText(f"Điểm neo: ({point['x']}, {point['y']}).")
+
+    def _update_overlays(self):
+        rect = {key: self.fields["rect"][key].value() for key in RECT_KEYS}
+        search = {key: self.fields["search_rect"][key].value() for key in RECT_KEYS}
+        self.preview.set_overlays(rect=rect, search_rect=search)
+
+    def _accept(self):
+        rect = {key: self.fields["rect"][key].value() for key in RECT_KEYS}
+        if not self.name_edit.text().strip():
+            QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên template key.")
+        elif rect["left"] < 0 or rect["top"] < 0 or rect["right"] <= rect["left"] or rect["bottom"] <= rect["top"]:
+            QMessageBox.warning(self, "RECT không hợp lệ", "Hãy nhập hoặc chọn RECT hợp lệ.")
+        else:
+            self.accept()
+
+    def definition(self):
+        rect = {key: self.fields["rect"][key].value() for key in RECT_KEYS}
+        source = {key: self.fields["source_rect"][key].value() for key in RECT_KEYS}
+        search = {key: self.fields["search_rect"][key].value() for key in RECT_KEYS}
+        if source["left"] < 0 or source["top"] < 0 or source["right"] <= source["left"] or source["bottom"] <= source["top"]:
+            source = dict(rect)
+        return {
+            "description": "", "rect": rect, "source_rect": source,
+            "search_rect": search,
+            "anchor": {key: self.anchor[key].value() for key in ("x", "y")},
+            "threshold": 0.85, "grayscale": True,
+            "match_method": "TM_CCOEFF_NORMED",
+        }
+
+
 class CustomTitleBar(QWidget):
     """Compact VS Code-style title bar with quick-access commands."""
 
@@ -574,7 +695,6 @@ class TemplateEditorWindow(QMainWindow):
         center_layout.setContentsMargins(6, 0, 6, 0)
         center_layout.addWidget(QLabel("XEM TRƯỚC SOURCE IMAGE"))
         self.preview = ImagePreview()
-        self.preview.point_selected.connect(self._on_preview_point_selected)
         center_layout.addWidget(self.preview, 1)
         legend = QHBoxLayout()
         legend.addWidget(QLabel("🟧 RECT: vùng template"))
@@ -600,30 +720,14 @@ class TemplateEditorWindow(QMainWindow):
         form.addRow("Tên object", self.name_edit)
         form.addRow("Mô tả", self.description_edit)
         self.rect_spins = self._make_rect_inputs()
-        self.source_rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
-        self.anchor_spins = {
-            key: QSpinBox() for key in ("x", "y")
-        }
-        for spin in self.anchor_spins.values():
-            spin.setRange(-1, 100000)
-            spin.setKeyboardTracking(False)
-
+        self.source_rect_title = QLabel("SOURCE_RECT")
+        self.source_rect_label = QLabel("—")
         self.pick_rect_button = self._make_pick_button(
-            "Chọn RECT trực tiếp trên ảnh",
-            lambda: self._start_rect_selection("rect"),
-        )
-        self.pick_source_rect_button = self._make_pick_button(
-            "Chọn SOURCE_RECT trực tiếp trên ảnh",
-            lambda: self._start_rect_selection("source_rect"),
+            "Chọn RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("rect")
         )
         self.pick_search_rect_button = self._make_pick_button(
-            "Chọn SEARCH_RECT trực tiếp trên ảnh",
-            lambda: self._start_rect_selection("search_rect"),
-        )
-        self.pick_anchor_button = self._make_pick_button(
-            "Click một điểm neo trên ảnh",
-            lambda: self._start_anchor_selection(),
+            "Chọn SEARCH_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("search_rect")
         )
 
         def rect_row(inputs, button):
@@ -637,17 +741,8 @@ class TemplateEditorWindow(QMainWindow):
             return row
 
         form.addRow("RECT", rect_row(self.rect_spins, self.pick_rect_button))
-        form.addRow("SOURCE_RECT", rect_row(self.source_rect_spins, self.pick_source_rect_button))
+        form.addRow(self.source_rect_title, self.source_rect_label)
         form.addRow("SEARCH_RECT", rect_row(self.search_spins, self.pick_search_rect_button))
-
-        anchor_row = QHBoxLayout()
-        for key in ("x", "y"):
-            field = QVBoxLayout()
-            field.addWidget(QLabel(key.upper()))
-            field.addWidget(self.anchor_spins[key])
-            anchor_row.addLayout(field, 1)
-        anchor_row.addWidget(self.pick_anchor_button)
-        form.addRow("Điểm neo", anchor_row)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
@@ -708,14 +803,11 @@ class TemplateEditorWindow(QMainWindow):
             QPushButton#primaryButton:hover {{ background: #1e5594; }}
         """)
         self._set_editor_enabled(False)
-        self.preview.region_selected.connect(self._on_preview_region_selected)
 
         self.description_edit.textChanged.connect(self._on_field_changed)
         for spin in (
             *self.rect_spins.values(),
-            *self.source_rect_spins.values(),
             *self.search_spins.values(),
-            *self.anchor_spins.values(),
         ):
             spin.valueChanged.connect(self._on_field_changed)
         self.threshold_spin.valueChanged.connect(self._on_field_changed)
@@ -1078,8 +1170,8 @@ class TemplateEditorWindow(QMainWindow):
         self.name_edit.clear()
         self.description_edit.clear()
         self.source_rect_label.setText("—")
-        self.source_rect_title.hide()
-        self.source_rect_label.hide()
+        self.source_rect_title.show()
+        self.source_rect_label.show()
         self._set_editor_enabled(False)
 
     def _show_template(self, screen_name: str, name: str):
@@ -1095,11 +1187,14 @@ class TemplateEditorWindow(QMainWindow):
         self.description_edit.setText(str(definition.get("description", "")))
         for key in RECT_KEYS:
             self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
-            self.source_rect_spins[key].setValue(int(definition.get("source_rect", {}).get(key, -1)))
             self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
-        anchor = definition.get("anchor", {})
-        for key in ("x", "y"):
-            self.anchor_spins[key].setValue(int(anchor.get(key, -1)))
+        source_rect = definition.get("source_rect", {})
+        self.source_rect_label.setText(
+            ", ".join(f"{key}: {source_rect.get(key, -1)}" for key in RECT_KEYS)
+            if source_rect else "—"
+        )
+        self.source_rect_title.show()
+        self.source_rect_label.show()
         self.threshold_spin.setValue(float(definition.get("threshold", 0.85)))
         self.grayscale_check.setChecked(bool(definition.get("grayscale", True)))
         method = str(definition.get("match_method", MATCH_METHODS[0]))
@@ -1116,13 +1211,7 @@ class TemplateEditorWindow(QMainWindow):
         definition["description"] = self.description_edit.text()
         rect = {key: self.rect_spins[key].value() for key in RECT_KEYS}
         definition["rect"] = rect
-        definition["source_rect"] = {
-            key: self.source_rect_spins[key].value() for key in RECT_KEYS
-        }
         definition["search_rect"] = {key: self.search_spins[key].value() for key in RECT_KEYS}
-        definition["anchor"] = {
-            key: self.anchor_spins[key].value() for key in ("x", "y")
-        }
         definition["threshold"] = self.threshold_spin.value()
         definition["grayscale"] = self.grayscale_check.isChecked()
         definition["match_method"] = self.method_combo.currentText()
@@ -1341,14 +1430,16 @@ class TemplateEditorWindow(QMainWindow):
         if not self.current_screen or self.current_screen not in self.document.get("screens", {}):
             QMessageBox.information(self, "Chưa chọn screen", "Hãy chọn screen cần thêm template trước.")
             return
-        screen = self.document["screens"][self.current_screen]
+        screen_name = self.current_screen
+        screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
         if not image_path or not image_path.is_file():
             QMessageBox.critical(self, "Không tìm thấy ảnh", "Không đọc được source_image của screen hiện tại.")
             return
-        self._set_editor_enabled(False)
-        self.preview.set_selection_enabled(True)
-        self.status_label.setText("Kéo chuột trên ảnh để chọn RECT cho template mới · lăn chuột zoom · chuột phải/giữa để pan")
+        dialog = AddTemplateDialog(image_path, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        self._insert_template(screen_name, dialog.name_edit.text().strip(), dialog.definition())
 
     def _start_rect_selection(self, mode: str):
         if not self.current_screen or not self.current_name:
@@ -1359,62 +1450,6 @@ class TemplateEditorWindow(QMainWindow):
         self.status_label.setText(
             f"Kéo chuột trái trên ảnh để chọn {label} · lăn chuột để zoom · chuột phải/giữa để pan"
         )
-
-    def _start_anchor_selection(self):
-        if not self.current_screen or not self.current_name:
-            return
-        self._selection_mode = "anchor"
-        self.preview.set_point_selection_enabled(True)
-        self.status_label.setText(
-            "Click chuột trái lên ảnh để chọn điểm neo (x, y) · lăn chuột zoom · chuột phải/giữa để pan"
-        )
-
-    def _on_preview_point_selected(self, point):
-        if self._selection_mode != "anchor":
-            return
-        self._selection_mode = None
-        self._loading = True
-        self.anchor_spins["x"].setValue(int(point["x"]))
-        self.anchor_spins["y"].setValue(int(point["y"]))
-        self._loading = False
-        self._on_field_changed()
-        self.status_label.setText(
-            f"Đã cập nhật điểm neo ({point['x']}, {point['y']}) · chưa lưu"
-        )
-
-    def _on_preview_region_selected(self, rect):
-        if self._selection_mode in ("rect", "search_rect"):
-            mode = self._selection_mode
-            self._selection_mode = None
-            self.preview.set_selection_enabled(False)
-            inputs = {
-                "rect": self.rect_spins,
-                "source_rect": self.source_rect_spins,
-                "search_rect": self.search_spins,
-            }[mode]
-            self._loading = True
-            for key in RECT_KEYS:
-                inputs[key].setValue(int(rect[key]))
-            self._loading = False
-            self._on_field_changed()
-            self.status_label.setText(
-                f"Đã cập nhật {mode.upper()} từ vùng chọn trên ảnh · chưa lưu"
-            )
-            return
-        if not self.current_screen:
-            return
-        self.preview.set_selection_enabled(False)
-        name, accepted = QInputDialog.getText(self, "Add Template", "Tên template key:")
-        name = name.strip()
-        if not accepted or not name:
-            self._set_editor_enabled(bool(self.current_name))
-            self.status_label.setText("Đã hủy Add Template")
-            return
-        if not self._insert_template(
-            self.current_screen, name,
-            self._new_template_definition(rect=rect, source_rect=rect),
-        ):
-            self._set_editor_enabled(bool(self.current_name))
 
     @staticmethod
     def _replace_image_region(source_path: Path, target_path: Path, source_rect: dict, target_rect: dict):
