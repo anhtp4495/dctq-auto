@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import uuid
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
@@ -207,6 +208,74 @@ class TemplateExportDialog(QDialog):
             if item.checkState() == Qt.CheckState.Checked:
                 selected.append(item.data(Qt.ItemDataRole.UserRole))
         return selected
+
+
+class DerivedScreenExportDialog(QDialog):
+    """Choose a parent screen and the templates copied into a derived screen."""
+
+    def __init__(self, screens: dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Export Derived Screen")
+        self.resize(480, 560)
+        self.screens = screens
+        layout = QVBoxLayout(self)
+
+        form = QFormLayout()
+        self.screen_name_edit = QLineEdit()
+        self.screen_name_edit.setPlaceholderText("screen_b")
+        form.addRow("Tên screen mới:", self.screen_name_edit)
+        self.parent_combo = QComboBox()
+        self.parent_combo.addItems([
+            name for name, screen in screens.items()
+            if not screen.get("parent_id")
+        ])
+        form.addRow("Screen nguồn:", self.parent_combo)
+        layout.addLayout(form)
+
+        layout.addWidget(QLabel("Chọn các template cần đưa sang screen phụ:"))
+        self.template_list = QListWidget()
+        layout.addWidget(self.template_list, 1)
+        self.parent_combo.currentTextChanged.connect(self._populate_templates)
+        self._populate_templates(self.parent_combo.currentText())
+
+        buttons_row = QHBoxLayout()
+        select_all = QPushButton("Chọn tất cả")
+        select_all.clicked.connect(lambda: self._set_all(Qt.CheckState.Checked))
+        deselect_all = QPushButton("Bỏ chọn")
+        deselect_all.clicked.connect(lambda: self._set_all(Qt.CheckState.Unchecked))
+        buttons_row.addWidget(select_all)
+        buttons_row.addWidget(deselect_all)
+        buttons_row.addStretch(1)
+        layout.addLayout(buttons_row)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Export")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def _populate_templates(self, screen_name):
+        self.template_list.clear()
+        screen = self.screens.get(screen_name, {})
+        for name in screen.get("templates", {}):
+            item = QListWidgetItem(name)
+            item.setData(Qt.ItemDataRole.UserRole, name)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Unchecked)
+            self.template_list.addItem(item)
+
+    def _set_all(self, state):
+        for index in range(self.template_list.count()):
+            self.template_list.item(index).setCheckState(state)
+
+    def selected_templates(self):
+        return [
+            self.template_list.item(index).data(Qt.ItemDataRole.UserRole)
+            for index in range(self.template_list.count())
+            if self.template_list.item(index).checkState() == Qt.CheckState.Checked
+        ]
 
 
 class TemplateImportDialog(QDialog):
@@ -593,6 +662,7 @@ class TemplateEditorWindow(QMainWindow):
         self._redo_stack: list[str] = []
         self._history_current = None
         self._saved_document_snapshot = None
+        self._json_cache = {}
         self._history_limit = 100
         self._history_timer = QTimer(self)
         self._history_timer.setSingleShot(True)
@@ -642,8 +712,10 @@ class TemplateEditorWindow(QMainWindow):
         truncate_action = format_menu.addAction("Truncate Template")
         truncate_action.triggered.connect(self._show_truncate_template_placeholder)
         self.menu.addSeparator()
-        self.export_action = self.menu.addAction("Export")
+        self.export_action = self.menu.addAction("Export Templates")
         self.export_action.triggered.connect(self.export_templates)
+        self.export_derived_action = self.menu.addAction("Export Derived Screen")
+        self.export_derived_action.triggered.connect(self.export_derived_screen)
         self.menu.addSeparator()
         create_action = self.menu.addAction("Create a new Template")
         create_action.triggered.connect(self.create_file)
@@ -723,6 +795,20 @@ class TemplateEditorWindow(QMainWindow):
         right_layout = QVBoxLayout(right_panel)
         right_layout.setContentsMargins(6, 0, 0, 0)
         right_layout.addWidget(QLabel("THÔNG SỐ OBJECT"))
+        self.derived_actions = QWidget()
+        derived_actions_layout = QHBoxLayout(self.derived_actions)
+        derived_actions_layout.setContentsMargins(0, 0, 0, 0)
+        derived_actions_layout.setSpacing(6)
+        self.pull_button = QPushButton("Pull")
+        self.pull_button.setToolTip("Lấy tọa độ mới từ screen nguồn")
+        self.pull_button.clicked.connect(lambda: self._sync_derived_screen("pull"))
+        self.push_button = QPushButton("Push")
+        self.push_button.setToolTip("Đẩy tọa độ đã chỉnh sửa về screen nguồn")
+        self.push_button.clicked.connect(lambda: self._sync_derived_screen("push"))
+        derived_actions_layout.addWidget(self.pull_button)
+        derived_actions_layout.addWidget(self.push_button)
+        right_layout.addWidget(self.derived_actions)
+        self.derived_actions.hide()
         self.editor_group = QGroupBox("Thông tin nhận diện")
         form = QFormLayout(self.editor_group)
         form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
@@ -885,6 +971,14 @@ class TemplateEditorWindow(QMainWindow):
         self.format_action.setEnabled(bool(self.template_path))
         self.close_template_action.setEnabled(bool(self.template_path))
         self.export_action.setEnabled(bool(self.document.get("screens")))
+        self.export_derived_action.setEnabled(bool(self.document.get("screens")))
+        is_derived = bool(
+            self.current_screen
+            and self.document.get("screens", {}).get(self.current_screen, {}).get("parent_id")
+        )
+        self.derived_actions.setVisible(is_derived)
+        self.pull_button.setEnabled(is_derived and bool(self.template_path))
+        self.push_button.setEnabled(is_derived and bool(self.template_path))
         self._update_history_controls()
 
     def _snapshot_document(self) -> str:
@@ -1076,6 +1170,7 @@ class TemplateEditorWindow(QMainWindow):
         self.current_screen = self.current_name = None
         self._dirty = False
         self._reset_history()
+        self._json_cache.clear()
         self._populate_tree()
         self._remember_file(self.template_path)
         self._set_editor_enabled(False)
@@ -1111,7 +1206,8 @@ class TemplateEditorWindow(QMainWindow):
         self.tree.blockSignals(True)
         self.tree.clear()
         for screen_name, screen in self.document.get("screens", {}).items():
-            screen_item = QTreeWidgetItem([f"▣  {screen_name}"])
+            marker = " ↗" if screen.get("parent_id") else ""
+            screen_item = QTreeWidgetItem([f"▣  {screen_name}{marker}"])
             screen_item.setData(0, Qt.ItemDataRole.UserRole, ("screen", screen_name, None))
             self.tree.addTopLevelItem(screen_item)
             for name in screen.get("templates", {}):
@@ -1807,6 +1903,324 @@ class TemplateEditorWindow(QMainWindow):
             "Hãy lưu file JSON để hoàn tất.",
         )
 
+    @staticmethod
+    def _valid_coordinate_rect(rect):
+        try:
+            return (
+                isinstance(rect, dict)
+                and all(int(rect[key]) >= 0 for key in RECT_KEYS)
+                and int(rect["right"]) > int(rect["left"])
+                and int(rect["bottom"]) > int(rect["top"])
+            )
+        except (KeyError, TypeError, ValueError):
+            return False
+
+    @staticmethod
+    def _translate_derived_rect(rect, offset_left, offset_top, reverse=False):
+        if not TemplateEditorWindow._valid_coordinate_rect(rect):
+            return dict(rect) if isinstance(rect, dict) else rect
+        direction = 1 if reverse else -1
+        translated = dict(rect)
+        translated["left"] = int(rect["left"]) + direction * offset_left
+        translated["right"] = int(rect["right"]) + direction * offset_left
+        translated["top"] = int(rect["top"]) + direction * offset_top
+        translated["bottom"] = int(rect["bottom"]) + direction * offset_top
+        return translated
+
+    @staticmethod
+    def _calculate_derived_checksum(templates):
+        checksum_data = {}
+        for name, definition in sorted(templates.items()):
+            checksum_data[name] = {
+                "rect": definition.get("rect"),
+                "search_rect": definition.get("search_rect"),
+                "source_rect": definition.get("source_rect"),
+            }
+        normalized = json.dumps(
+            checksum_data,
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+    def _derived_template_names(self, screen):
+        return list(screen.get("templates", {}))
+
+    def _derived_crop_rect(self, templates):
+        rectangles = []
+        for name, definition in templates.items():
+            rect = definition.get("source_rect")
+            if not self._valid_coordinate_rect(rect):
+                rect = definition.get("rect")
+            if not self._valid_coordinate_rect(rect):
+                raise ValueError(f"Template '{name}' không có SOURCE_RECT/RECT hợp lệ.")
+            rectangles.append(rect)
+        if not rectangles:
+            raise ValueError("Screen phụ không có template để crop.")
+        return {
+            "top": min(int(rect["top"]) for rect in rectangles),
+            "left": min(int(rect["left"]) for rect in rectangles),
+            "right": max(int(rect["right"]) for rect in rectangles),
+            "bottom": max(int(rect["bottom"]) for rect in rectangles),
+        }
+
+    def _resolve_import_path(self, parent_id):
+        imports = self.document.get("imports", {})
+        value = imports.get(parent_id)
+        if not value:
+            raise ValueError(f"Không tìm thấy parent_id '{parent_id}' trong imports.")
+        path = Path(str(value)).expanduser()
+        if not path.is_absolute():
+            path = (self.template_path.parent / path) if self.template_path else path
+        return path.resolve()
+
+    def _load_parent_document(self, parent_id):
+        path = self._resolve_import_path(parent_id)
+        if self.template_path and path == self.template_path.resolve():
+            return path, self.document
+        if not path.is_file():
+            raise FileNotFoundError(f"Không tìm thấy file nguồn: {path}")
+        modified = path.stat().st_mtime_ns
+        cache_key = str(path)
+        cached = self._json_cache.get(cache_key)
+        if cached and cached["modified"] == modified:
+            return path, cached["document"]
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(document, dict) or not isinstance(document.get("screens"), dict):
+            raise ValueError(f"File nguồn không có cấu trúc screens hợp lệ: {path}")
+        self._json_cache[cache_key] = {
+            "modified": modified,
+            "document": document,
+        }
+        return path, document
+
+    def _save_external_document(self, path, document):
+        content = json.dumps(document, ensure_ascii=False, indent=2)
+        content = self._compact_rect_json(content) + "\n"
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary.write_text(content, encoding="utf-8")
+        temporary.replace(path)
+        self._json_cache.pop(str(path.resolve()), None)
+
+    def _write_derived_image(self, parent_screen, templates, screen_name):
+        source_path = self._resolve_image_path(str(parent_screen.get("source_image", "")))
+        if not source_path or not source_path.is_file():
+            raise FileNotFoundError(
+                f"Không tìm thấy source_image của screen nguồn: {parent_screen.get('source_image', '')}"
+            )
+        crop_rect = self._derived_crop_rect(templates)
+        left, top, right, bottom = (
+            int(crop_rect[key]) for key in ("left", "top", "right", "bottom")
+        )
+        with Image.open(source_path) as image:
+            source_image = image.convert("RGBA")
+            if right > source_image.width or bottom > source_image.height:
+                raise ValueError(
+                    f"Vùng crop {right-left}x{bottom-top} vượt ngoài ảnh "
+                    f"{source_image.width}x{source_image.height}."
+                )
+            crop = source_image.crop((left, top, right, bottom))
+        safe_name = "".join(
+            char if char.isalnum() or char in "-_." else "_"
+            for char in screen_name
+        )
+        output_path = source_path.with_name(f"{source_path.stem}_{safe_name}_derived.png")
+        crop.save(output_path, format="PNG")
+        try:
+            image_value = output_path.relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            image_value = str(output_path)
+        return image_value, output_path, {
+            "top": top,
+            "left": left,
+            "right": right,
+            "bottom": bottom,
+        }
+
+    def export_derived_screen(self):
+        if not self.template_path or not self.document.get("screens"):
+            return
+        dialog = DerivedScreenExportDialog(self.document["screens"], self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        screen_name = dialog.screen_name_edit.text().strip()
+        parent_name = dialog.parent_combo.currentText()
+        selected_names = dialog.selected_templates()
+        if not screen_name:
+            QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên screen phụ.")
+            return
+        if screen_name in self.document["screens"]:
+            QMessageBox.warning(self, "Trùng tên", f"Screen '{screen_name}' đã tồn tại.")
+            return
+        if not selected_names:
+            QMessageBox.warning(self, "Chưa chọn template", "Hãy chọn ít nhất một template.")
+            return
+        parent_screen = self.document["screens"][parent_name]
+        source_templates = {
+            name: parent_screen.get("templates", {}).get(name, {})
+            for name in selected_names
+        }
+        if any(not definition for definition in source_templates.values()):
+            QMessageBox.critical(self, "Export thất bại", "Không tìm thấy template nguồn đã chọn.")
+            return
+
+        try:
+            image_value, image_path, crop_rect = self._write_derived_image(
+                parent_screen, source_templates, screen_name
+            )
+            offset_left, offset_top = crop_rect["left"], crop_rect["top"]
+            child_templates = {}
+            for name, definition in source_templates.items():
+                copied = json.loads(json.dumps(definition))
+                for field in ("rect", "search_rect", "source_rect"):
+                    copied[field] = self._translate_derived_rect(
+                        copied.get(field), offset_left, offset_top
+                    )
+                child_templates[name] = copied
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            QMessageBox.critical(self, "Export Derived Screen thất bại", str(exc))
+            return
+
+        self._history_timer.stop()
+        self._commit_history()
+        parent_id = uuid.uuid4().hex
+        self.document.setdefault("imports", {})[parent_id] = str(self.template_path.resolve())
+        self.document["screens"][screen_name] = {
+            "source_image": image_value,
+            "parent_id": parent_id,
+            "parent_screen": parent_name,
+            "parent_offset": {
+                "top": offset_top,
+                "left": offset_left,
+            },
+            "checksum": self._calculate_derived_checksum(source_templates),
+            "templates": child_templates,
+        }
+        self._dirty = True
+        self._commit_history()
+        self._populate_tree()
+        for index in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(index)
+            data = item.data(0, Qt.ItemDataRole.UserRole)
+            if data and data[1] == screen_name:
+                self.tree.setCurrentItem(item.child(0) if item.childCount() else item)
+                break
+        QMessageBox.information(
+            self,
+            "Export Derived Screen hoàn tất",
+            f"Đã tạo '{screen_name}' từ '{parent_name}'.\n"
+            f"Ảnh crop: {image_path}\n"
+            f"Số template: {len(child_templates)}\n\n"
+            "Hãy lưu file JSON để hoàn tất.",
+        )
+
+    def _sync_derived_screen(self, direction):
+        if not self.current_screen:
+            return
+        child_screen = self.document.get("screens", {}).get(self.current_screen, {})
+        parent_id = child_screen.get("parent_id")
+        parent_name = child_screen.get("parent_screen")
+        if not parent_id or not parent_name:
+            return
+        if direction not in ("pull", "push"):
+            return
+        try:
+            parent_path, parent_document = self._load_parent_document(parent_id)
+            if parent_name not in parent_document.get("screens", {}):
+                raise ValueError(f"Không tìm thấy screen nguồn '{parent_name}'.")
+            parent_screen = parent_document["screens"][parent_name]
+            child_templates = child_screen.get("templates", {})
+            names = list(child_templates)
+            parent_templates = parent_screen.get("templates", {})
+            missing = [name for name in names if name not in parent_templates]
+            if missing:
+                raise ValueError(
+                    "Các template sau không còn trong screen nguồn: " + ", ".join(missing)
+                )
+            source_subset = {name: parent_templates[name] for name in names}
+            current_parent_checksum = self._calculate_derived_checksum(source_subset)
+            saved_checksum = child_screen.get("checksum", "")
+
+            if direction == "pull":
+                if current_parent_checksum == saved_checksum:
+                    QMessageBox.information(self, "Pull", "Screen phụ đã đồng bộ, không có thay đổi.")
+                    return
+                image_value, image_path, crop_rect = self._write_derived_image(
+                    parent_screen, source_subset, self.current_screen
+                )
+                offset_left, offset_top = crop_rect["left"], crop_rect["top"]
+                updated_templates = {}
+                for name in names:
+                    current = json.loads(json.dumps(child_templates[name]))
+                    source = source_subset[name]
+                    for field in ("rect", "search_rect", "source_rect"):
+                        current[field] = self._translate_derived_rect(
+                            source.get(field), offset_left, offset_top
+                        )
+                    updated_templates[name] = current
+                self._history_timer.stop()
+                self._commit_history()
+                child_screen["templates"] = updated_templates
+                child_screen["source_image"] = image_value
+                child_screen["parent_offset"] = {
+                    "top": offset_top,
+                    "left": offset_left,
+                }
+                child_screen["checksum"] = current_parent_checksum
+                self._dirty = True
+                self._commit_history()
+                self._populate_tree()
+                self.current_screen, self.current_name = self.current_screen, None
+                self._show_screen(self.current_screen)
+                QMessageBox.information(
+                    self, "Pull hoàn tất",
+                    f"Đã cập nhật '{self.current_screen}' từ '{parent_name}'.\nẢnh crop: {image_path}",
+                )
+                return
+
+            if current_parent_checksum != saved_checksum:
+                raise ValueError(
+                    "Screen nguồn đã thay đổi kể từ lần đồng bộ gần nhất. "
+                    "Hãy Pull trước khi Push để tránh ghi đè thay đổi của screen nguồn."
+                )
+            offset = child_screen.get("parent_offset", {})
+            offset_top = int(offset.get("top", 0))
+            offset_left = int(offset.get("left", 0))
+            updated_parent_templates = json.loads(json.dumps(parent_screen.get("templates", {})))
+            for name in names:
+                updated = dict(updated_parent_templates[name])
+                child = child_templates[name]
+                for field in ("rect", "search_rect", "source_rect"):
+                    updated[field] = self._translate_derived_rect(
+                        child.get(field), offset_left, offset_top, reverse=True
+                    )
+                updated_parent_templates[name] = updated
+            new_subset = {name: updated_parent_templates[name] for name in names}
+            new_checksum = self._calculate_derived_checksum(new_subset)
+
+            if parent_path == self.template_path.resolve():
+                self._history_timer.stop()
+                self._commit_history()
+                parent_screen["templates"] = updated_parent_templates
+                child_screen["checksum"] = new_checksum
+                self._dirty = True
+                self._commit_history()
+            else:
+                parent_document["screens"][parent_name]["templates"] = updated_parent_templates
+                self._save_external_document(parent_path, parent_document)
+                child_screen["checksum"] = new_checksum
+                self._dirty = True
+                self._commit_history()
+            QMessageBox.information(
+                self, "Push hoàn tất",
+                f"Đã đẩy {len(names)} template từ '{self.current_screen}' về "
+                f"'{parent_name}'.\n"
+                "Hãy lưu file JSON hiện tại để hoàn tất.",
+            )
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            QMessageBox.critical(self, direction.capitalize() + " thất bại", str(exc))
+
     def close_template(self):
         if not self.template_path or not self._confirm_discard():
             return
@@ -1818,6 +2232,7 @@ class TemplateEditorWindow(QMainWindow):
         self.settings.remove("last_file")
         self.template_path = None
         self.document = {"screens": {}}
+        self._json_cache.clear()
         self.current_screen = self.current_name = None
         self._dirty = False
         self._reset_history()
