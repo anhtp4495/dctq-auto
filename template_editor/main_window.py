@@ -2102,14 +2102,9 @@ class TemplateEditorWindow(QMainWindow):
             QMessageBox.critical(self, "Không thể ghép ảnh", str(exc))
             return
 
-        try:
-            source_image_value = output_path.relative_to(REPO_ROOT).as_posix()
-        except ValueError:
-            source_image_value = str(output_path)
-
         self._history_timer.stop()
         self._commit_history()
-        target_screen["source_image"] = source_image_value
+        # Exporting templates must not change the screen's original source_image.
         target_screen["templates"] = definitions
         self._dirty = True
         self._commit_history()
