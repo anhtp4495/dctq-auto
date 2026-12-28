@@ -1,5 +1,10 @@
 {
   "version": 1,
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "dpi": 120
+  },
   "screens": {
     "main": {
       "source_image": "resources/screens/main/man_hinh_chinh.png",
