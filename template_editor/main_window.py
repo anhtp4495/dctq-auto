@@ -1875,7 +1875,6 @@ class TemplateEditorWindow(QMainWindow):
         definitions = {}
         names = set()
         output_stem = target_path.stem.removesuffix("_templates")
-        crop_dir = target_path.with_name(f"{output_stem}_templates")
         source_entries = [(target_name, name) for name in target_screen.get("templates", {})]
         source_entries.extend(selected)
         atlas_entries = []
@@ -2226,7 +2225,7 @@ class TemplateEditorWindow(QMainWindow):
                 parent_offsets = child_screen.get("parent_offsets", {})
                 child_parent_view = {}
                 for name, definition in child_templates.items():
-                    offset = parent_offsets.get(name, {})
+                    offset = parent_offsets.get(name, child_screen.get("parent_offset", {}))
                     offset_top = int(offset.get("top", 0))
                     offset_left = int(offset.get("left", 0))
                     restored = json.loads(json.dumps(definition))
@@ -2285,7 +2284,7 @@ class TemplateEditorWindow(QMainWindow):
             parent_offsets = child_screen.get("parent_offsets", {})
             updated_parent_templates = json.loads(json.dumps(parent_screen.get("templates", {})))
             for name in names:
-                offset = parent_offsets.get(name, {})
+                offset = parent_offsets.get(name, child_screen.get("parent_offset", {}))
                 offset_top = int(offset.get("top", 0))
                 offset_left = int(offset.get("left", 0))
                 updated = dict(updated_parent_templates[name])
