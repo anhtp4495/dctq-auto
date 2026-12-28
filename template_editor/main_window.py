@@ -2175,19 +2175,18 @@ class TemplateEditorWindow(QMainWindow):
             existing_target_screen = target_document["screens"].get(screen_name)
             if existing_target_screen is not None:
                 existing_names = set(existing_target_screen.get("templates", {}))
-                missing_names = [
-                    name for name in parent_screen.get("templates", {})
-                    if name not in existing_names
-                ]
+                source_names = set(parent_screen.get("templates", {}))
+                missing_names = sorted(existing_names - source_names)
                 if missing_names:
                     answer = QMessageBox.question(
                         self,
                         "Template chưa có trong screen đích",
-                        "Các template sau chưa tồn tại trong screen đích nên sẽ không được "
-                        "đánh dấu chọn mặc định:\n\n"
+                        "Các template sau đang có trong screen đích nhưng không tồn tại "
+                        "trong screen nguồn:\n\n"
                         + "\n".join(missing_names)
-                        + "\n\nNếu tiếp tục, chỉ các template đang được checked sẽ được export "
-                        "và screen đích sẽ bị ghi đè.\n\nTiếp tục?",
+                        + "\n\nNếu tiếp tục, screen đích sẽ được tạo lại từ các template "
+                        "được chọn ở screen nguồn; các template trên sẽ không còn trong screen đích.\n\n"
+                        "Tiếp tục?",
                         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                         QMessageBox.StandardButton.Cancel,
                     )
