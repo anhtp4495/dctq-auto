@@ -423,7 +423,6 @@ class TemplateEditorWindow(QMainWindow):
         self.format_button = QPushButton("Format JSON")
         self.format_button.setToolTip("Chuẩn hóa format JSON của file hiện tại và lưu lại")
         self.format_button.clicked.connect(self.format_file)
-        actions.addWidget(self.format_button)
         self.undo_button = QPushButton("↶")
         self.undo_button.setFixedWidth(34)
         self.undo_button.setToolTip("Undo (Ctrl+Z)")
@@ -444,6 +443,11 @@ class TemplateEditorWindow(QMainWindow):
         self.status_label = QLabel("Chưa mở template")
         actions.addWidget(self.status_label)
         root.addLayout(actions)
+
+        format_row = QHBoxLayout()
+        format_row.addWidget(self.format_button)
+        format_row.addStretch(1)
+        root.addLayout(format_row)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
