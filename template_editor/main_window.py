@@ -1959,7 +1959,16 @@ class TemplateEditorWindow(QMainWindow):
 
     @staticmethod
     def _translate_derived_rect(rect, offset_left, offset_top, reverse=False):
-        if not TemplateEditorWindow._valid_coordinate_rect(rect):
+        try:
+            valid = (
+                isinstance(rect, dict)
+                and all(key in rect for key in RECT_KEYS)
+                and int(rect["right"]) > int(rect["left"])
+                and int(rect["bottom"]) > int(rect["top"])
+            )
+        except (TypeError, ValueError):
+            valid = False
+        if not valid:
             return dict(rect) if isinstance(rect, dict) else rect
         direction = 1 if reverse else -1
         translated = dict(rect)
