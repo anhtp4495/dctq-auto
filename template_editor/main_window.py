@@ -705,8 +705,9 @@ class TemplateEditorWindow(QMainWindow):
         form.addRow("Mô tả", self.description_edit)
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
-        self.source_rect_title = QLabel("SOURCE_RECT")
-        self.source_rect_label = QLabel("—")
+        self.source_rect_spins = self._make_rect_inputs()
+        for spin in self.source_rect_spins.values():
+            spin.setReadOnly(True)
         self.pick_rect_button = self._make_pick_button(
             "Chọn RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("rect")
         )
@@ -745,7 +746,7 @@ class TemplateEditorWindow(QMainWindow):
             rect_header("RECT", self.pick_rect_button),
             rect_fields(self.rect_spins),
         )
-        form.addRow(self.source_rect_title, self.source_rect_label)
+        form.addRow(QLabel("SOURCE_RECT"), rect_fields(self.source_rect_spins))
         form.addRow(
             rect_header("SEARCH_RECT", self.pick_search_rect_button),
             rect_fields(self.search_spins),
@@ -1175,9 +1176,8 @@ class TemplateEditorWindow(QMainWindow):
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
         self.name_edit.clear()
         self.description_edit.clear()
-        self.source_rect_label.setText("—")
-        self.source_rect_title.show()
-        self.source_rect_label.show()
+        for spin in self.source_rect_spins.values():
+            spin.setValue(-1)
         self._set_editor_enabled(False)
 
     def _show_template(self, screen_name: str, name: str):
@@ -1195,12 +1195,8 @@ class TemplateEditorWindow(QMainWindow):
             self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
             self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
         source_rect = definition.get("source_rect", {})
-        self.source_rect_label.setText(
-            ", ".join(f"{key}: {source_rect.get(key, -1)}" for key in RECT_KEYS)
-            if source_rect else "—"
-        )
-        self.source_rect_title.show()
-        self.source_rect_label.show()
+        for key in RECT_KEYS:
+            self.source_rect_spins[key].setValue(int(source_rect.get(key, -1)))
         self.threshold_spin.setValue(float(definition.get("threshold", 0.85)))
         self.grayscale_check.setChecked(bool(definition.get("grayscale", True)))
         method = str(definition.get("match_method", MATCH_METHODS[0]))
