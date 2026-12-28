@@ -268,6 +268,7 @@ _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN = "quan_doan_anh_hung_liet_truyen"
 
 # Step cửa hàng
 _STEP_CUA_HANG_THAN_BI = "cua_hang_than_bi"
+_STEP_CUA_HANG_THAN_BINH = "cua_hang_than_binh"
 _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH = "cua_hang_danh_vong_mua_que_lanh"
 
 # Template dùng trong màn hình Cửa hàng.
