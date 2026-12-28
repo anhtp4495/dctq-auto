@@ -2090,8 +2090,18 @@ class TemplateEditorWindow(QMainWindow):
 
         self._history_timer.stop()
         self._commit_history()
-        parent_id = uuid.uuid4().hex
-        self.document.setdefault("imports", {})[parent_id] = str(self.template_path.resolve())
+        source_file = str(self.template_path.resolve())
+        imports = self.document.setdefault("imports", {})
+        parent_id = next(
+            (
+                key for key, value in imports.items()
+                if str(Path(str(value)).expanduser().resolve()) == source_file
+            ),
+            None,
+        )
+        if parent_id is None:
+            parent_id = uuid.uuid4().hex
+            imports[parent_id] = source_file
         self.document["screens"][screen_name] = {
             "source_image": image_value,
             "parent_id": parent_id,
@@ -2207,6 +2217,8 @@ class TemplateEditorWindow(QMainWindow):
                     "Screen nguồn đã thay đổi kể từ lần đồng bộ gần nhất. "
                     "Hãy Pull trước khi Push để tránh ghi đè thay đổi của screen nguồn."
                 )
+            self._history_timer.stop()
+            self._commit_history()
             offset = child_screen.get("parent_offset", {})
             offset_top = int(offset.get("top", 0))
             offset_left = int(offset.get("left", 0))
