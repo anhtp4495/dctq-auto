@@ -718,27 +718,7 @@ class TemplateEditorWindow(QMainWindow):
             "Chọn SEARCH_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("search_rect")
         )
 
-        def rect_fields(inputs):
-            fields_widget = QWidget()
-            fields_layout = QVBoxLayout(fields_widget)
-            fields_layout.setContentsMargins(0, 0, 0, 0)
-            fields_layout.setSpacing(4)
-            fields_widget.setStyleSheet("background: transparent;")
-            for key in RECT_KEYS:
-                field_widget = QWidget()
-                field_layout = QHBoxLayout(field_widget)
-                field_layout.setContentsMargins(0, 0, 0, 0)
-                field_layout.setSpacing(6)
-                field_widget.setStyleSheet("background: transparent;")
-                coordinate_label = QLabel(key.capitalize())
-                coordinate_label.setStyleSheet("background: transparent;")
-                coordinate_label.setFixedWidth(52)
-                field_layout.addWidget(coordinate_label)
-                field_layout.addWidget(inputs[key], 1)
-                fields_layout.addWidget(field_widget)
-            return fields_widget
-
-        def rect_header(text, button):
+        def rect_header(text, button=None):
             header_widget = QWidget()
             header_layout = QHBoxLayout(header_widget)
             header_layout.setContentsMargins(0, 0, 0, 0)
@@ -747,16 +727,23 @@ class TemplateEditorWindow(QMainWindow):
             header_label = QLabel(text)
             header_label.setStyleSheet("background: transparent;")
             header_layout.addWidget(header_label)
-            header_layout.addWidget(button)
+            if button is not None:
+                header_layout.addWidget(button)
             header_layout.addStretch(1)
             return header_widget
 
-        form.addRow(rect_header("RECT", self.pick_rect_button))
-        form.addRow(rect_fields(self.rect_spins))
-        form.addRow(QLabel("SOURCE_RECT"))
-        form.addRow(rect_fields(self.source_rect_spins))
-        form.addRow(rect_header("SEARCH_RECT", self.pick_search_rect_button))
-        form.addRow(rect_fields(self.search_spins))
+        def add_rect_fields(inputs):
+            for key in RECT_KEYS:
+                coordinate_label = QLabel(key.capitalize())
+                coordinate_label.setStyleSheet("background: transparent;")
+                form.addRow(coordinate_label, inputs[key])
+
+        form.addRow(rect_header("RECT", self.pick_rect_button), QWidget())
+        add_rect_fields(self.rect_spins)
+        form.addRow(rect_header("SOURCE_RECT"), QWidget())
+        add_rect_fields(self.source_rect_spins)
+        form.addRow(rect_header("SEARCH_RECT", self.pick_search_rect_button), QWidget())
+        add_rect_fields(self.search_spins)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
