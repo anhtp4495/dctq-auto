@@ -3,7 +3,8 @@
   "resolution": {
     "width": 640,
     "height": 360,
-    "dpi": 120
+    "dpi": 120,
+    "aspect_ratio": "16:9"
   },
   "screens": {
     "main": {
