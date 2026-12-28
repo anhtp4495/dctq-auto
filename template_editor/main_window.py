@@ -1662,6 +1662,7 @@ class TemplateEditorWindow(QMainWindow):
         self.tree.blockSignals(True)
         self.tree.clear()
         self.tree.blockSignals(False)
+        self.settings.remove("last_file")
         self.template_path = None
         self.document = {"screens": {}}
         self.current_screen = self.current_name = None
