@@ -382,6 +382,13 @@ class CustomTitleBar(QWidget):
         self.app_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.app_icon)
 
+        self.file_button = QToolButton(self)
+        self.file_button.setText("File")
+        self.file_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.file_button.setFixedHeight(28)
+        self.file_button.setStyleSheet("QToolButton { border: 0; border-radius: 4px; padding: 0 9px; font-size: 13px; } QToolButton:hover { background: palette(mid); }")
+        layout.addWidget(self.file_button)
+
         for symbol, tooltip, callback in (
             ("💾", "Lưu thay đổi (Ctrl+S)", save),
             ("↶", "Undo (Ctrl+Z)", undo),
@@ -498,41 +505,30 @@ class TemplateEditorWindow(QMainWindow):
         header = QHBoxLayout()
         header.setContentsMargins(0, 0, 0, 0)
         header.setSpacing(8)
-        self.file_combo = QComboBox()
-        self.file_combo.setMinimumWidth(300)
-        self.file_combo.setPlaceholderText("Chọn template đã mở gần đây")
-        self.file_combo.currentIndexChanged.connect(self._on_history_selected)
-        header.addWidget(QLabel("Template:"))
-        header.addWidget(self.file_combo, 1)
-        self.open_button = QPushButton("📂  Chọn file")
-        self.open_button.clicked.connect(self.open_file)
-        header.addWidget(self.open_button)
-        self.new_file_button = QPushButton("＋  Tạo file")
-        self.new_file_button.clicked.connect(self.create_file)
-        header.addWidget(self.new_file_button)
+        self.current_file_label = QLabel("Chưa mở template")
+        self.current_file_label.setMinimumWidth(300)
+        header.addWidget(self.current_file_label, 1)
+        content_layout.addLayout(header)
 
-        self.menu_button = QToolButton()
-        self.menu_button.setText("☰")
-        self.menu_button.setToolTip("Menu")
-        self.menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.menu_button.setStyleSheet("QToolButton { font-size: 20px; padding: 4px 10px; }")
         self.menu = QMenu(self)
         format_menu = self.menu.addMenu("Format")
         self.format_action = format_menu.addAction("Format JSON Template")
         self.format_action.triggered.connect(self.format_file)
         truncate_action = format_menu.addAction("Truncate Template")
         truncate_action.triggered.connect(self._show_truncate_template_placeholder)
-        self.export_action = self.menu.addAction("Export Template")
+        self.menu.addSeparator()
+        self.export_action = self.menu.addAction("Export")
         self.export_action.triggered.connect(self.export_templates)
-        self.menu_button.setMenu(self.menu)
-
-        header.addWidget(self.menu_button)
-        content_layout.addLayout(header)
+        self.menu.addSeparator()
+        create_action = self.menu.addAction("Create a new Template")
+        create_action.triggered.connect(self.create_file)
+        open_action = self.menu.addAction("Open Template")
+        open_action.triggered.connect(self.open_file)
+        self.menu.addSeparator()
+        self.recent_menu = self.menu.addMenu("Open Recent")
+        self.title_bar.file_button.setMenu(self.menu)
 
         actions = QHBoxLayout()
-        self.remove_file_button = QPushButton("Xóa file")
-        self.remove_file_button.clicked.connect(self.remove_file)
-        actions.addWidget(self.remove_file_button)
         actions.addStretch(1)
         self.status_label = QLabel("Chưa mở template")
         actions.addWidget(self.status_label)
@@ -730,7 +726,6 @@ class TemplateEditorWindow(QMainWindow):
         self.remove_object_button.setEnabled(enabled)
         self.title_bar.save_button.setEnabled(bool(self.template_path) and self._dirty)
         self.format_action.setEnabled(bool(self.template_path))
-        self.remove_file_button.setEnabled(bool(self.template_path))
         self.export_action.setEnabled(bool(self.document.get("screens")))
         self._update_history_controls()
 
@@ -827,45 +822,44 @@ class TemplateEditorWindow(QMainWindow):
 
     def _load_history(self):
         paths = self.settings.value("recent_files", [], type=list)
+        valid_paths = [str(Path(value)) for value in paths if Path(value).is_file()]
+        self.settings.setValue("recent_files", valid_paths[:20])
+        self._refresh_recent_menu()
         last = str(self.settings.value("last_file", ""))
-        self.file_combo.blockSignals(True)
-        self.file_combo.clear()
-        for value in paths:
-            path = Path(value)
-            if path.is_file():
-                self.file_combo.addItem(path.name, str(path))
-        self.file_combo.blockSignals(False)
         if last and Path(last).is_file():
             self.load_file(Path(last))
 
+    def _refresh_recent_menu(self):
+        self.recent_menu.clear()
+        paths = self.settings.value("recent_files", [], type=list)
+        valid_paths = [str(Path(value)) for value in paths if Path(value).is_file()]
+        if not valid_paths:
+            empty_action = self.recent_menu.addAction("(No recent files)")
+            empty_action.setEnabled(False)
+            return
+        for value in valid_paths[:20]:
+            path = Path(value)
+            action = self.recent_menu.addAction(path.name)
+            action.setToolTip(str(path))
+            action.triggered.connect(
+                lambda checked=False, recent_path=path: self._open_recent(recent_path)
+            )
+
     def _remember_file(self, path: Path):
         values = [str(path)]
-        for index in range(self.file_combo.count()):
-            value = self.file_combo.itemData(index)
-            if value and value != str(path) and Path(value).is_file():
+        for value in self.settings.value("recent_files", [], type=list):
+            if value != str(path) and Path(value).is_file():
                 values.append(value)
         values = values[:20]
         self.settings.setValue("recent_files", values)
         self.settings.setValue("last_file", str(path))
-        self.file_combo.blockSignals(True)
-        self.file_combo.clear()
-        for value in values:
-            self.file_combo.addItem(Path(value).name, value)
-        self.file_combo.setCurrentIndex(0)
-        self.file_combo.blockSignals(False)
+        self._refresh_recent_menu()
 
-    def _on_history_selected(self, index: int):
-        if index < 0:
+    def _open_recent(self, path: Path):
+        if path == self.template_path or not path.is_file():
             return
-        value = self.file_combo.itemData(index)
-        if value and Path(value) != self.template_path:
-            if self._confirm_discard():
-                self.load_file(Path(value))
-            elif self.template_path:
-                previous = self.file_combo.findData(str(self.template_path))
-                self.file_combo.blockSignals(True)
-                self.file_combo.setCurrentIndex(previous)
-                self.file_combo.blockSignals(False)
+        if self._confirm_discard():
+            self.load_file(path)
 
     def _confirm_discard(self) -> bool:
         if not self._dirty:
@@ -926,6 +920,8 @@ class TemplateEditorWindow(QMainWindow):
         self._reset_history()
         self._populate_tree()
         self._remember_file(self.template_path)
+        self.current_file_label.setText(str(self.template_path))
+        self.current_file_label.setToolTip(str(self.template_path))
         self.status_label.setText(f"{self.template_path.name}  ·  {len(self.document['screens'])} screen")
         self._set_editor_enabled(False)
 
@@ -1657,43 +1653,6 @@ class TemplateEditorWindow(QMainWindow):
             "Thư mục ảnh con được giữ nguyên; bạn có thể xóa thủ công sau khi kiểm tra.\n"
             "Hãy lưu file JSON để hoàn tất.",
         )
-
-    def remove_file(self):
-        if not self.template_path:
-            return
-        answer = QMessageBox.warning(
-            self, "Xóa file template",
-            f"Thao tác này sẽ xóa file khỏi ổ đĩa:\n{self.template_path}\n\nBạn có chắc chắn?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes or not self._confirm_discard():
-            return
-        try:
-            self.template_path.unlink()
-        except OSError as exc:
-            QMessageBox.critical(self, "Không xóa được file", str(exc))
-            return
-        removed = str(self.template_path)
-        paths = [self.file_combo.itemData(i) for i in range(self.file_combo.count())]
-        paths = [value for value in paths if value and value != removed and Path(value).is_file()]
-        self.settings.setValue("recent_files", paths)
-        self.settings.setValue("last_file", paths[0] if paths else "")
-        self.template_path = None
-        self.document = {}
-        self.current_screen = self.current_name = None
-        self._dirty = False
-        self._reset_history()
-        self.file_combo.blockSignals(True)
-        self.file_combo.clear()
-        for value in paths:
-            self.file_combo.addItem(Path(value).name, value)
-        self.file_combo.blockSignals(False)
-        self.tree.clear()
-        self.preview.set_content(None)
-        self.image_path_label.setText("Source image: —")
-        self.status_label.setText("Đã xóa file template")
-        self._set_editor_enabled(False)
 
     def closeEvent(self, event):
         if not self._dirty:
