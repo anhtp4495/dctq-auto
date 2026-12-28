@@ -205,7 +205,6 @@ class TemplateImportDialog(QDialog):
     def __init__(self, source_path: Path, target_path: Path, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Import Template")
-        self.setWindowState(self.windowState() | Qt.WindowState.WindowFullScreen)
         self.source_path = source_path
         self.source_rect = None
         self.target_rect = None
@@ -307,6 +306,12 @@ class TemplateImportDialog(QDialog):
         buttons.accepted.connect(self._accept_import)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # QDialog.exec() có thể áp lại trạng thái cửa sổ khi bắt đầu hiển thị.
+        # Đặt fullscreen sau khi dialog đã được show để Qt áp dụng ổn định.
+        QTimer.singleShot(0, self.showFullScreen)
 
     def _confirm_exit(self):
         answer = QMessageBox.question(
