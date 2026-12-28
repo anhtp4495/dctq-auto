@@ -257,6 +257,81 @@
         }
       }
     },
+    "accounts": {
+      "source_image": "resources/screens/accounts/accounts.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "rect": { "top": 1247, "left": 28, "right": 95, "bottom": 1301 },
+          "search_rect": { "top": 0, "left": 0, "right": 433, "bottom": 407 },
+          "description": "Màn hình chính của game.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "en": {
+          "rect": { "top": 2196, "left": 1156, "right": 1253, "bottom": 2242 },
+          "search_rect": { "top": 251, "left": 478, "right": 1013, "bottom": 364 },
+          "description": "[Màn hình đăng nhập] - Login",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "vi": {
+          "rect": { "top": 2189, "left": 176, "right": 318, "bottom": 2240 },
+          "search_rect": { "top": 251, "left": 478, "right": 1013, "bottom": 364 },
+          "description": "[Màn hình đăng nhập] - Đăng nhập",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "waiting": {
+          "rect": { "top": 518, "left": 960, "right": 1046, "bottom": 561 },
+          "search_rect": { "top": 469, "left": 837, "right": 1076, "bottom": 612 },
+          "description": "Nhận diện màn hình đang chờ đăng nhập.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thong_tin_dang_nhap_khong_dung": {
+          "rect": { "top": 3670, "left": 489, "right": 1374, "bottom": 3804 },
+          "search_rect": { "top": 0, "left": 0, "right": 1920, "bottom": 1080 },
+          "description": "Nhận diện thông báo thông tin đăng nhập không đúng.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trang_ca_nhan": {
+          "rect": { "top": 4353, "left": 793, "right": 1122, "bottom": 4418 },
+          "search_rect": { "top": 0, "left": 750, "right": 1200, "bottom": 200 },
+          "description": "Nhận diện màn hình profile sau khi vào game.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "trang_ca_nhan_tuy_chon": {
+          "rect": { "top": 5307, "left": 1774, "right": 1811, "bottom": 5357 },
+          "search_rect": { "top": 955, "left": 1739, "right": 1872, "bottom": 1060 },
+          "description": "Nhận diện màn hình profile sau khi vào game.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tuy_chon": {
+          "rect": { "top": 6100, "left": 759, "right": 1153, "bottom": 6163 },
+          "search_rect": { "top": 92, "left": 599, "right": 1363, "bottom": 1006 },
+          "description": "Đang mở màn hình - Tùy chọn tài khoản.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "cai_dat_nguoi_dung": {
+          "rect": { "top": 7255, "left": 878, "right": 1048, "bottom": 7309 },
+          "search_rect": { "top": 728, "left": 696, "right": 1530, "bottom": 956 },
+          "description": "Đang mở màn hình - Cài đặt người dùng.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "doi_tai_khoan": {
+          "rect": { "top": 8222, "left": 1042, "right": 1317, "bottom": 8313 },
+          "search_rect": { "top": 242, "left": 666, "right": 1380, "bottom": 839 },
+          "description": "Đang mở màn hình - Đổi tài khoản.",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "accounts1": {
       "source_image": "resources/screens/accounts/waiting.png",
       "templates": {
