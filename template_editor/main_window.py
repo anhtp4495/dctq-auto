@@ -503,14 +503,6 @@ class TemplateEditorWindow(QMainWindow):
         content_layout.setSpacing(10)
         root.addWidget(content, 1)
 
-        header = QHBoxLayout()
-        header.setContentsMargins(0, 0, 0, 0)
-        header.setSpacing(8)
-        self.current_file_label = QLabel("Chưa mở template")
-        self.current_file_label.setMinimumWidth(300)
-        header.addWidget(self.current_file_label, 1)
-        content_layout.addLayout(header)
-
         self.menu = QMenu(self)
         format_menu = self.menu.addMenu("Format")
         self.format_action = format_menu.addAction("Format JSON Template")
@@ -826,7 +818,7 @@ class TemplateEditorWindow(QMainWindow):
 
     def _load_history(self):
         paths = self.settings.value("recent_files", [], type=list)
-        valid_paths = [str(Path(value)) for value in paths if Path(value).is_file()]
+        valid_paths = [str(Path(value).resolve()) for value in paths if Path(value).is_file()]
         self.settings.setValue("recent_files", valid_paths[:20])
         self._refresh_recent_menu()
         last = str(self.settings.value("last_file", ""))
@@ -836,15 +828,16 @@ class TemplateEditorWindow(QMainWindow):
     def _refresh_recent_menu(self):
         self.recent_menu.clear()
         paths = self.settings.value("recent_files", [], type=list)
-        valid_paths = [str(Path(value)) for value in paths if Path(value).is_file()]
+        valid_paths = [str(Path(value).resolve()) for value in paths if Path(value).is_file()]
         if not valid_paths:
             empty_action = self.recent_menu.addAction("(No recent files)")
             empty_action.setEnabled(False)
             return
         for value in valid_paths[:20]:
             path = Path(value)
-            action = self.recent_menu.addAction(path.name)
-            action.setToolTip(str(path))
+            absolute_path = str(path.resolve())
+            action = self.recent_menu.addAction(absolute_path)
+            action.setToolTip(absolute_path)
             action.triggered.connect(
                 lambda checked=False, recent_path=path: self._open_recent(recent_path)
             )
@@ -927,8 +920,6 @@ class TemplateEditorWindow(QMainWindow):
         self._reset_history()
         self._populate_tree()
         self._remember_file(self.template_path)
-        self.current_file_label.setText(str(self.template_path))
-        self.current_file_label.setToolTip(str(self.template_path))
         self.status_label.setText(f"{self.template_path.name}  ·  {len(self.document['screens'])} screen")
         self._set_editor_enabled(False)
 
@@ -1678,8 +1669,6 @@ class TemplateEditorWindow(QMainWindow):
         self._reset_history()
         self.preview.set_content(None)
         self.image_path_label.setText("Source image: —")
-        self.current_file_label.setText("Chưa mở template")
-        self.current_file_label.setToolTip("")
         self.setWindowTitle("DCTQ Auto - Template Editor")
         self.title_bar.title_label.setText("DCTQ Auto - Template Editor")
         self.title_bar.title_label.setToolTip("")
