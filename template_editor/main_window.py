@@ -738,11 +738,11 @@ class TemplateEditorWindow(QMainWindow):
                 coordinate_label.setStyleSheet("background: transparent;")
                 form.addRow(coordinate_label, inputs[key])
 
-        form.addRow(rect_header("RECT", self.pick_rect_button), QWidget())
+        form.addRow(QLabel("RECT"), self.pick_rect_button)
         add_rect_fields(self.rect_spins)
-        form.addRow(rect_header("SOURCE_RECT"), QWidget())
+        form.addRow(QLabel("SOURCE_RECT"), QWidget())
         add_rect_fields(self.source_rect_spins)
-        form.addRow(rect_header("SEARCH_RECT", self.pick_search_rect_button), QWidget())
+        form.addRow(QLabel("SEARCH_RECT"), self.pick_search_rect_button)
         add_rect_fields(self.search_spins)
 
         self.threshold_spin = QDoubleSpinBox()
