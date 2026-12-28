@@ -2,11 +2,11 @@
 
 from dctq_auto.tasks.common.shop import task_close_shop, task_open_shop
 from dctq_auto.tasks.common.shop.shop_war import task_shop_war
-from dctq_auto.tasks.common.shop_new import task_shop_mystic
+from dctq_auto.tasks.common.shop_new import task_shop
 
 
 _SHOP_TASKS = (
-    (task_shop_mystic, "Cửa hàng thần bí", task_shop_mystic.pre_shop_mystic),
+    (task_shop, "Cửa hàng thần bí", task_shop.pre_shop_mystic),
     (task_shop_war, "Shop Chiến Tranh", task_shop_war.pre_shop_war),
 )
 
