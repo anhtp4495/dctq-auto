@@ -361,12 +361,100 @@ class TemplateImportDialog(QDialog):
         self.accept()
 
 
+class CustomTitleBar(QWidget):
+    """Compact VS Code-style title bar with quick-access commands."""
+
+    def __init__(self, window: QMainWindow, save, undo, redo):
+        super().__init__(window)
+        self._window = window
+        self.setFixedHeight(38)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 0, 6, 0)
+        layout.setSpacing(4)
+
+        self.app_icon = QLabel()
+        icon = window.windowIcon()
+        if not icon.isNull():
+            self.app_icon.setPixmap(icon.pixmap(18, 18))
+        else:
+            self.app_icon.setText("⚔")
+        self.app_icon.setFixedSize(22, 22)
+        self.app_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.app_icon)
+
+        for symbol, tooltip, callback in (
+            ("💾", "Lưu thay đổi (Ctrl+S)", save),
+            ("↶", "Undo (Ctrl+Z)", undo),
+            ("↷", "Redo (Ctrl+Y / Ctrl+Shift+Z)", redo),
+        ):
+            button = QToolButton(self)
+            button.setText(symbol)
+            button.setToolTip(tooltip)
+            button.setFixedSize(28, 28)
+            button.clicked.connect(callback)
+            layout.addWidget(button)
+            if symbol == "💾":
+                self.save_button = button
+            elif symbol == "↶":
+                self.undo_button = button
+            else:
+                self.redo_button = button
+
+        title = QLabel("DCTQ Auto · Template Editor")
+        title.setStyleSheet("font-size: 12px;")
+        layout.addWidget(title)
+        layout.addStretch(1)
+
+        self.minimize_button = self._window_button("—", "Thu nhỏ", window.showMinimized)
+        self.maximize_button = self._window_button("□", "Phóng to / khôi phục", self._toggle_maximized)
+        self.close_button = self._window_button("×", "Đóng", window.close)
+        self.close_button.setStyleSheet(
+            "QToolButton { border: 0; padding: 0 12px; font-size: 17px; }"
+            "QToolButton:hover { background: #c42b1c; color: white; }"
+        )
+        layout.addWidget(self.minimize_button)
+        layout.addWidget(self.maximize_button)
+        layout.addWidget(self.close_button)
+        self.setStyleSheet(
+            "CustomTitleBar { background: palette(window); }"
+            "QToolButton { border: 0; border-radius: 4px; font-size: 15px; }"
+            "QToolButton:hover { background: palette(mid); }"
+        )
+
+    def _window_button(self, text, tooltip, callback):
+        button = QToolButton(self)
+        button.setText(text)
+        button.setToolTip(tooltip)
+        button.setFixedSize(42, 30)
+        button.clicked.connect(callback)
+        return button
+
+    def _toggle_maximized(self):
+        if self._window.isMaximized():
+            self._window.showNormal()
+        else:
+            self._window.showMaximized()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            handle = self._window.windowHandle()
+            if handle is not None:
+                handle.startSystemMove()
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._toggle_maximized()
+        super().mouseDoubleClickEvent(event)
+
+
 class TemplateEditorWindow(QMainWindow):
     """Browse template files and edit individual template definitions."""
 
     def __init__(self):
         super().__init__()
         self.setWindowTitle("DCTQ Auto · Template Editor")
+        self.setWindowFlags(self.windowFlags() | Qt.WindowType.FramelessWindowHint)
         self.resize(1480, 900)
         self.setMinimumSize(1120, 700)
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -393,38 +481,23 @@ class TemplateEditorWindow(QMainWindow):
     def _build_ui(self):
         central = QWidget(self)
         root = QVBoxLayout(central)
-        root.setContentsMargins(14, 12, 14, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        self.title_bar = CustomTitleBar(
+            self, self.save_file, self.undo, self.redo
+        )
+        root.addWidget(self.title_bar)
+
+        content = QWidget()
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(14, 10, 14, 12)
+        content_layout.setSpacing(10)
+        root.addWidget(content, 1)
 
         header = QHBoxLayout()
-
-        # Keep the quick-access commands in the same top row as the app heading,
-        # rather than using QMainWindow's toolbar area (which creates another row).
-        self.save_button = QToolButton()
-        self.save_button.setText("💾")
-        self.save_button.setToolTip("Lưu thay đổi (Ctrl+S)")
-        self.save_button.setFixedSize(32, 32)
-        self.save_button.clicked.connect(self.save_file)
-        header.addWidget(self.save_button)
-
-        self.undo_button = QToolButton()
-        self.undo_button.setText("↶")
-        self.undo_button.setToolTip("Undo (Ctrl+Z)")
-        self.undo_button.setFixedSize(32, 32)
-        self.undo_button.clicked.connect(self.undo)
-        header.addWidget(self.undo_button)
-
-        self.redo_button = QToolButton()
-        self.redo_button.setText("↷")
-        self.redo_button.setToolTip("Redo (Ctrl+Y / Ctrl+Shift+Z)")
-        self.redo_button.setFixedSize(32, 32)
-        self.redo_button.clicked.connect(self.redo)
-        header.addWidget(self.redo_button)
-
-        title = QLabel("Template Editor")
-        title.setStyleSheet("font-size: 22px; font-weight: 700;")
-        header.addWidget(title)
-        header.addStretch(1)
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setSpacing(8)
         self.file_combo = QComboBox()
         self.file_combo.setMinimumWidth(300)
         self.file_combo.setPlaceholderText("Chọn template đã mở gần đây")
@@ -454,7 +527,7 @@ class TemplateEditorWindow(QMainWindow):
         self.menu_button.setMenu(self.menu)
 
         header.addWidget(self.menu_button)
-        root.addLayout(header)
+        content_layout.addLayout(header)
 
         actions = QHBoxLayout()
         self.remove_file_button = QPushButton("Xóa file")
@@ -463,7 +536,7 @@ class TemplateEditorWindow(QMainWindow):
         actions.addStretch(1)
         self.status_label = QLabel("Chưa mở template")
         actions.addWidget(self.status_label)
-        root.addLayout(actions)
+        content_layout.addLayout(actions)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
@@ -575,7 +648,7 @@ class TemplateEditorWindow(QMainWindow):
         right_layout.addStretch(1)
         splitter.addWidget(right_panel)
         splitter.setSizes([280, 700, 390])
-        root.addWidget(splitter, 1)
+        content_layout.addWidget(splitter, 1)
         self.setCentralWidget(central)
         self.undo_shortcut = QShortcut(QKeySequence.StandardKey.Undo, self)
         self.undo_shortcut.activated.connect(self.undo)
@@ -655,7 +728,7 @@ class TemplateEditorWindow(QMainWindow):
         self.import_template_button.setEnabled(has_screen)
         self.add_object_button.setEnabled(bool(self.document.get("screens")))
         self.remove_object_button.setEnabled(enabled)
-        self.save_button.setEnabled(bool(self.template_path) and self._dirty)
+        self.title_bar.save_button.setEnabled(bool(self.template_path) and self._dirty)
         self.format_action.setEnabled(bool(self.template_path))
         self.remove_file_button.setEnabled(bool(self.template_path))
         self.export_action.setEnabled(bool(self.document.get("screens")))
