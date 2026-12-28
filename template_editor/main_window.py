@@ -299,7 +299,7 @@ class DerivedScreenExportDialog(QDialog):
         self.parent_combo = QComboBox()
         self.parent_combo.addItems([
             name for name, screen in screens.items()
-            if not screen.get("parent_id")
+            if not screen.get("parent") and not screen.get("parent_id")
         ])
         form.addRow("Screen nguồn:", self.parent_combo)
         layout.addLayout(form)
@@ -1058,7 +1058,7 @@ class TemplateEditorWindow(QMainWindow):
         self.export_derived_action.setEnabled(bool(self.document.get("screens")))
         is_derived = bool(
             self.current_screen
-            and self.document.get("screens", {}).get(self.current_screen, {}).get("parent_id")
+            and (self.document.get("screens", {}).get(self.current_screen, {}).get("parent") or self.document.get("screens", {}).get(self.current_screen, {}).get("parent_id"))
         )
         self.derived_actions.setVisible(is_derived)
         self.pull_button.setEnabled(is_derived and bool(self.template_path))
@@ -1290,7 +1290,7 @@ class TemplateEditorWindow(QMainWindow):
         self.tree.blockSignals(True)
         self.tree.clear()
         for screen_name, screen in self.document.get("screens", {}).items():
-            marker = " ↗" if screen.get("parent_id") else ""
+            marker = " ↗" if (screen.get("parent") or screen.get("parent_id")) else ""
             screen_item = QTreeWidgetItem([f"▣  {screen_name}{marker}"])
             screen_item.setData(0, Qt.ItemDataRole.UserRole, ("screen", screen_name, None))
             self.tree.addTopLevelItem(screen_item)
