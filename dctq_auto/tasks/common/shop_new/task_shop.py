@@ -18,35 +18,6 @@ _RUNNER_BY_STEP = {
 }
 
 
-def pre_shop_mystic(steps, log) -> bool:
-    """Kiểm tra step Cửa hàng thần bí."""
-    if _STEP_CUA_HANG_THAN_BI not in steps:
-        return False
-    log("Cửa hàng thần bí: step đã được chọn.")
-    return True
-
-
-def pre_shop_divine_weapon(steps, log) -> bool:
-    """Kiểm tra step Cửa hàng Thần Binh."""
-    if _STEP_CUA_HANG_THAN_BINH not in steps:
-        return False
-    log("Cửa hàng Thần Binh: step đã được chọn.")
-    return True
-
-
-def pre_shop(steps, log) -> bool:
-    """Kiểm tra các shop mới có step được chọn hay không."""
-    selected = False
-    for step, label in (
-        (_STEP_CUA_HANG_THAN_BI, "Cửa hàng thần bí"),
-        (_STEP_CUA_HANG_THAN_BINH, "Cửa hàng Thần Binh"),
-    ):
-        if step in steps:
-            log(f"{label}: step đã được chọn.")
-            selected = True
-    return selected
-
-
 def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
     """Chạy lần lượt các shop mới được chọn."""
     selected_steps = [step for step in _RUNNER_BY_STEP if step in steps]
