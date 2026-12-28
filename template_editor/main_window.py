@@ -2135,16 +2135,26 @@ class TemplateEditorWindow(QMainWindow):
             for name, definition in source_templates.items():
                 copied = json.loads(json.dumps(definition))
                 source_rect = _template_source_rect(definition, name)
-                copied["source_rect"] = dict(source_rect)
                 atlas_left, atlas_top = placements[name]
                 delta_left = atlas_left - source_rect["left"]
                 delta_top = atlas_top - source_rect["top"]
-                for field in ("rect", "search_rect", "source_rect"):
+                translated_rects = {}
+                for field in ("source_rect", "rect", "search_rect"):
                     value = source_rect if field == "source_rect" else copied.get(field)
-                    copied[field] = self._translate_derived_rect(
+                    translated_rects[field] = self._translate_derived_rect(
                         value, -delta_left, -delta_top
                     )
-                child_templates[name] = copied
+                ordered = {
+                    "source_rect": translated_rects["source_rect"],
+                    "rect": translated_rects["rect"],
+                    "search_rect": translated_rects["search_rect"],
+                }
+                ordered.update(
+                    (key, value)
+                    for key, value in copied.items()
+                    if key not in ("source_rect", "rect", "search_rect")
+                )
+                child_templates[name] = ordered
 
             source_file = str(self.template_path.resolve())
             imports = target_document.setdefault("imports", {})
