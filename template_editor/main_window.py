@@ -419,6 +419,10 @@ class TemplateEditorWindow(QMainWindow):
         self.save_button.setObjectName("primaryButton")
         self.save_button.clicked.connect(self.save_file)
         actions.addWidget(self.save_button)
+        self.format_button = QPushButton("Format JSON")
+        self.format_button.setToolTip("Chuẩn hóa format JSON của file hiện tại và lưu lại")
+        self.format_button.clicked.connect(self.format_file)
+        actions.addWidget(self.format_button)
         self.undo_button = QPushButton("↶")
         self.undo_button.setFixedWidth(34)
         self.undo_button.setToolTip("Undo (Ctrl+Z)")
@@ -623,6 +627,7 @@ class TemplateEditorWindow(QMainWindow):
         self.add_object_button.setEnabled(bool(self.document.get("screens")))
         self.remove_object_button.setEnabled(enabled)
         self.save_button.setEnabled(bool(self.template_path))
+        self.format_button.setEnabled(bool(self.template_path))
         self.remove_file_button.setEnabled(bool(self.template_path))
         self.export_templates_button.setEnabled(bool(self.document.get("screens")))
         self._update_history_controls()
@@ -1013,6 +1018,13 @@ class TemplateEditorWindow(QMainWindow):
         return document
 
     def save_file(self):
+        self._write_current_file("Đã lưu")
+
+    def format_file(self):
+        """Normalize the currently opened JSON file and write it back."""
+        self._write_current_file("Đã format")
+
+    def _write_current_file(self, success_message: str):
         if not self.template_path:
             return
         self._history_timer.stop()
@@ -1030,7 +1042,7 @@ class TemplateEditorWindow(QMainWindow):
         self._dirty = False
         self._saved_document_snapshot = self._snapshot_document()
         self._history_current = self._saved_document_snapshot
-        self.status_label.setText(f"Đã lưu {self.template_path.name}")
+        self.status_label.setText(f"{success_message} {self.template_path.name}")
         self.settings.setValue("last_file", str(self.template_path))
 
     def add_screen(self):
