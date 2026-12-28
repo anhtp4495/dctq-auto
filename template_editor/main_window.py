@@ -923,8 +923,6 @@ class TemplateEditorWindow(QMainWindow):
             self.current_screen = self.current_name = None
             self.preview.set_content(None)
             self._set_editor_enabled(False)
-        if self._dirty:
-        else:
         self._update_history_controls()
 
     def undo(self):
