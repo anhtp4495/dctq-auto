@@ -2185,8 +2185,9 @@ class TemplateEditorWindow(QMainWindow):
                         "Template chưa có trong screen đích",
                         "Các template sau chưa tồn tại trong screen đích nên sẽ không được "
                         "đánh dấu chọn mặc định:\n\n"
-                        + "\\n".join(missing_names)
-                        + "\\n\\nTiếp tục export và ghi đè screen này?",
+                        + "\n".join(missing_names)
+                        + "\n\nNếu tiếp tục, chỉ các template đang được checked sẽ được export "
+                        "và screen đích sẽ bị ghi đè.\n\nTiếp tục?",
                         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                         QMessageBox.StandardButton.Cancel,
                     )
