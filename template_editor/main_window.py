@@ -388,6 +388,9 @@ class AddTemplateDialog(QDialog):
             for spin in group.values():
                 spin.setRange(-1, 100000)
                 spin.setKeyboardTracking(False)
+        for name in ("rect", "search_rect"):
+            for spin in self.fields[name].values():
+                spin.valueChanged.connect(self._update_overlays)
         self.anchor = {key: QSpinBox() for key in ("x", "y")}
         for spin in self.anchor.values():
             spin.setRange(-1, 100000)
@@ -1450,6 +1453,19 @@ class TemplateEditorWindow(QMainWindow):
         self.status_label.setText(
             f"Kéo chuột trái trên ảnh để chọn {label} · lăn chuột để zoom · chuột phải/giữa để pan"
         )
+
+    def _on_preview_region_selected(self, rect):
+        if self._selection_mode not in ("rect", "search_rect"):
+            return
+        mode, self._selection_mode = self._selection_mode, None
+        self.preview.set_selection_enabled(False)
+        inputs = self.rect_spins if mode == "rect" else self.search_spins
+        self._loading = True
+        for key in RECT_KEYS:
+            inputs[key].setValue(int(rect[key]))
+        self._loading = False
+        self._on_field_changed()
+        self.status_label.setText(f"Đã cập nhật {mode.upper()} từ vùng chọn trên ảnh · chưa lưu")
 
     @staticmethod
     def _replace_image_region(source_path: Path, target_path: Path, source_rect: dict, target_rect: dict):
