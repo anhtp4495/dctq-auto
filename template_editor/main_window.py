@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -1905,51 +1906,72 @@ class TemplateEditorWindow(QMainWindow):
         )
         target_image_exists = bool(target_path and target_path.is_file())
 
+        # The target is placed first. If its old image is missing, start with
+        # the selected source screens and replace the target image with a new one.
+        screen_names = (
+            ([target_name] if target_image_exists else []) + source_names
+        )
+        screen_images = []
         definitions = {}
         used_names = set()
-        atlas_entries = []
-        # Keep the target's existing templates only when their source image is
-        # available. Without that image, those templates cannot be cropped.
-        source_entries = (
-            [(target_name, name) for name in target_screen.get("templates", {})]
-            if target_image_exists else []
-        )
-        for source_screen_name in source_names:
-            source_screen = self.document["screens"][source_screen_name]
-            source_entries.extend(
-                (source_screen_name, name)
-                for name in source_screen.get("templates", {})
-            )
+        y_offset = 0
+        expected_width = None
 
-        for source_screen_name, template_name in source_entries:
-            source_screen = self.document["screens"][source_screen_name]
-            definition = source_screen.get("templates", {}).get(template_name, {})
-            source_path = self._resolve_image_path(str(source_screen.get("source_image", "")))
+        for screen_name in screen_names:
+            screen = self.document["screens"][screen_name]
+            source_value = str(screen.get("source_image", "")).strip()
+            source_path = self._resolve_image_path(source_value) if source_value else None
             if not source_path or not source_path.is_file():
                 QMessageBox.critical(
                     self, "Không tìm thấy ảnh",
-                    f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'.",
+                    f"Không tìm thấy ảnh nguồn của screen '{screen_name}':\n{source_value}",
                 )
                 return
 
-            output_name = template_name
-            suffix = 1
-            while output_name in used_names:
-                output_name = f"{template_name}_{suffix}"
-                suffix += 1
-            used_names.add(output_name)
-            definitions[output_name] = dict(definition)
-            atlas_entries.append({
-                "key": f"{source_screen_name}\\0{template_name}",
-                "name": output_name,
-                "definition": definition,
-                "source_path": source_path,
-            })
+            try:
+                with Image.open(source_path) as image:
+                    screen_image = image.convert("RGBA")
+            except OSError as exc:
+                QMessageBox.critical(
+                    self, "Không thể đọc ảnh",
+                    f"Không thể đọc ảnh của screen '{screen_name}':\n{exc}",
+                )
+                return
 
-        if not atlas_entries:
+            if expected_width is None:
+                expected_width = screen_image.width
+            elif screen_image.width != expected_width:
+                QMessageBox.critical(
+                    self, "Kích thước ảnh không khớp",
+                    f"Screen '{screen_name}' có chiều rộng {screen_image.width}px, "
+                    f"trong khi các screen trước đó rộng {expected_width}px. "
+                    "Các ảnh phải có cùng chiều rộng để ghép dọc.",
+                )
+                return
+
+            screen_images.append((screen_name, screen_image, y_offset))
+            for template_name, original_definition in screen.get("templates", {}).items():
+                output_name = template_name
+                suffix = 1
+                while output_name in used_names:
+                    output_name = f"{template_name}_{suffix}"
+                    suffix += 1
+                used_names.add(output_name)
+
+                definition = copy.deepcopy(original_definition)
+                for rect_key in ("rect", "search_rect", "source_rect"):
+                    rect = definition.get(rect_key)
+                    if isinstance(rect, dict) and "top" in rect and "bottom" in rect:
+                        rect["top"] += y_offset
+                        rect["bottom"] += y_offset
+                definitions[output_name] = definition
+
+            y_offset += screen_image.height
+
+        if not screen_images:
             QMessageBox.information(
-                self, "Không có template",
-                "Các screen đã chọn không có template nào để export.",
+                self, "Không có ảnh",
+                "Không có screen nào có ảnh nguồn để ghép.",
             )
             return
 
@@ -1960,10 +1982,17 @@ class TemplateEditorWindow(QMainWindow):
         else:
             output_dir = self.template_path.parent if self.template_path else REPO_ROOT
             output_path = output_dir / f"{target_name}_templates.png"
+
         try:
-            crop_items, placements = _build_template_atlas(atlas_entries, output_path, padding=2)
-        except (OSError, KeyError, TypeError, ValueError) as exc:
-            QMessageBox.critical(self, "Không thể export template", str(exc))
+            merged_image = Image.new(
+                "RGBA", (expected_width, y_offset), (0, 0, 0, 0)
+            )
+            for _screen_name, screen_image, top in screen_images:
+                merged_image.paste(screen_image, (0, top))
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            merged_image.save(output_path, format="PNG")
+        except OSError as exc:
+            QMessageBox.critical(self, "Không thể ghép ảnh", str(exc))
             return
 
         try:
@@ -1973,17 +2002,6 @@ class TemplateEditorWindow(QMainWindow):
 
         self._history_timer.stop()
         self._commit_history()
-
-        for item in crop_items:
-            x, y = placements[item["key"]]
-            width, height = item["image"].size
-            definition = definitions[item["name"]]
-            if not definition.get("source_rect"):
-                definition["source_rect"] = dict(definition.get("rect", {}))
-            definition["rect"] = {
-                "top": y, "left": x, "right": x + width, "bottom": y + height,
-            }
-
         target_screen["source_image"] = source_image_value
         target_screen["templates"] = definitions
         self._dirty = True
@@ -1993,14 +2011,13 @@ class TemplateEditorWindow(QMainWindow):
         self._show_screen(target_name)
         QMessageBox.information(
             self, "Export hoàn tất",
-            f"Đã gộp {len(source_names) + 1} screen vào '{target_name}'.\\n"
-            f"Đã ghép {len(crop_items)} template.\\n"
-            f"Ảnh atlas: {output_path}\\n"
-            "Các ảnh crop tạm đã được gom vào atlas và tự động dọn dẹp.\\n"
+            f"Đã ghép {len(screen_images)} screen theo chiều dọc vào '{target_name}'.\\n"
+            f"Kích thước ảnh mới: {merged_image.width}x{merged_image.height}px.\\n"
+            f"Đã chuyển {len(definitions)} template sang tọa độ mới.\\n"
+            f"Ảnh đã ghép: {output_path}\\n"
             "Hãy lưu file JSON để hoàn tất.",
         )
 
-    @staticmethod
     def _valid_coordinate_rect(rect):
         try:
             return (
