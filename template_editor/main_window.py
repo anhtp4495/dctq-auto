@@ -145,7 +145,7 @@ class TemplateExportDialog(QDialog):
         self.template_list = QListWidget()
         for screen_name, screen in screens.items():
             for name, definition in screen.get("templates", {}).items():
-                rect = definition.get("rect", {})
+                rect = definition.get("source_rect", {})
                 try:
                     valid = (
                         all(int(rect[key]) >= 0 for key in RECT_KEYS)
@@ -154,6 +154,16 @@ class TemplateExportDialog(QDialog):
                     )
                 except (KeyError, TypeError, ValueError):
                     valid = False
+                if not valid:
+                    rect = definition.get("rect", {})
+                    try:
+                        valid = (
+                            all(int(rect[key]) >= 0 for key in RECT_KEYS)
+                            and int(rect["right"]) > int(rect["left"])
+                            and int(rect["bottom"]) > int(rect["top"])
+                        )
+                    except (KeyError, TypeError, ValueError):
+                        valid = False
                 label = f"{screen_name}.{name}" if valid else f"{screen_name}.{name}  (RECT không hợp lệ)"
                 item = QListWidgetItem(label)
                 item.setData(Qt.ItemDataRole.UserRole, (screen_name, name))
@@ -707,10 +717,11 @@ class TemplateEditorWindow(QMainWindow):
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
         self.source_rect_spins = self._make_rect_inputs()
-        for spin in self.source_rect_spins.values():
-            spin.setReadOnly(True)
         self.pick_rect_button = self._make_pick_button(
             "Chọn RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("rect")
+        )
+        self.pick_source_rect_button = self._make_pick_button(
+            "Chọn SOURCE_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("source_rect")
         )
         self.pick_search_rect_button = self._make_pick_button(
             "Chọn SEARCH_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("search_rect")
@@ -738,7 +749,7 @@ class TemplateEditorWindow(QMainWindow):
 
         form.addRow(QLabel("RECT"), self.pick_rect_button)
         add_rect_fields(self.rect_spins)
-        form.addRow(QLabel("SOURCE_RECT"), QWidget())
+        form.addRow(QLabel("SOURCE_RECT"), self.pick_source_rect_button)
         add_rect_fields(self.source_rect_spins)
         form.addRow(QLabel("SEARCH_RECT"), self.pick_search_rect_button)
         add_rect_fields(self.search_spins)
@@ -809,6 +820,7 @@ class TemplateEditorWindow(QMainWindow):
         self.description_edit.textChanged.connect(self._on_field_changed)
         for spin in (
             *self.rect_spins.values(),
+            *self.source_rect_spins.values(),
             *self.search_spins.values(),
         ):
             spin.valueChanged.connect(self._on_field_changed)
@@ -1182,10 +1194,8 @@ class TemplateEditorWindow(QMainWindow):
         self.description_edit.setText(str(definition.get("description", "")))
         for key in RECT_KEYS:
             self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
+            self.source_rect_spins[key].setValue(int(definition.get("source_rect", {}).get(key, -1)))
             self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
-        source_rect = definition.get("source_rect", {})
-        for key in RECT_KEYS:
-            self.source_rect_spins[key].setValue(int(source_rect.get(key, -1)))
         self.threshold_spin.setValue(float(definition.get("threshold", 0.85)))
         self.grayscale_check.setChecked(bool(definition.get("grayscale", True)))
         method = str(definition.get("match_method", MATCH_METHODS[0]))
@@ -1202,6 +1212,9 @@ class TemplateEditorWindow(QMainWindow):
         definition["description"] = self.description_edit.text()
         rect = {key: self.rect_spins[key].value() for key in RECT_KEYS}
         definition["rect"] = rect
+        definition["source_rect"] = {
+            key: self.source_rect_spins[key].value() for key in RECT_KEYS
+        }
         definition["search_rect"] = {key: self.search_spins[key].value() for key in RECT_KEYS}
         definition["threshold"] = self.threshold_spin.value()
         definition["grayscale"] = self.grayscale_check.isChecked()
@@ -1433,10 +1446,14 @@ class TemplateEditorWindow(QMainWindow):
         self.preview.set_selection_enabled(True)
 
     def _on_preview_region_selected(self, rect):
-        if self._selection_mode in ("rect", "search_rect"):
+        if self._selection_mode in ("rect", "source_rect", "search_rect"):
             mode, self._selection_mode = self._selection_mode, None
             self.preview.set_selection_enabled(False)
-            inputs = self.rect_spins if mode == "rect" else self.search_spins
+            inputs = {
+                "rect": self.rect_spins,
+                "source_rect": self.source_rect_spins,
+                "search_rect": self.search_spins,
+            }[mode]
             self._loading = True
             for key in RECT_KEYS:
                 inputs[key].setValue(int(rect[key]))
@@ -1664,7 +1681,18 @@ class TemplateEditorWindow(QMainWindow):
                     raise ValueError(
                         f"Không tìm thấy ảnh nguồn của template '{source_screen_name}.{template_name}'."
                     )
-                rect = definition.get("rect", {})
+                source_rect = definition.get("source_rect", {})
+                rect = source_rect
+                try:
+                    source_rect_valid = (
+                        all(int(source_rect[key]) >= 0 for key in RECT_KEYS)
+                        and int(source_rect["right"]) > int(source_rect["left"])
+                        and int(source_rect["bottom"]) > int(source_rect["top"])
+                    )
+                except (KeyError, TypeError, ValueError):
+                    source_rect_valid = False
+                if not source_rect_valid:
+                    rect = definition.get("rect", {})
                 left, top, right, bottom = (
                     int(rect[key]) for key in ("left", "top", "right", "bottom")
                 )
