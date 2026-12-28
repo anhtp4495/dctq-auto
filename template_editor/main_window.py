@@ -1312,10 +1312,13 @@ class TemplateEditorWindow(QMainWindow):
         self._loading = True
         self.name_edit.setText(name)
         self.description_edit.setText(str(definition.get("description", "")))
+        rect = definition.get("rect") or {}
+        source_rect = definition.get("source_rect") or {}
+        search_rect = definition.get("search_rect") or {}
         for key in RECT_KEYS:
-            self.rect_spins[key].setValue(int(definition.get("rect", {}).get(key, -1)))
-            self.source_rect_spins[key].setValue(int(definition.get("source_rect", {}).get(key, -1)))
-            self.search_spins[key].setValue(int(definition.get("search_rect", {}).get(key, -1)))
+            self.rect_spins[key].setValue(int(rect.get(key, -1)))
+            self.source_rect_spins[key].setValue(int(source_rect.get(key, -1)))
+            self.search_spins[key].setValue(int(search_rect.get(key, -1)))
         self.threshold_spin.setValue(float(definition.get("threshold", 0.85)))
         self.grayscale_check.setChecked(bool(definition.get("grayscale", True)))
         method = str(definition.get("match_method", MATCH_METHODS[0]))
