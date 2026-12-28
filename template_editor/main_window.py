@@ -1006,7 +1006,7 @@ class TemplateEditorWindow(QMainWindow):
                 if not isinstance(definition, dict):
                     continue
                 ordered = {}
-                for key in ("rect", "search_rect", "source_rect"):
+                for key in ("source_rect", "rect", "search_rect"):
                     if key in definition:
                         ordered[key] = definition[key]
                 ordered.update(
