@@ -978,7 +978,7 @@ class TemplateEditorWindow(QMainWindow):
             ))
             ordered = ", ".join(
                 f'"{key}": {values[key]}'
-                for key in ("bottom", "left", "right", "top")
+                for key in ("top", "left", "right", "bottom")
             )
             return f'{match.group(1)}{{ {ordered} }}'
 
