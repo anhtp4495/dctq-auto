@@ -13,8 +13,8 @@ from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QMainWindow, QMessageBox, QPushButton, QSpinBox, QSplitter,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QSplitter,
+    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from PIL import Image
@@ -413,6 +413,19 @@ class TemplateEditorWindow(QMainWindow):
         self.new_file_button = QPushButton("＋  Tạo file")
         self.new_file_button.clicked.connect(self.create_file)
         header.addWidget(self.new_file_button)
+
+        self.menu_button = QToolButton()
+        self.menu_button.setText("☰")
+        self.menu_button.setToolTip("Menu")
+        self.menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.menu_button.setStyleSheet("QToolButton { font-size: 20px; padding: 4px 10px; }")
+        self.menu = QMenu(self)
+        format_action = self.menu.addAction("Format JSON Template")
+        format_action.triggered.connect(self.format_file)
+        truncate_action = self.menu.addAction("Truncate Template")
+        truncate_action.triggered.connect(self._show_truncate_template_placeholder)
+        self.menu_button.setMenu(self.menu)
+        header.addWidget(self.menu_button)
         root.addLayout(header)
 
         actions = QHBoxLayout()
@@ -420,9 +433,6 @@ class TemplateEditorWindow(QMainWindow):
         self.save_button.setObjectName("primaryButton")
         self.save_button.clicked.connect(self.save_file)
         actions.addWidget(self.save_button)
-        self.format_button = QPushButton("Format JSON")
-        self.format_button.setToolTip("Chuẩn hóa format JSON của file hiện tại và lưu lại")
-        self.format_button.clicked.connect(self.format_file)
         self.undo_button = QPushButton("↶")
         self.undo_button.setFixedWidth(34)
         self.undo_button.setToolTip("Undo (Ctrl+Z)")
@@ -443,11 +453,6 @@ class TemplateEditorWindow(QMainWindow):
         self.status_label = QLabel("Chưa mở template")
         actions.addWidget(self.status_label)
         root.addLayout(actions)
-
-        format_row = QHBoxLayout()
-        format_row.addWidget(self.format_button)
-        format_row.addStretch(1)
-        root.addLayout(format_row)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
@@ -611,6 +616,13 @@ class TemplateEditorWindow(QMainWindow):
         self.threshold_spin.valueChanged.connect(self._on_field_changed)
         self.grayscale_check.toggled.connect(self._on_field_changed)
         self.method_combo.currentTextChanged.connect(self._on_field_changed)
+
+    def _show_truncate_template_placeholder(self):
+        QMessageBox.information(
+            self,
+            "Truncate Template",
+            "Tính năng Truncate Template sẽ được triển khai sau.",
+        )
 
     @staticmethod
     def _make_rect_inputs():
