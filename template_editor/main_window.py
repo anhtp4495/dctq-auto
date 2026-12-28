@@ -241,51 +241,52 @@ class TemplateImportDialog(QDialog):
         previews.addLayout(target_panel, 1)
         layout.addLayout(previews, 1)
 
-        controls = QHBoxLayout()
-        self.source_pick_button = QPushButton("⌖ Chọn SOURCE_RECT")
-        self.source_pick_button.clicked.connect(self._start_source_selection)
-        controls.addWidget(self.source_pick_button)
-        self.rect_pick_button = QPushButton("⌖ Chọn RECT")
-        self.rect_pick_button.clicked.connect(self._start_rect_selection)
-        controls.addWidget(self.rect_pick_button)
-        self.search_pick_button = QPushButton("⌖ Chọn SEARCH_RECT")
-        self.search_pick_button.clicked.connect(self._start_search_selection)
-        controls.addWidget(self.search_pick_button)
-        self.anchor_pick_button = QPushButton("⌖ Chọn ANCHOR")
-        self.anchor_pick_button.clicked.connect(self._start_anchor_selection)
-        controls.addWidget(self.anchor_pick_button)
-        layout.addLayout(controls)
-
         self.fields = {}
-        for field_name in ("source_rect", "rect", "search_rect"):
+        for field_name, pick_callback, tooltip in (
+            ("source_rect", self._start_source_selection, "Chọn SOURCE_RECT trên ảnh nguồn"),
+            ("rect", self._start_rect_selection, "Chọn RECT trên ảnh đích"),
+            ("search_rect", self._start_search_selection, "Chọn SEARCH_RECT trên ảnh đích"),
+        ):
             group = QGroupBox(field_name.upper())
             row = QHBoxLayout(group)
+            row.setContentsMargins(8, 6, 8, 6)
+            row.setSpacing(6)
             self.fields[field_name] = {}
             for key in RECT_KEYS:
-                column = QVBoxLayout()
-                column.addWidget(QLabel(key.capitalize()))
                 spin = QSpinBox()
                 spin.setRange(-1, 100000)
                 spin.setKeyboardTracking(False)
+                spin.setPrefix(f"{key.capitalize()}: ")
                 spin.valueChanged.connect(self._coordinates_changed)
                 self.fields[field_name][key] = spin
-                column.addWidget(spin)
-                row.addLayout(column, 1)
+                row.addWidget(spin, 1)
+            pick_button = QToolButton()
+            pick_button.setText("⌖")
+            pick_button.setToolTip(tooltip)
+            pick_button.setFixedSize(28, 28)
+            pick_button.clicked.connect(pick_callback)
+            row.addWidget(pick_button)
             layout.addWidget(group)
 
-        anchor_group = QGroupBox("ANCHOR (tọa độ trên ảnh đích)")
+        anchor_group = QGroupBox("ANCHOR")
         anchor_row = QHBoxLayout(anchor_group)
+        anchor_row.setContentsMargins(8, 6, 8, 6)
+        anchor_row.setSpacing(6)
         self.anchor_fields = {}
         for key in ("x", "y"):
-            column = QVBoxLayout()
-            column.addWidget(QLabel(key.upper()))
             spin = QSpinBox()
             spin.setRange(-1, 100000)
             spin.setKeyboardTracking(False)
+            spin.setPrefix(f"{key.upper()}: ")
             spin.valueChanged.connect(self._coordinates_changed)
             self.anchor_fields[key] = spin
-            column.addWidget(spin)
-            anchor_row.addLayout(column, 1)
+            anchor_row.addWidget(spin, 1)
+        self.anchor_pick_button = QToolButton()
+        self.anchor_pick_button.setText("⌖")
+        self.anchor_pick_button.setToolTip("Click lên ảnh đích để đặt ANCHOR")
+        self.anchor_pick_button.setFixedSize(28, 28)
+        self.anchor_pick_button.clicked.connect(self._start_anchor_selection)
+        anchor_row.addWidget(self.anchor_pick_button)
         layout.addWidget(anchor_group)
 
         self.instruction = QLabel(
