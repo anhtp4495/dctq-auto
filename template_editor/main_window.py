@@ -705,6 +705,7 @@ class TemplateEditorWindow(QMainWindow):
         center_layout.setContentsMargins(6, 0, 6, 0)
         center_layout.addWidget(QLabel("XEM TRƯỚC SOURCE IMAGE"))
         self.preview = ImagePreview()
+        self.preview.region_selected.connect(self._on_preview_region_selected)
         center_layout.addWidget(self.preview, 1)
         legend = QHBoxLayout()
         legend.addWidget(QLabel("🟧 RECT: vùng template"))
