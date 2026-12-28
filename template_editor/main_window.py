@@ -425,8 +425,8 @@ class TemplateEditorWindow(QMainWindow):
         self.format_action.triggered.connect(self.format_file)
         truncate_action = format_menu.addAction("Truncate Template")
         truncate_action.triggered.connect(self._show_truncate_template_placeholder)
-        export_action = self.menu.addAction("Export Template")
-        export_action.triggered.connect(self.export_templates)
+        self.export_action = self.menu.addAction("Export Template")
+        self.export_action.triggered.connect(self.export_templates)
         self.menu_button.setMenu(self.menu)
 
         self.save_button = QToolButton()
@@ -655,7 +655,7 @@ class TemplateEditorWindow(QMainWindow):
         self.save_button.setEnabled(bool(self.template_path) and self._dirty)
         self.format_action.setEnabled(bool(self.template_path))
         self.remove_file_button.setEnabled(bool(self.template_path))
-        self.export_templates_button.setEnabled(bool(self.document.get("screens")))
+        self.export_action.setEnabled(bool(self.document.get("screens")))
         self._update_history_controls()
 
     def _snapshot_document(self) -> str:
