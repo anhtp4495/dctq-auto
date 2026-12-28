@@ -228,8 +228,8 @@ class DerivedScreenExportDialog(QDialog):
         output_row = QHBoxLayout()
         self.output_path_edit = QLineEdit()
         self.output_path_edit.setText(str(
-            parent.parent().template_path.with_name(
-                parent.parent().template_path.stem + "_derived.json"
+            parent.template_path.with_name(
+                parent.template_path.stem + "_derived.json"
             )
         ) if parent and getattr(parent, "template_path", None) else "")
         self.output_path_edit.setPlaceholderText("Đường dẫn file JSON đích")
