@@ -224,6 +224,21 @@ class DerivedScreenExportDialog(QDialog):
         self.screen_name_edit = QLineEdit()
         self.screen_name_edit.setPlaceholderText("screen_b")
         form.addRow("Tên screen mới:", self.screen_name_edit)
+
+        output_row = QHBoxLayout()
+        self.output_path_edit = QLineEdit()
+        self.output_path_edit.setText(str(
+            parent.parent().template_path.with_name(
+                parent.parent().template_path.stem + "_derived.json"
+            )
+        ) if parent and getattr(parent, "template_path", None) else "")
+        self.output_path_edit.setPlaceholderText("Đường dẫn file JSON đích")
+        browse_output = QPushButton("Chọn...")
+        browse_output.clicked.connect(self._browse_output_path)
+        output_row.addWidget(self.output_path_edit, 1)
+        output_row.addWidget(browse_output)
+        form.addRow("File JSON đích:", output_row)
+
         self.parent_combo = QComboBox()
         self.parent_combo.addItems([
             name for name, screen in screens.items()
@@ -255,6 +270,18 @@ class DerivedScreenExportDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def _browse_output_path(self):
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Chọn file JSON đích",
+            self.output_path_edit.text(),
+            "JSON files (*.json)",
+        )
+        if path:
+            if not path.lower().endswith(".json"):
+                path += ".json"
+            self.output_path_edit.setText(path)
 
     def _populate_templates(self, screen_name):
         self.template_list.clear()
@@ -2054,14 +2081,22 @@ class TemplateEditorWindow(QMainWindow):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         screen_name = dialog.screen_name_edit.text().strip()
+        output_value = dialog.output_path_edit.text().strip()
         parent_name = dialog.parent_combo.currentText()
         selected_names = dialog.selected_templates()
         if not screen_name:
             QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên screen phụ.")
             return
-        if screen_name in self.document["screens"]:
-            QMessageBox.warning(self, "Trùng tên", f"Screen '{screen_name}' đã tồn tại.")
+        if not output_value:
+            QMessageBox.warning(self, "Thiếu file JSON", "Hãy nhập hoặc chọn file JSON đích.")
             return
+        output_path = Path(output_value).expanduser()
+        if not output_path.is_absolute():
+            output_path = (self.template_path.parent / output_path).resolve()
+        else:
+            output_path = output_path.resolve()
+        if output_path.suffix.lower() != ".json":
+            output_path = output_path.with_suffix(".json")
         if not selected_names:
             QMessageBox.warning(self, "Chưa chọn template", "Hãy chọn ít nhất một template.")
             return
@@ -2075,6 +2110,15 @@ class TemplateEditorWindow(QMainWindow):
             return
 
         try:
+            if output_path.exists():
+                target_document = json.loads(output_path.read_text(encoding="utf-8"))
+                if not isinstance(target_document, dict) or not isinstance(target_document.get("screens"), dict):
+                    raise ValueError(f"File JSON đích không có cấu trúc screens hợp lệ: {output_path}")
+            else:
+                target_document = {"screens": {}}
+            if screen_name in target_document["screens"]:
+                raise ValueError(f"Screen '{screen_name}' đã tồn tại trong file đích.")
+
             image_value, image_path, crop_rect = self._write_derived_image(
                 parent_screen, source_templates, screen_name, self.template_path
             )
@@ -2089,51 +2133,66 @@ class TemplateEditorWindow(QMainWindow):
                         copied.get(field), offset_left, offset_top
                     )
                 child_templates[name] = copied
-        except (OSError, KeyError, TypeError, ValueError) as exc:
+
+            source_file = str(self.template_path.resolve())
+            imports = target_document.setdefault("imports", {})
+            parent_id = next(
+                (
+                    key for key, value in imports.items()
+                    if str(Path(str(value)).expanduser().resolve()) == source_file
+                ),
+                None,
+            )
+            if parent_id is None:
+                parent_id = uuid.uuid4().hex
+                imports[parent_id] = source_file
+            target_document["screens"][screen_name] = {
+                "source_image": image_value,
+                "parent_id": parent_id,
+                "parent_screen": parent_name,
+                "parent_offset": {
+                    "top": offset_top,
+                    "left": offset_left,
+                },
+                "checksum": self._calculate_derived_checksum(source_templates),
+                "templates": child_templates,
+            }
+
+            if output_path == self.template_path.resolve():
+                self._history_timer.stop()
+                self._commit_history()
+                self.document = target_document
+                self._dirty = True
+                self._commit_history()
+                self._populate_tree()
+                for index in range(self.tree.topLevelItemCount()):
+                    item = self.tree.topLevelItem(index)
+                    data = item.data(0, Qt.ItemDataRole.UserRole)
+                    if data and data[1] == screen_name:
+                        self.tree.setCurrentItem(item.child(0) if item.childCount() else item)
+                        break
+                save_message = "Hãy lưu file JSON hiện tại để hoàn tất."
+            else:
+                output_path.parent.mkdir(parents=True, exist_ok=True)
+                content = json.dumps(target_document, ensure_ascii=False, indent=2)
+                content = self._compact_rect_json(content) + "\n"
+                temporary = output_path.with_suffix(output_path.suffix + ".tmp")
+                temporary.write_text(content, encoding="utf-8")
+                temporary.replace(output_path)
+                save_message = f"File JSON đích đã được tạo/cập nhật: {output_path}"
+
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             QMessageBox.critical(self, "Export Derived Screen thất bại", str(exc))
             return
 
-        self._history_timer.stop()
-        self._commit_history()
-        source_file = str(self.template_path.resolve())
-        imports = self.document.setdefault("imports", {})
-        parent_id = next(
-            (
-                key for key, value in imports.items()
-                if str(Path(str(value)).expanduser().resolve()) == source_file
-            ),
-            None,
-        )
-        if parent_id is None:
-            parent_id = uuid.uuid4().hex
-            imports[parent_id] = source_file
-        self.document["screens"][screen_name] = {
-            "source_image": image_value,
-            "parent_id": parent_id,
-            "parent_screen": parent_name,
-            "parent_offset": {
-                "top": offset_top,
-                "left": offset_left,
-            },
-            "checksum": self._calculate_derived_checksum(source_templates),
-            "templates": child_templates,
-        }
-        self._dirty = True
-        self._commit_history()
-        self._populate_tree()
-        for index in range(self.tree.topLevelItemCount()):
-            item = self.tree.topLevelItem(index)
-            data = item.data(0, Qt.ItemDataRole.UserRole)
-            if data and data[1] == screen_name:
-                self.tree.setCurrentItem(item.child(0) if item.childCount() else item)
-                break
         QMessageBox.information(
             self,
             "Export Derived Screen hoàn tất",
-            f"Đã tạo '{screen_name}' từ '{parent_name}'.\n"
-            f"Ảnh crop: {image_path}\n"
-            f"Số template: {len(child_templates)}\n\n"
-            "Hãy lưu file JSON để hoàn tất.",
+            f"Đã tạo '{screen_name}' từ '{parent_name}'.\\n"
+            f"File JSON: {output_path}\\n"
+            f"Ảnh crop: {image_path}\\n"
+            f"Số template: {len(child_templates)}\\n\\n"
+            f"{save_message}",
         )
 
     def _sync_derived_screen(self, direction):
