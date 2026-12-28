@@ -799,7 +799,7 @@ class TemplateEditorWindow(QMainWindow):
         if target.exists():
             QMessageBox.warning(self, "File đã tồn tại", "File này đã tồn tại, hãy chọn tên khác.")
             return
-        document = json.loads(json.dumps(self.document)) if self.document.get("screens") else {"version": 1, "screens": {}}
+        document = json.loads(json.dumps(self.document)) if self.document.get("screens") else {"version": 1, "resolution": {"width": 640, "height": 360, "dpi": 120}, "screens": {}}
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
