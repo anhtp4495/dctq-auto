@@ -711,7 +711,12 @@ class TemplateEditorWindow(QMainWindow):
         self.preview.region_selected.connect(self._on_preview_region_selected)
 
         self.description_edit.textChanged.connect(self._on_field_changed)
-        for spin in (*self.rect_spins.values(), *self.search_spins.values()):
+        for spin in (
+            *self.rect_spins.values(),
+            *self.source_rect_spins.values(),
+            *self.search_spins.values(),
+            *self.anchor_spins.values(),
+        ):
             spin.valueChanged.connect(self._on_field_changed)
         self.threshold_spin.valueChanged.connect(self._on_field_changed)
         self.grayscale_check.toggled.connect(self._on_field_changed)
