@@ -815,7 +815,7 @@ class TemplateEditorWindow(QMainWindow):
             QPushButton {{ color: {text}; padding: 7px 12px; border: 1px solid {border}; border-radius: 6px; background: {panel_bg}; }}
             QPushButton:hover {{ background: {hover}; }}
             QPushButton:disabled {{ color: {muted}; background: {window_bg}; }}
-            QLabel {{ background: transparent; color: {text}; }}
+            QLabel, QCheckBox {{ background: transparent; color: {text}; }}
             QPushButton#primaryButton {{ color: white; background: #2767b1; border-color: #2767b1; font-weight: 600; }}
             QPushButton#primaryButton:hover {{ background: #1e5594; }}
         """)
