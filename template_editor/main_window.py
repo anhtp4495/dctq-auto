@@ -12,7 +12,7 @@ from pathlib import Path
 from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+    QApplication, QCheckBox, QComboBox, QCompleter, QDialog, QDialogButtonBox,
     QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QSplitter,
@@ -275,12 +275,19 @@ class DerivedScreenExportDialog(QDialog):
         self.setWindowTitle("Export Derived Screen")
         self.resize(480, 560)
         self.screens = screens
+        self.target_screens = {}
+        self.target_document_error = None
         layout = QVBoxLayout(self)
 
         form = QFormLayout()
         self.screen_name_edit = QLineEdit()
         self.screen_name_edit.setPlaceholderText("screen_b")
-        form.addRow("Tên screen mới:", self.screen_name_edit)
+        self.screen_completer = QCompleter([])
+        self.screen_completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.screen_completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        self.screen_name_edit.setCompleter(self.screen_completer)
+        self.screen_name_edit.textChanged.connect(self._populate_templates)
+        form.addRow("Tên screen đích:", self.screen_name_edit)
 
         output_row = QHBoxLayout()
         self.output_path_edit = QLineEdit()
@@ -290,6 +297,7 @@ class DerivedScreenExportDialog(QDialog):
             )
         ) if parent and getattr(parent, "template_path", None) else "")
         self.output_path_edit.setPlaceholderText("Đường dẫn file JSON đích")
+        self.output_path_edit.editingFinished.connect(self._load_target_screens)
         browse_output = QPushButton("Chọn...")
         browse_output.clicked.connect(self._browse_output_path)
         output_row.addWidget(self.output_path_edit, 1)
@@ -307,8 +315,11 @@ class DerivedScreenExportDialog(QDialog):
         layout.addWidget(QLabel("Chọn các template cần đưa sang screen phụ:"))
         self.template_list = QListWidget()
         layout.addWidget(self.template_list, 1)
-        self.parent_combo.currentTextChanged.connect(self._populate_templates)
-        self._populate_templates(self.parent_combo.currentText())
+        self.parent_combo.currentTextChanged.connect(
+            lambda _name: self._populate_templates(self.screen_name_edit.text())
+        )
+        self._load_target_screens()
+        self._populate_templates(self.screen_name_edit.text())
 
         buttons_row = QHBoxLayout()
         select_all = QPushButton("Chọn tất cả")
@@ -339,16 +350,53 @@ class DerivedScreenExportDialog(QDialog):
             if not path.lower().endswith(".json"):
                 path += ".json"
             self.output_path_edit.setText(path)
+            self._load_target_screens()
+
+    def _load_target_screens(self):
+        path = Path(self.output_path_edit.text().strip()).expanduser()
+        if not path.is_absolute() and self.parent() and getattr(self.parent(), "template_path", None):
+            path = (self.parent().template_path.parent / path).resolve()
+        target_screens = {}
+        self.target_document_error = None
+        if path.is_file():
+            try:
+                document = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(document, dict) or not isinstance(document.get("screens"), dict):
+                    raise ValueError("File JSON đích không có cấu trúc screens hợp lệ.")
+                target_screens = document["screens"]
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                self.target_document_error = str(exc)
+        self.target_screens = target_screens
+        self.screen_completer.setModel(
+            __import__("PySide6.QtCore", fromlist=["QStringListModel"]).QStringListModel(
+                list(target_screens), self
+            )
+        )
+        self._populate_templates(self.screen_name_edit.text())
 
     def _populate_templates(self, screen_name):
         self.template_list.clear()
-        screen = self.screens.get(screen_name, {})
-        for name in screen.get("templates", {}):
+        target_screen = self.target_screens.get(screen_name, {})
+        existing_names = set(target_screen.get("templates", {}))
+        source_screen = self.screens.get(self.parent_combo.currentText(), {})
+        for name in source_screen.get("templates", {}):
             item = QListWidgetItem(name)
             item.setData(Qt.ItemDataRole.UserRole, name)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Unchecked)
+            item.setCheckState(
+                Qt.CheckState.Checked if name in existing_names
+                else Qt.CheckState.Unchecked
+            )
             self.template_list.addItem(item)
+
+    def missing_templates(self):
+        target_screen = self.target_screens.get(self.screen_name_edit.text().strip(), {})
+        existing_names = set(target_screen.get("templates", {}))
+        source_screen = self.screens.get(self.parent_combo.currentText(), {})
+        return [
+            name for name in source_screen.get("templates", {})
+            if name not in existing_names
+        ]
 
     def _set_all(self, state):
         for index in range(self.template_list.count()):
@@ -2106,6 +2154,9 @@ class TemplateEditorWindow(QMainWindow):
             output_path = output_path.resolve()
         if output_path.suffix.lower() != ".json":
             output_path = output_path.with_suffix(".json")
+        if dialog.target_document_error:
+            QMessageBox.critical(self, "File JSON đích không hợp lệ", dialog.target_document_error)
+            return
         if not selected_names:
             QMessageBox.warning(self, "Chưa chọn template", "Hãy chọn ít nhất một template.")
             return
@@ -2125,8 +2176,26 @@ class TemplateEditorWindow(QMainWindow):
                     raise ValueError(f"File JSON đích không có cấu trúc screens hợp lệ: {output_path}")
             else:
                 target_document = {"screens": {}}
-            if screen_name in target_document["screens"]:
-                raise ValueError(f"Screen '{screen_name}' đã tồn tại trong file đích.")
+            existing_target_screen = target_document["screens"].get(screen_name)
+            if existing_target_screen is not None:
+                existing_names = set(existing_target_screen.get("templates", {}))
+                missing_names = [
+                    name for name in parent_screen.get("templates", {})
+                    if name not in existing_names
+                ]
+                if missing_names:
+                    answer = QMessageBox.question(
+                        self,
+                        "Template chưa có trong screen đích",
+                        "Các template sau chưa tồn tại trong screen đích nên sẽ không được "
+                        "đánh dấu chọn mặc định:\n\n"
+                        + "\\n".join(missing_names)
+                        + "\\n\\nTiếp tục export và ghi đè screen này?",
+                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                        QMessageBox.StandardButton.Cancel,
+                    )
+                    if answer != QMessageBox.StandardButton.Yes:
+                        return
 
             image_value, image_path, crop_items, placements = self._write_derived_image(
                 parent_screen, source_templates, screen_name, self.template_path
