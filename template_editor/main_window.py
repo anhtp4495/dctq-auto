@@ -1978,6 +1978,18 @@ class TemplateEditorWindow(QMainWindow):
         translated["bottom"] = int(rect["bottom"]) + direction * offset_top
         return translated
 
+    @classmethod
+    def _derived_template_offset(cls, parent_definition, child_definition):
+        """Return the parent-to-child translation using the matching RECT origin."""
+        parent_rect = parent_definition.get("rect") or parent_definition.get("source_rect")
+        child_rect = child_definition.get("rect") or child_definition.get("source_rect")
+        if not cls._valid_coordinate_rect(parent_rect) or not cls._valid_coordinate_rect(child_rect):
+            raise ValueError("Không thể xác định điểm neo RECT giữa screen nguồn và screen phụ.")
+        return (
+            int(parent_rect["left"]) - int(child_rect["left"]),
+            int(parent_rect["top"]) - int(child_rect["top"]),
+        )
+
     @staticmethod
     def _calculate_derived_checksum(templates):
         checksum_data = {}
@@ -2065,19 +2077,11 @@ class TemplateEditorWindow(QMainWindow):
         ]
         crop_items, placements = _build_template_atlas(entries, output_path, padding=2)
 
-        parent_offsets = {}
-        for item in crop_items:
-            source_rect = item["source_rect"]
-            parent_offsets[item["name"]] = {
-                "top": source_rect["top"],
-                "left": source_rect["left"],
-            }
-
         try:
             image_value = output_path.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             image_value = str(output_path)
-        return image_value, output_path, crop_items, placements, parent_offsets
+        return image_value, output_path, crop_items, placements
 
     def export_derived_screen(self):
         if not self.template_path or not self.document.get("screens"):
@@ -2124,7 +2128,7 @@ class TemplateEditorWindow(QMainWindow):
             if screen_name in target_document["screens"]:
                 raise ValueError(f"Screen '{screen_name}' đã tồn tại trong file đích.")
 
-            image_value, image_path, crop_items, placements, parent_offsets = self._write_derived_image(
+            image_value, image_path, crop_items, placements = self._write_derived_image(
                 parent_screen, source_templates, screen_name, self.template_path
             )
             child_templates = {}
@@ -2156,9 +2160,10 @@ class TemplateEditorWindow(QMainWindow):
                 imports[parent_id] = source_file
             target_document["screens"][screen_name] = {
                 "source_image": image_value,
-                "parent_id": parent_id,
-                "parent_screen": parent_name,
-                "parent_offsets": parent_offsets,
+                "parent": {
+                    "id": parent_id,
+                    "screen": parent_name,
+                },
                 "checksum": self._calculate_derived_checksum(source_templates),
                 "templates": child_templates,
             }
@@ -2204,8 +2209,9 @@ class TemplateEditorWindow(QMainWindow):
         if not self.current_screen:
             return
         child_screen = self.document.get("screens", {}).get(self.current_screen, {})
-        parent_id = child_screen.get("parent_id")
-        parent_name = child_screen.get("parent_screen")
+        parent = child_screen.get("parent", {})
+        parent_id = parent.get("id") or child_screen.get("parent_id")
+        parent_name = parent.get("screen") or child_screen.get("parent_screen")
         if not parent_id or not parent_name:
             return
         if direction not in ("pull", "push"):
@@ -2231,12 +2237,11 @@ class TemplateEditorWindow(QMainWindow):
                 if current_parent_checksum == saved_checksum:
                     QMessageBox.information(self, "Pull", "Screen phụ đã đồng bộ, không có thay đổi.")
                     return
-                parent_offsets = child_screen.get("parent_offsets", {})
                 child_parent_view = {}
                 for name, definition in child_templates.items():
-                    offset = parent_offsets.get(name, child_screen.get("parent_offset", {}))
-                    offset_top = int(offset.get("top", 0))
-                    offset_left = int(offset.get("left", 0))
+                    offset_left, offset_top = self._derived_template_offset(
+                        parent_templates[name], definition
+                    )
                     restored = json.loads(json.dumps(definition))
                     for field in ("rect", "search_rect", "source_rect"):
                         restored[field] = self._translate_derived_rect(
@@ -2249,7 +2254,7 @@ class TemplateEditorWindow(QMainWindow):
                         "Không thể Pull tự động vì sẽ mất chỉnh sửa trên screen phụ. "
                         "Hãy Push hoặc xử lý xung đột trước."
                     )
-                image_value, image_path, crop_items, placements, parent_offsets = self._write_derived_image(
+                image_value, image_path, crop_items, placements = self._write_derived_image(
                     parent_screen, source_subset, self.current_screen, parent_path
                 )
                 updated_templates = {}
@@ -2270,7 +2275,6 @@ class TemplateEditorWindow(QMainWindow):
                 self._commit_history()
                 child_screen["templates"] = updated_templates
                 child_screen["source_image"] = image_value
-                child_screen["parent_offsets"] = parent_offsets
                 child_screen["checksum"] = current_parent_checksum
                 self._dirty = True
                 self._commit_history()
@@ -2290,12 +2294,11 @@ class TemplateEditorWindow(QMainWindow):
                 )
             self._history_timer.stop()
             self._commit_history()
-            parent_offsets = child_screen.get("parent_offsets", {})
             updated_parent_templates = json.loads(json.dumps(parent_screen.get("templates", {})))
             for name in names:
-                offset = parent_offsets.get(name, child_screen.get("parent_offset", {}))
-                offset_top = int(offset.get("top", 0))
-                offset_left = int(offset.get("left", 0))
+                offset_left, offset_top = self._derived_template_offset(
+                    updated_parent_templates[name], child_templates[name]
+                )
                 updated = dict(updated_parent_templates[name])
                 child = child_templates[name]
                 for field in ("rect", "search_rect", "source_rect"):
