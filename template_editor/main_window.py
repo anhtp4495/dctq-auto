@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -453,7 +454,8 @@ class TemplateEditorWindow(QMainWindow):
         left_layout.addWidget(QLabel("DANH SÁCH SCREEN / OBJECT"))
         self.tree_search = QLineEdit()
         self.tree_search.setPlaceholderText("Tìm screen hoặc template...")
-        self.tree_search.textChanged.connect(self._filter_tree)
+        self.tree_search.textChanged.connect(self._on_search_text_changed)
+        self.tree_search.setText(str(self.settings.value("tree_search", "")))
         left_layout.addWidget(self.tree_search)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
@@ -826,7 +828,31 @@ class TemplateEditorWindow(QMainWindow):
         self._remember_file(self.template_path)
         self.status_label.setText(f"{self.template_path.name}  ·  {len(self.document['screens'])} screen")
         self._set_editor_enabled(False)
-        if self.tree.topLevelItemCount():
+
+        state_key = self._editor_state_key(self.template_path)
+        saved_screen = str(self.settings.value(f"{state_key}/screen", ""))
+        saved_template = str(self.settings.value(f"{state_key}/template", ""))
+        restored = False
+        for index in range(self.tree.topLevelItemCount()):
+            screen_item = self.tree.topLevelItem(index)
+            screen_name = screen_item.data(0, Qt.ItemDataRole.UserRole)[1]
+            if screen_name != saved_screen:
+                continue
+            if saved_template:
+                for child_index in range(screen_item.childCount()):
+                    child = screen_item.child(child_index)
+                    if child.data(0, Qt.ItemDataRole.UserRole)[2] == saved_template:
+                        self.tree.setCurrentItem(child)
+                        restored = True
+                        break
+            if not restored:
+                self.tree.setCurrentItem(
+                    screen_item.child(0) if screen_item.childCount() else screen_item
+                )
+                restored = True
+            break
+
+        if not restored and self.tree.topLevelItemCount():
             first = self.tree.topLevelItem(0)
             self.tree.setCurrentItem(first.child(0) if first.childCount() else first)
 
@@ -844,6 +870,22 @@ class TemplateEditorWindow(QMainWindow):
             screen_item.setExpanded(True)
         self.tree.blockSignals(False)
         self._filter_tree(self.tree_search.text())
+
+    @staticmethod
+    def _editor_state_key(path: Path) -> str:
+        digest = hashlib.sha1(str(path.resolve()).encode("utf-8")).hexdigest()
+        return f"editor_state/{digest}"
+
+    def _save_editor_state(self):
+        if not self.template_path:
+            return
+        key = self._editor_state_key(self.template_path)
+        self.settings.setValue(f"{key}/screen", self.current_screen or "")
+        self.settings.setValue(f"{key}/template", self.current_name or "")
+
+    def _on_search_text_changed(self, text: str):
+        self._filter_tree(text)
+        self.settings.setValue("tree_search", text)
 
     def _filter_tree(self, text: str):
         query = text.strip().casefold()
@@ -880,6 +922,7 @@ class TemplateEditorWindow(QMainWindow):
         else:
             self.current_screen, self.current_name = screen_name, name
             self._show_template(screen_name, name)
+        self._save_editor_state()
 
     def _resolve_image_path(self, source_image: str) -> Path | None:
         candidates = [
