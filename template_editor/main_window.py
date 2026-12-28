@@ -185,7 +185,7 @@ def _build_template_atlas(entries: list[dict], output_path: Path, padding: int =
 
 
 class TemplateExportDialog(QDialog):
-    """Choose multiple source screens and a destination screen for a combined atlas."""
+    """Choose source screens to stitch vertically into a destination screen."""
 
     def __init__(self, screens: dict, parent=None):
         super().__init__(parent)
@@ -200,7 +200,7 @@ class TemplateExportDialog(QDialog):
         target_row.addWidget(self.target_combo, 1)
         layout.addLayout(target_row)
 
-        layout.addWidget(QLabel("Chọn các screen nguồn cần gộp vào screen đích:"))
+        layout.addWidget(QLabel("Chọn các screen cần ghép nối bên dưới screen đích:"))
         self.screen_list = QListWidget()
         for screen_name in screens:
             item = QListWidgetItem(screen_name)
@@ -211,8 +211,8 @@ class TemplateExportDialog(QDialog):
         layout.addWidget(self.screen_list, 1)
 
         layout.addWidget(QLabel(
-            "Toàn bộ template của screen đích và các screen nguồn được chọn sẽ được gom vào một atlas. "
-            "Nếu trùng tên, template sau sẽ tự thêm hậu tố _1, _2... để có tên duy nhất."
+            "Ảnh của screen đích sẽ nằm trên cùng, các screen được chọn nối tiếp từ trên xuống dưới. "
+            "Tọa độ template sẽ tự dịch theo vị trí ảnh; tên trùng sẽ được thêm hậu tố _1, _2... ."
         ))
 
         selection = QHBoxLayout()
