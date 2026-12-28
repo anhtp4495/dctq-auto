@@ -153,5 +153,10 @@
     "id": "chien_tranh_muu_binh",
     "display_name": "Mưu Binh",
     "priority": 15001
+  },
+  {
+    "id": "cua_hang_than_binh",
+    "display_name": "Cửa hàng Thần Binh",
+    "priority": 10252
   }
 ]
