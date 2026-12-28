@@ -1937,7 +1937,7 @@ class TemplateEditorWindow(QMainWindow):
             checksum_data[name] = {
                 "rect": definition.get("rect"),
                 "search_rect": definition.get("search_rect"),
-                "source_rect": definition.get("source_rect"),
+                "source_rect": definition.get("source_rect") or definition.get("rect"),
             }
         normalized = json.dumps(
             checksum_data,
@@ -2082,6 +2082,8 @@ class TemplateEditorWindow(QMainWindow):
             child_templates = {}
             for name, definition in source_templates.items():
                 copied = json.loads(json.dumps(definition))
+                if not copied.get("source_rect"):
+                    copied["source_rect"] = dict(copied.get("rect") or {})
                 for field in ("rect", "search_rect", "source_rect"):
                     copied[field] = self._translate_derived_rect(
                         copied.get(field), offset_left, offset_top
@@ -2190,9 +2192,11 @@ class TemplateEditorWindow(QMainWindow):
                 for name in names:
                     current = json.loads(json.dumps(child_templates[name]))
                     source = source_subset[name]
+                    source_rect = source.get("source_rect") or source.get("rect")
                     for field in ("rect", "search_rect", "source_rect"):
+                        value = source_rect if field == "source_rect" else source.get(field)
                         current[field] = self._translate_derived_rect(
-                            source.get(field), offset_left, offset_top
+                            value, offset_left, offset_top
                         )
                     updated_templates[name] = current
                 self._history_timer.stop()
