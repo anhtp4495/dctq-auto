@@ -1206,7 +1206,12 @@ class TemplateEditorWindow(QMainWindow):
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
         self.preview.set_selection_enabled(False)
-        self.preview.set_content(image_path, definition.get("rect"), definition.get("search_rect"))
+        self.preview.set_content(
+            image_path,
+            definition.get("rect"),
+            definition.get("search_rect"),
+            definition.get("source_rect"),
+        )
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
         self._loading = True
         self.name_edit.setText(name)
@@ -1242,7 +1247,11 @@ class TemplateEditorWindow(QMainWindow):
         self._schedule_history_commit()
         screen = self.document["screens"][self.current_screen]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
-        self.preview.set_content(image_path, definition["rect"], definition["search_rect"])
+        self.preview.set_overlays(
+            rect=definition["rect"],
+            search_rect=definition["search_rect"],
+            source_rect=definition["source_rect"],
+        )
 
     @staticmethod
     def _compact_rect_json(content: str) -> str:
