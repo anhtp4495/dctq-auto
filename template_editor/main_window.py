@@ -1482,6 +1482,7 @@ class TemplateEditorWindow(QMainWindow):
             definition.get("rect"),
             definition.get("search_rect"),
             definition.get("source_rect"),
+            preserve_view=True,
         )
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
         self._loading = True
