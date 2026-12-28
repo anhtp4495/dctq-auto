@@ -934,9 +934,9 @@ class TemplateEditorWindow(QMainWindow):
         form.setHorizontalSpacing(8)
         form.setVerticalSpacing(7)
         self.name_edit = QLineEdit()
-        self.name_edit.setReadOnly(True)
+        self.name_edit.setPlaceholderText("template_id")
         self.description_edit = QLineEdit()
-        form.addRow("Tên object", self.name_edit)
+        form.addRow("Template ID", self.name_edit)
         form.addRow("Mô tả", self.description_edit)
         self.rect_spins = self._make_rect_inputs()
         self.search_spins = self._make_rect_inputs()
@@ -1041,6 +1041,8 @@ class TemplateEditorWindow(QMainWindow):
         """)
         self._set_editor_enabled(False)
 
+        self.name_edit.textChanged.connect(self._on_template_name_changed)
+        self.name_edit.editingFinished.connect(self._finish_template_name_edit)
         self.description_edit.textChanged.connect(self._on_field_changed)
         for spin in (
             *self.rect_spins.values(),
@@ -1446,6 +1448,57 @@ class TemplateEditorWindow(QMainWindow):
         self.method_combo.setCurrentText(method)
         self._loading = False
         self._set_editor_enabled(True)
+
+    def _on_template_name_changed(self, text: str):
+        if self._loading or not self.current_screen or not self.current_name:
+            return
+
+        new_name = text.strip()
+        templates = self.document["screens"][self.current_screen]["templates"]
+        old_name = self.current_name
+        duplicate = bool(new_name and new_name != old_name and new_name in templates)
+        if not new_name or duplicate:
+            self.name_edit.setStyleSheet("QLineEdit { border: 1px solid #d9534f; }")
+            self.name_edit.setToolTip(
+                "Template ID không được để trống."
+                if not new_name else f"Template ID '{new_name}' đã tồn tại trong screen này."
+            )
+            return
+
+        self.name_edit.setStyleSheet("")
+        self.name_edit.setToolTip("")
+        if new_name == old_name:
+            return
+
+        # Rename the dictionary key while preserving the template's position.
+        renamed_templates = {}
+        for key, value in templates.items():
+            renamed_templates[new_name if key == old_name else key] = value
+        self.document["screens"][self.current_screen]["templates"] = renamed_templates
+        self.current_name = new_name
+
+        item = self.tree.currentItem()
+        if item is not None:
+            item.setText(0, f"◇  {new_name}")
+            item.setData(
+                0, Qt.ItemDataRole.UserRole,
+                ("template", self.current_screen, new_name),
+            )
+
+        self._dirty = True
+        self._schedule_history_commit()
+        self._filter_tree(self.tree_search.text())
+
+    def _finish_template_name_edit(self):
+        if self._loading or not self.current_screen or not self.current_name:
+            return
+        templates = self.document["screens"][self.current_screen]["templates"]
+        if self.name_edit.text().strip() != self.current_name:
+            self._loading = True
+            self.name_edit.setText(self.current_name)
+            self._loading = False
+        self.name_edit.setStyleSheet("")
+        self.name_edit.setToolTip("")
 
     def _on_field_changed(self, *args):
         if self._loading or not self.current_screen or not self.current_name:
