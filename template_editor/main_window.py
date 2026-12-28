@@ -407,9 +407,10 @@ class CustomTitleBar(QWidget):
             else:
                 self.redo_button = button
 
-        title = QLabel("DCTQ Auto · Template Editor")
-        title.setStyleSheet("font-size: 12px;")
-        layout.addWidget(title)
+        self.title_label = QLabel("DCTQ Auto - Template Editor")
+        self.title_label.setStyleSheet("font-size: 12px;")
+        self.title_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.title_label)
         layout.addStretch(1)
 
         self.minimize_button = self._window_button("—", "Thu nhỏ", window.showMinimized)
@@ -914,6 +915,9 @@ class TemplateEditorWindow(QMainWindow):
             return
 
         self.template_path = path.resolve()
+        self.setWindowTitle(f"DCTQ Auto - Template Editor - {self.template_path}")
+        self.title_bar.title_label.setText(f"DCTQ Auto - Template Editor - {self.template_path}")
+        self.title_bar.title_label.setToolTip(str(self.template_path))
         self.document = document
         self.current_screen = self.current_name = None
         self._dirty = False
