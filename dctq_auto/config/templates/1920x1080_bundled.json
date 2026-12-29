@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "dpi": 120,
+    "aspect_ratio": "16:9"
+  },
+  "screens": {
+    "account": {
+      "source_image": "resources/screens/1920x1080/account.png",
+      "description": "Quản lý tài khoản, đăng nhập, đăng xuất.",
+      "templates": {}
+    },
+    "lobby": {
+      "source_image": "resources/screens/1920x1080/lobby.png",
+      "description": "Màn hình chính, thành chính",
+      "templates": {}
+    },
+    "buttons": {
+      "source_image": "resources/screens/1920x1080/buttons.png",
+      "description": "Tất cả buttons của game.",
+      "templates": {}
+    },
+    "guild": {
+      "source_image": "resources/screens/1920x1080/buttons.png",
+      "description": "Quân đoàn.",
+      "templates": {}
+    },
+    "war": {
+      "source_image": "resources/screens/1920x1080/war.png",
+      "description": "Chiến tranh.",
+      "templates": {}
+    },
+    "military": {
+      "source_image": "resources/screens/1920x1080/military.png",
+      "description": "Quân sự.",
+      "templates": {}
+    },
+    "shop": {
+      "source_image": "resources/screens/1920x1080/shop.png",
+      "description": "Cửa hàng.",
+      "templates": {}
+    }
+  }
+}
