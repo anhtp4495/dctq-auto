@@ -2682,6 +2682,35 @@
         }
       }
     },
+    "su_kien.noel.tat_giang_sinh": {
+      "source_image": "resources/screens/su_kien/noel/tat_giang_sinh.png",
+      "templates": {
+        "man_hinh_chinh": {
+          "rect": { "top": 186, "left": 664, "right": 1059, "bottom": 250 },
+          "search_rect": { "top": 0, "left": 464, "right": 1580, "bottom": 342 },
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Màn hình chính",
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong": {
+          "rect": { "top": 367, "left": 1222, "right": 1413, "bottom": 431 },
+          "search_rect": { "top": 162, "left": 1353, "right": 1633, "bottom": 996 },
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Nhận thưởng",
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "rect": { "top": 340, "left": 680, "right": 1111, "bottom": 402 },
+          "search_rect": { "top": 762, "left": 571, "right": 1378, "bottom": 1004 },
+          "description": "[Giáng Sinh] - [Nhiệm vụ hằng ngày] - Ấn chỗ trống để thoát",
+          "threshold": 0.7,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "chien_tranh.quoc_chien": {
       "source_image": "resources/screens/quoc_chien/man_hinh_chinh.png",
       "templates": {
