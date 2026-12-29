@@ -774,6 +774,9 @@ class CoordinatePropertyControl(QWidget):
         self.tree.setHeaderHidden(True)
         self.tree.setRootIsDecorated(True)
         self.tree.setIndentation(16)
+        self.tree.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.tree.setMinimumHeight(5 * 34 + 4)
         self.tree.setStyleSheet(
             "QTreeWidget { border: 0; background: transparent; }"
             "QTreeWidget::item { padding: 3px 2px; }"
