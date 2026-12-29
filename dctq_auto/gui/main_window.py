@@ -1872,7 +1872,7 @@ class MainWindow(QMainWindow):
         self._toast_alert.show_alert(
             "Không nhận diện được màn hình đăng nhập",
             message + "\nVui lòng kiểm tra giao diện game và cập nhật template.",
-            duration_ms=10000,
+            duration_ms=3000,
         )
 
     def _show_unsupported_resolution(self, resolution: str, supported: str) -> None:
