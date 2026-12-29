@@ -771,31 +771,28 @@ class CoordinatePropertyControl(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.tree = QTreeWidget()
+        self.tree.setColumnCount(2)
         self.tree.setHeaderHidden(True)
+        self.tree.header().setStretchLastSection(False)
+        self.tree.header().setSectionResizeMode(0, self.tree.header().ResizeMode.Stretch)
+        self.tree.header().setSectionResizeMode(1, self.tree.header().ResizeMode.Fixed)
+        self.tree.setColumnWidth(1, 34)
         self.tree.setRootIsDecorated(True)
         self.tree.setIndentation(16)
         self.tree.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.tree.setMinimumHeight(5 * 34 + 4)
         self.tree.setStyleSheet(
             "QTreeWidget { border: 0; background: transparent; }"
             "QTreeWidget::item { padding: 3px 2px; }"
         )
-        root = QTreeWidgetItem([title])
+        root = QTreeWidgetItem([title, ""])
         self.tree.addTopLevelItem(root)
-        header = QWidget()
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(4, 2, 4, 2)
-        header_layout.setSpacing(6)
-        header_layout.addWidget(QLabel(title))
-        header_layout.addStretch(1)
         self.pick_button = QToolButton()
         self.pick_button.setText("⌖")
         self.pick_button.setToolTip(f"Chọn {title} trực tiếp trên ảnh")
         self.pick_button.setFixedSize(26, 24)
         self.pick_button.clicked.connect(pick_callback)
-        header_layout.addWidget(self.pick_button)
-        self.tree.setItemWidget(root, 0, header)
+        self.tree.setItemWidget(root, 1, self.pick_button)
 
         for key in RECT_KEYS:
             child = QTreeWidgetItem([key.capitalize()])
@@ -812,7 +809,15 @@ class CoordinatePropertyControl(QWidget):
             self.tree.setItemWidget(child, 0, row)
             self._inputs[key] = spin
         root.setExpanded(True)
+        self.tree.itemExpanded.connect(self._update_tree_height)
+        self.tree.itemCollapsed.connect(self._update_tree_height)
         layout.addWidget(self.tree)
+        self._update_tree_height()
+
+    def _update_tree_height(self, *_):
+        row_height = 34
+        visible_rows = 1 + (len(RECT_KEYS) if self.tree.topLevelItem(0).isExpanded() else 0)
+        self.tree.setFixedHeight(visible_rows * row_height + 4)
 
     def values(self):
         return self._inputs.values()
