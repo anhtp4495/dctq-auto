@@ -783,7 +783,7 @@ class CoordinatePropertyControl(QWidget):
         self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.tree.setStyleSheet(
             "QTreeWidget { border: 0; background: transparent; }"
-            "QTreeWidget::item { padding: 3px 2px; }"
+            "QTreeWidget::item { padding: 3px 2px; background: transparent; }"
         )
         root = QTreeWidgetItem([title, ""])
         self.tree.addTopLevelItem(root)
@@ -798,10 +798,15 @@ class CoordinatePropertyControl(QWidget):
             child = QTreeWidgetItem([key.capitalize()])
             root.addChild(child)
             row = QWidget()
+            row.setStyleSheet("background: transparent;")
+            row.setAutoFillBackground(False)
             row_layout = QHBoxLayout(row)
             row_layout.setContentsMargins(8, 1, 4, 1)
             row_layout.setSpacing(8)
-            row_layout.addWidget(QLabel(key.capitalize()), 1)
+            label = QLabel(key.capitalize())
+            label.setStyleSheet("background: transparent;")
+            label.setAutoFillBackground(False)
+            row_layout.addWidget(label, 1)
             spin = QSpinBox()
             spin.setRange(-1, 100000)
             spin.setKeyboardTracking(False)
