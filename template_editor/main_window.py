@@ -759,6 +759,65 @@ class CustomTitleBar(QWidget):
         super().mouseDoubleClickEvent(event)
 
 
+
+
+class CoordinatePropertyControl(QWidget):
+    """Reusable tree-based editor for a RECT-like coordinate object."""
+
+    def __init__(self, title: str, pick_callback, parent=None):
+        super().__init__(parent)
+        self._inputs = {}
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        self.tree.setRootIsDecorated(True)
+        self.tree.setIndentation(16)
+        self.tree.setStyleSheet(
+            "QTreeWidget { border: 0; background: transparent; }"
+            "QTreeWidget::item { padding: 3px 2px; }"
+        )
+        root = QTreeWidgetItem([title])
+        self.tree.addTopLevelItem(root)
+        header = QWidget()
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(4, 2, 4, 2)
+        header_layout.setSpacing(6)
+        header_layout.addWidget(QLabel(title))
+        header_layout.addStretch(1)
+        self.pick_button = QToolButton()
+        self.pick_button.setText("⌖")
+        self.pick_button.setToolTip(f"Chọn {title} trực tiếp trên ảnh")
+        self.pick_button.setFixedSize(26, 24)
+        self.pick_button.clicked.connect(pick_callback)
+        header_layout.addWidget(self.pick_button)
+        self.tree.setItemWidget(root, 0, header)
+
+        for key in RECT_KEYS:
+            child = QTreeWidgetItem([key.capitalize()])
+            root.addChild(child)
+            row = QWidget()
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(8, 1, 4, 1)
+            row_layout.setSpacing(8)
+            row_layout.addWidget(QLabel(key.capitalize()), 1)
+            spin = QSpinBox()
+            spin.setRange(-1, 100000)
+            spin.setKeyboardTracking(False)
+            row_layout.addWidget(spin, 2)
+            self.tree.setItemWidget(child, 0, row)
+            self._inputs[key] = spin
+        root.setExpanded(True)
+        layout.addWidget(self.tree)
+
+    def values(self):
+        return self._inputs.values()
+
+    def __getitem__(self, key):
+        return self._inputs[key]
+
+
 class TemplateEditorWindow(QMainWindow):
     """Browse template files and edit individual template definitions."""
 
@@ -932,7 +991,7 @@ class TemplateEditorWindow(QMainWindow):
         right_panel.setMinimumWidth(300)
         right_layout = QVBoxLayout(right_panel)
         right_layout.setContentsMargins(6, 0, 0, 0)
-        right_layout.addWidget(QLabel("THÔNG SỐ OBJECT"))
+        right_layout.addWidget(QLabel("PropertyControl"))
         self.derived_actions = QWidget()
         derived_actions_layout = QHBoxLayout(self.derived_actions)
         derived_actions_layout.setContentsMargins(0, 0, 0, 0)
@@ -947,7 +1006,7 @@ class TemplateEditorWindow(QMainWindow):
         derived_actions_layout.addWidget(self.push_button)
         right_layout.addWidget(self.derived_actions)
         self.derived_actions.hide()
-        self.screen_group = QGroupBox("Thông tin Screen")
+        self.screen_group = QGroupBox("Screen")
         screen_form = QFormLayout(self.screen_group)
         screen_form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
         self.screen_name_edit = QLineEdit()
@@ -959,7 +1018,7 @@ class TemplateEditorWindow(QMainWindow):
         right_layout.addWidget(self.screen_group)
         self.screen_group.hide()
 
-        self.editor_group = QGroupBox("Thông tin nhận diện")
+        self.editor_group = QGroupBox("Template")
         form = QFormLayout(self.editor_group)
         form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
         form.setHorizontalSpacing(8)
@@ -968,46 +1027,20 @@ class TemplateEditorWindow(QMainWindow):
         self.name_edit.setPlaceholderText("template_id")
         self.description_edit = QLineEdit()
         form.addRow("Template ID", self.name_edit)
-        form.addRow("Mô tả", self.description_edit)
-        self.rect_spins = self._make_rect_inputs()
-        self.search_spins = self._make_rect_inputs()
-        self.source_rect_spins = self._make_rect_inputs()
-        self.pick_rect_button = self._make_pick_button(
-            "Chọn RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("rect")
-        )
-        self.pick_source_rect_button = self._make_pick_button(
-            "Chọn SOURCE_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("source_rect")
-        )
-        self.pick_search_rect_button = self._make_pick_button(
-            "Chọn SEARCH_RECT trực tiếp trên ảnh", lambda: self._start_rect_selection("search_rect")
-        )
+        form.addRow("Description", self.description_edit)
 
-        def rect_header(text, button=None):
-            header_widget = QWidget()
-            header_layout = QHBoxLayout(header_widget)
-            header_layout.setContentsMargins(0, 0, 0, 0)
-            header_layout.setSpacing(4)
-            header_widget.setStyleSheet("background: transparent;")
-            header_label = QLabel(text)
-            header_label.setStyleSheet("background: transparent;")
-            header_layout.addWidget(header_label)
-            if button is not None:
-                header_layout.addWidget(button)
-            header_layout.addStretch(1)
-            return header_widget
-
-        def add_rect_fields(inputs):
-            for key in RECT_KEYS:
-                coordinate_label = QLabel(key.capitalize())
-                coordinate_label.setStyleSheet("background: transparent;")
-                form.addRow(coordinate_label, inputs[key])
-
-        form.addRow(QLabel("RECT"), self.pick_rect_button)
-        add_rect_fields(self.rect_spins)
-        form.addRow(QLabel("SOURCE_RECT"), self.pick_source_rect_button)
-        add_rect_fields(self.source_rect_spins)
-        form.addRow(QLabel("SEARCH_RECT"), self.pick_search_rect_button)
-        add_rect_fields(self.search_spins)
+        self.rect_spins = CoordinatePropertyControl(
+            "Rect", lambda: self._start_rect_selection("rect")
+        )
+        self.source_rect_spins = CoordinatePropertyControl(
+            "Source Rect", lambda: self._start_rect_selection("source_rect")
+        )
+        self.search_spins = CoordinatePropertyControl(
+            "Search Rect", lambda: self._start_rect_selection("search_rect")
+        )
+        form.addRow(self.rect_spins)
+        form.addRow(self.source_rect_spins)
+        form.addRow(self.search_spins)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
