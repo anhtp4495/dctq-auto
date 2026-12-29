@@ -1054,6 +1054,7 @@ class TemplateEditorWindow(QMainWindow):
         self.method_combo.addItems(MATCH_METHODS)
         form.addRow("Match method", self.method_combo)
         right_layout.addWidget(self.editor_group)
+        self.editor_group.hide()
         right_layout.addStretch(1)
         splitter.addWidget(right_panel)
         splitter.setStretchFactor(0, 0)
@@ -1518,6 +1519,7 @@ class TemplateEditorWindow(QMainWindow):
             spin.setValue(-1)
         self._loading = False
         self.screen_group.show()
+        self.editor_group.hide()
         self._set_editor_enabled(False)
 
     def _on_screen_description_changed(self, text: str):
@@ -1533,6 +1535,7 @@ class TemplateEditorWindow(QMainWindow):
     def _show_template(self, screen_name: str, name: str):
         self._selection_mode = None
         self.screen_group.hide()
+        self.editor_group.show()
         definition = self.document["screens"][screen_name]["templates"][name]
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
