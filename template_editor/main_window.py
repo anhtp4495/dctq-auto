@@ -947,6 +947,18 @@ class TemplateEditorWindow(QMainWindow):
         derived_actions_layout.addWidget(self.push_button)
         right_layout.addWidget(self.derived_actions)
         self.derived_actions.hide()
+        self.screen_group = QGroupBox("Thông tin Screen")
+        screen_form = QFormLayout(self.screen_group)
+        screen_form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.screen_name_edit = QLineEdit()
+        self.screen_name_edit.setReadOnly(True)
+        self.screen_description_edit = QLineEdit()
+        self.screen_description_edit.setPlaceholderText("Mô tả screen")
+        screen_form.addRow("Name", self.screen_name_edit)
+        screen_form.addRow("Description", self.screen_description_edit)
+        right_layout.addWidget(self.screen_group)
+        self.screen_group.hide()
+
         self.editor_group = QGroupBox("Thông tin nhận diện")
         form = QFormLayout(self.editor_group)
         form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
@@ -1063,6 +1075,7 @@ class TemplateEditorWindow(QMainWindow):
         self.name_edit.textChanged.connect(self._on_template_name_changed)
         self.name_edit.editingFinished.connect(self._finish_template_name_edit)
         self.description_edit.textChanged.connect(self._on_field_changed)
+        self.screen_description_edit.textChanged.connect(self._on_screen_description_changed)
         for spin in (
             *self.rect_spins.values(),
             *self.source_rect_spins.values(),
@@ -1101,6 +1114,7 @@ class TemplateEditorWindow(QMainWindow):
 
     def _set_editor_enabled(self, enabled: bool):
         self.editor_group.setEnabled(enabled)
+        self.screen_group.setEnabled(bool(self.current_screen and self.current_name is None))
         self.add_screen_button.setEnabled(bool(self.template_path))
         has_screen = bool(self.current_screen in self.document.get("screens", {}))
         self.add_template_button.setEnabled(has_screen)
@@ -1438,9 +1452,6 @@ class TemplateEditorWindow(QMainWindow):
         self.move_template_up_button.setEnabled(kind == "template")
         self.move_template_down_button.setEnabled(kind == "template")
         if kind == "screen":
-            if item.childCount():
-                self.tree.setCurrentItem(item.child(0))
-                return
             self.current_screen, self.current_name = screen_name, None
             self._show_screen(screen_name)
         else:
@@ -1465,14 +1476,30 @@ class TemplateEditorWindow(QMainWindow):
         self.preview.set_selection_enabled(False)
         self.preview.set_content(image_path)
         self.image_path_label.setText(f"Source image: {screen.get('source_image', '—')}")
+        self._loading = True
+        self.screen_name_edit.setText(screen_name)
+        self.screen_description_edit.setText(str(screen.get("description", "")))
         self.name_edit.clear()
         self.description_edit.clear()
         for spin in self.source_rect_spins.values():
             spin.setValue(-1)
+        self._loading = False
+        self.screen_group.show()
         self._set_editor_enabled(False)
+
+    def _on_screen_description_changed(self, text: str):
+        if self._loading or not self.current_screen or self.current_name is not None:
+            return
+        screen = self.document.get("screens", {}).get(self.current_screen)
+        if screen is None:
+            return
+        screen["description"] = text
+        self._dirty = True
+        self._schedule_history_commit()
 
     def _show_template(self, screen_name: str, name: str):
         self._selection_mode = None
+        self.screen_group.hide()
         definition = self.document["screens"][screen_name]["templates"][name]
         screen = self.document["screens"][screen_name]
         image_path = self._resolve_image_path(str(screen.get("source_image", "")))
