@@ -697,8 +697,7 @@ class CustomTitleBar(QWidget):
             ("↶", "Undo (Ctrl+Z)", undo),
             ("↷", "Redo (Ctrl+Y / Ctrl+Shift+Z)", redo),
         ):
-            button = QToolButton(self)
-            button.setText(symbol)
+            button = QToolButton(self)            button.setText(symbol)
             button.setToolTip(tooltip)
             button.setFixedSize(28, 28)
             button.clicked.connect(callback)
@@ -777,7 +776,9 @@ class CoordinatePropertyControl(QWidget):
         header.setStyleSheet("QWidget#coordinateHeader { background: transparent; }")
         header.setAutoFillBackground(False)
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(0, 0, 0, 0)
+        # Let the section title align with the form labels while keeping the
+        # pick button anchored at the right edge of the full-width row.
+        header_layout.setContentsMargins(-30, 0, -30, 0)
         header_layout.setSpacing(6)
 
         self.expand_button = QToolButton()
@@ -1397,8 +1398,7 @@ class TemplateEditorWindow(QMainWindow):
         saved_screen = str(self.settings.value(f"{state_key}/screen", ""))
         saved_template = str(self.settings.value(f"{state_key}/template", ""))
         restored = False
-        for index in range(self.tree.topLevelItemCount()):
-            screen_item = self.tree.topLevelItem(index)
+        for index in range(self.tree.topLevelItemCount()):            screen_item = self.tree.topLevelItem(index)
             screen_name = screen_item.data(0, Qt.ItemDataRole.UserRole)[1]
             if screen_name != saved_screen:
                 continue
@@ -2098,7 +2098,6 @@ class TemplateEditorWindow(QMainWindow):
                 "Hãy chọn ít nhất một screen nguồn khác với screen đích.",
             )
             return
-
         target_screen = self.document["screens"][target_name]
         target_source_image = str(target_screen.get("source_image", "")).strip()
         target_path = (
