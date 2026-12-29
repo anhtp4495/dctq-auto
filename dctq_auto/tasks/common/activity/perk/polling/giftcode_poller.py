@@ -6,8 +6,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_DANG_CHON_GIFT_CODE,
     _TEMPLATE_DANG_CHON_PHUC_LOI,
     _TEMPLATE_GIFTCODE_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_GIFTCODE_CHUA_NHAP_MA,
+    _TEMPLATE_GIFTCODE_DA_NHAP_MA,
     _TEMPLATE_GIFTCODE_LOI_VAO,
-    _TEMPLATE_GIFTCODE_NHAP_MA,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.tasks.common.battle.battle_utils import match, screen_bgr
@@ -20,24 +21,41 @@ class GiftcodePoller(BasePoller):
 
     name = get_clone_step_registry().get_label(_STEP_HOAT_DONG_PHUC_LOI_GIFFCODE)
     step_id = _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE
-    states = ("entry", "reward", "exiting")
+    states = ("entry", "entering_code", "reward", "exiting")
 
     ENTRY_TEMPLATE_NAMES = (
         _TEMPLATE_DANG_CHON_GIFT_CODE,
         _TEMPLATE_CHUA_CHON_GIFT_CODE,
         _TEMPLATE_DANG_CHON_PHUC_LOI,
     )
-    REWARD_TEMPLATE_NAMES = (
+    ENTERING_CODE_TEMPLATE_NAMES = (
         _TEMPLATE_GIFTCODE_LOI_VAO,
-        _TEMPLATE_GIFTCODE_NHAP_MA,
+        _TEMPLATE_GIFTCODE_CHUA_NHAP_MA,
+        _TEMPLATE_GIFTCODE_DA_NHAP_MA,
+    )
+    REWARD_TEMPLATE_NAMES = (
         _TEMPLATE_GIFTCODE_AN_CHO_TRONG_DE_THOAT,
     )
+    EXITING_TEMPLATE_NAMES = (
+        _TEMPLATE_GIFTCODE_CHUA_NHAP_MA,
+        _TEMPLATE_GIFTCODE_DA_NHAP_MA,
+        _TEMPLATE_GIFTCODE_AN_CHO_TRONG_DE_THOAT,
+    )
+    TEMPLATE_NAMES_BY_STATE = {
+        "entry": ENTRY_TEMPLATE_NAMES,
+        "entering_code": ENTERING_CODE_TEMPLATE_NAMES,
+        "reward": REWARD_TEMPLATE_NAMES,
+        "exiting": EXITING_TEMPLATE_NAMES,
+    }
 
     def __init__(self):
         super().__init__()
-        self.templates = get_templates(
-            (*self.ENTRY_TEMPLATE_NAMES, *self.REWARD_TEMPLATE_NAMES)
+        all_names = dict.fromkeys(
+            name
+            for names in self.TEMPLATE_NAMES_BY_STATE.values()
+            for name in names
         )
+        self.templates = get_templates(tuple(all_names))
 
     def check(self, context) -> dict | None:
         """Trả về các match thuộc state hiện tại, không thao tác thiết bị."""
@@ -55,10 +73,7 @@ class GiftcodePoller(BasePoller):
             )
             return None
 
-        template_names = (
-            self.ENTRY_TEMPLATE_NAMES if state == "entry"
-            else self.REWARD_TEMPLATE_NAMES
-        )
+        template_names = self.TEMPLATE_NAMES_BY_STATE[state]
         matches = {}
         for template_name in template_names:
             template = self.templates.get(template_name)

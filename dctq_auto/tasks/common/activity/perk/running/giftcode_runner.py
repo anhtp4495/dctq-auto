@@ -10,8 +10,9 @@ from dctq_auto.config.constants import (
     _TEMPLATE_DANG_CHON_GIFT_CODE,
     _TEMPLATE_DANG_CHON_PHUC_LOI,
     _TEMPLATE_GIFTCODE_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_GIFTCODE_CHUA_NHAP_MA,
+    _TEMPLATE_GIFTCODE_DA_NHAP_MA,
     _TEMPLATE_GIFTCODE_LOI_VAO,
-    _TEMPLATE_GIFTCODE_NHAP_MA,
 )
 from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 
@@ -20,7 +21,7 @@ _POLL_TIMEOUT_SECONDS = 60
 
 
 class GiftcodeRunner:
-    """Điều khiển entry -> reward -> exiting theo observation của poller."""
+    """Điều khiển entry -> entering_code -> reward -> entering_code/exiting."""
 
     def __init__(self, poller):
         self.poller = poller
@@ -48,7 +49,6 @@ class GiftcodeRunner:
         positions = ButtonPositions()
         context["state"] = "entry"
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
-        submitted_code = False
 
         while True:
             if time.monotonic() >= deadline and context["state"] != "exiting":
@@ -79,7 +79,7 @@ class GiftcodeRunner:
 
             if state == "entry":
                 if matches.get(_TEMPLATE_DANG_CHON_GIFT_CODE) is not None:
-                    context["state"] = "reward"
+                    context["state"] = "entering_code"
                     continue
 
                 if matches.get(_TEMPLATE_CHUA_CHON_GIFT_CODE) is not None:
@@ -126,7 +126,7 @@ class GiftcodeRunner:
                     time.sleep(0.7)
                     continue
 
-            elif state == "reward":
+            elif state == "entering_code":
                 entry_match = matches.get(_TEMPLATE_GIFTCODE_LOI_VAO)
                 if entry_match is not None:
                     try:
@@ -141,20 +141,38 @@ class GiftcodeRunner:
                             f"Giftcode: {exc}"
                         )
                         return False
-                    submitted_code = False
                     time.sleep(0.7)
                     continue
 
-                input_match = matches.get(_TEMPLATE_GIFTCODE_NHAP_MA)
-                if input_match is not None and not submitted_code:
+                filled_match = matches.get(_TEMPLATE_GIFTCODE_DA_NHAP_MA)
+                if filled_match is not None:
+                    try:
+                        x, y = click_match(device, filled_match)
+                        worker._clear_focused_text(device)
+                        device.shell("input keyevent KEYCODE_MOVE_END")
+                        device.shell("input keyevent " + " ".join(["KEYCODE_DEL"] * 64))
+                        log(
+                            f"[{account.display_name}] Đã xóa nội dung ô Giftcode "
+                            f"tại ({x}, {y}); tiếp tục polling."
+                        )
+                    except Exception as exc:
+                        log(
+                            f"[{account.display_name}] Không xóa được nội dung "
+                            f"ô Giftcode: {exc}"
+                        )
+                        return False
+                    time.sleep(0.5)
+                    continue
+
+                empty_match = matches.get(_TEMPLATE_GIFTCODE_CHUA_NHAP_MA)
+                if empty_match is not None:
                     code = giftcodes[0]
                     try:
-                        x, y = click_match(device, input_match)
+                        x, y = click_match(device, empty_match)
                         device.shell(
                             f"input text {shlex.quote(code.replace(' ', '%s'))}"
                         )
                         device.shell("input keyevent KEYCODE_ENTER")
-                        submitted_code = True
                         log(
                             f"[{account.display_name}] Đã nhập Giftcode "
                             f"'{code}' và nhấn Enter tại ({x}, {y})."
@@ -165,9 +183,11 @@ class GiftcodeRunner:
                             f"'{code}': {exc}"
                         )
                         return False
+                    context["state"] = "reward"
                     time.sleep(0.7)
                     continue
 
+            elif state == "reward":
                 dismiss_match = matches.get(
                     _TEMPLATE_GIFTCODE_AN_CHO_TRONG_DE_THOAT
                 )
@@ -186,18 +206,19 @@ class GiftcodeRunner:
                         return False
 
                     code = giftcodes.pop(0)
-                    submitted_code = False
                     log(
                         f"[{account.display_name}] Đã xử lý Giftcode '{code}'; "
                         f"còn {len(giftcodes)} mã."
                     )
-                    if not giftcodes:
-                        context["state"] = "exiting"
+                    context["state"] = "entering_code" if giftcodes else "exiting"
                     time.sleep(0.7)
                     continue
 
             elif state == "exiting":
-                if matches.get(_TEMPLATE_GIFTCODE_NHAP_MA) is not None:
+                if (
+                    matches.get(_TEMPLATE_GIFTCODE_DA_NHAP_MA) is not None
+                    or matches.get(_TEMPLATE_GIFTCODE_CHUA_NHAP_MA) is not None
+                ):
                     try:
                         device.shell("input keyevent KEYCODE_ENTER")
                         log(

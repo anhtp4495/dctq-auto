@@ -658,6 +658,22 @@
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "da_nhap_ma": {
+          "rect": { "top": 639, "left": 1311, "right": 1518, "bottom": 689 },
+          "search_rect": { "top": 730, "left": 1226, "right": 1638, "bottom": 898 },
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Chưa nhập mã",
+          "threshold": 0.9,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_nhap_ma": {
+          "rect": { "top": 639, "left": 1311, "right": 1518, "bottom": 689 },
+          "search_rect": { "top": 730, "left": 1226, "right": 1638, "bottom": 898 },
+          "description": "[Hoạt động] - [Phúc lợi] - [Giftcode] - Đã nhập mã",
+          "threshold": 0.9,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "an_cho_trong_de_thoat": {
           "rect": { "top": 494, "left": 1211, "right": 1635, "bottom": 536 },
           "search_rect": { "top": 780, "left": 615, "right": 1353, "bottom": 984 },
