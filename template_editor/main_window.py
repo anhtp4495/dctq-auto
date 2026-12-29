@@ -773,7 +773,6 @@ class CoordinatePropertyControl(QWidget):
         layout.setSpacing(2)
 
         header = QWidget()
-        header.setStyleSheet("background: transparent;")
         header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(6)
@@ -802,7 +801,6 @@ class CoordinatePropertyControl(QWidget):
         layout.addWidget(header)
 
         self._content = QWidget()
-        self._content.setStyleSheet("background: transparent;")
         self._content.setAutoFillBackground(False)
         content_layout = QVBoxLayout(self._content)
         content_layout.setContentsMargins(0, 0, 0, 0)
@@ -810,7 +808,6 @@ class CoordinatePropertyControl(QWidget):
 
         for key in RECT_KEYS:
             row = QWidget()
-            row.setStyleSheet("background: transparent;")
             row.setAutoFillBackground(False)
             row_layout = QHBoxLayout(row)
             row_layout.setContentsMargins(26, 1, 4, 1)
