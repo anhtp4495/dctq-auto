@@ -762,38 +762,51 @@ class CustomTitleBar(QWidget):
 
 
 class CoordinatePropertyControl(QWidget):
-    """Reusable coordinate editor with aligned custom expand/collapse controls."""
+    """Coordinate editor whose title occupies the same form column as other labels."""
 
     def __init__(self, title: str, pick_callback, parent=None):
         super().__init__(parent)
         self._inputs = {}
 
+        # Keep the expand arrow and title in the form's label column.
+        self.label_widget = QWidget()
+        self.label_widget.setObjectName("coordinateLabel")
+        self.label_widget.setStyleSheet(
+            "QWidget#coordinateLabel { background: transparent; }"
+        )
+        self.label_widget.setAutoFillBackground(False)
+        label_layout = QHBoxLayout(self.label_widget)
+        label_layout.setContentsMargins(0, 0, 0, 0)
+        label_layout.setSpacing(4)
+
+        self.expand_button = QToolButton()
+        self.expand_button.setText("▾")
+        self.expand_button.setToolTip("Thu gọn")
+        self.expand_button.setFixedSize(18, 24)
+        self.expand_button.setStyleSheet(
+            "QToolButton { border: 0; background: transparent; padding: 0; }"
+        )
+        self.expand_button.clicked.connect(self._toggle_expanded)
+        label_layout.addWidget(self.expand_button)
+
+        title_label = QLabel(title)
+        title_label.setStyleSheet("background: transparent;")
+        title_label.setAutoFillBackground(False)
+        label_layout.addWidget(title_label)
+        label_layout.addStretch(1)
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
 
+        # The pick icon starts in the form's field column, like the Description editor.
         header = QWidget()
         header.setObjectName("coordinateHeader")
         header.setStyleSheet("QWidget#coordinateHeader { background: transparent; }")
         header.setAutoFillBackground(False)
         header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.setSpacing(6)
-
-        self.expand_button = QToolButton()
-        self.expand_button.setText("▾")
-        self.expand_button.setToolTip("Thu gọn")
-        self.expand_button.setFixedSize(20, 24)
-        self.expand_button.setStyleSheet(
-            "QToolButton { border: 0; background: transparent; padding: 0; }"
-        )
-        self.expand_button.clicked.connect(self._toggle_expanded)
-        header_layout.addWidget(self.expand_button)
-
-        title_label = QLabel(title)
-        title_label.setStyleSheet("background: transparent;")
-        title_label.setAutoFillBackground(False)
-        header_layout.addWidget(title_label, 1)
+        header_layout.setSpacing(0)
 
         self.pick_button = QToolButton()
         self.pick_button.setText("⌖")
@@ -801,6 +814,7 @@ class CoordinatePropertyControl(QWidget):
         self.pick_button.setFixedSize(26, 24)
         self.pick_button.clicked.connect(pick_callback)
         header_layout.addWidget(self.pick_button)
+        header_layout.addStretch(1)
         layout.addWidget(header)
 
         self._content = QWidget()
@@ -817,6 +831,7 @@ class CoordinatePropertyControl(QWidget):
             row.setStyleSheet("QWidget#coordinateRow { background: transparent; }")
             row.setAutoFillBackground(False)
             row_layout = QHBoxLayout(row)
+            # Keep the coordinate values indented beneath the field-column pick icon.
             row_layout.setContentsMargins(26, 1, 4, 1)
             row_layout.setSpacing(8)
 
@@ -1068,9 +1083,9 @@ class TemplateEditorWindow(QMainWindow):
         self.search_spins = CoordinatePropertyControl(
             "Search Rect", lambda: self._start_rect_selection("search_rect")
         )
-        form.addRow(self.rect_spins)
-        form.addRow(self.source_rect_spins)
-        form.addRow(self.search_spins)
+        form.addRow(self.rect_spins.label_widget, self.rect_spins)
+        form.addRow(self.source_rect_spins.label_widget, self.source_rect_spins)
+        form.addRow(self.search_spins.label_widget, self.search_spins)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
