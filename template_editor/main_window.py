@@ -14,7 +14,7 @@ from PySide6.QtCore import QSettings, QStringListModel, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QCompleter, QDialog, QDialogButtonBox,
-    QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
+    QDoubleSpinBox, QFileDialog, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QSplitter,
     QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -762,84 +762,85 @@ class CustomTitleBar(QWidget):
 
 
 class CoordinatePropertyControl(QWidget):
-    """Reusable coordinate editor with aligned custom expand/collapse controls."""
+    """Reusable coordinate editor placed directly into a shared 3-column property grid."""
 
     def __init__(self, title: str, pick_callback, parent=None):
         super().__init__(parent)
         self._inputs = {}
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(2)
-
-        header = QWidget()
-        header.setObjectName("coordinateHeader")
-        header.setStyleSheet("QWidget#coordinateHeader { background: transparent; }")
-        header.setAutoFillBackground(False)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.setSpacing(6)
+        self._rows: list[tuple[QLabel, QSpinBox]] = []
 
         self.expand_button = QToolButton()
         self.expand_button.setText("▾")
         self.expand_button.setToolTip("Thu gọn")
-        self.expand_button.setFixedSize(20, 24)
+        self.expand_button.setFixedSize(18, 24)
         self.expand_button.setStyleSheet(
             "QToolButton { border: 0; background: transparent; padding: 0; }"
         )
         self.expand_button.clicked.connect(self._toggle_expanded)
-        header_layout.addWidget(self.expand_button)
 
-        title_label = QLabel(title)
-        title_label.setStyleSheet("background: transparent;")
-        title_label.setAutoFillBackground(False)
-        header_layout.addWidget(title_label, 1)
+        self.title_label = QLabel(title)
+        self.title_label.setStyleSheet("background: transparent;")
+        self.title_label.setAutoFillBackground(False)
 
         self.pick_button = QToolButton()
         self.pick_button.setText("⌖")
         self.pick_button.setToolTip(f"Chọn {title} trực tiếp trên ảnh")
         self.pick_button.setFixedSize(26, 24)
         self.pick_button.clicked.connect(pick_callback)
-        header_layout.addWidget(self.pick_button)
-        layout.addWidget(header)
-
-        self._content = QWidget()
-        self._content.setObjectName("coordinateContent")
-        self._content.setStyleSheet("QWidget#coordinateContent { background: transparent; }")
-        self._content.setAutoFillBackground(False)
-        content_layout = QVBoxLayout(self._content)
-        content_layout.setContentsMargins(0, 0, 0, 0)
-        content_layout.setSpacing(2)
 
         for key in RECT_KEYS:
-            row = QWidget()
-            row.setObjectName("coordinateRow")
-            row.setStyleSheet("QWidget#coordinateRow { background: transparent; }")
-            row.setAutoFillBackground(False)
-            row_layout = QHBoxLayout(row)
-            row_layout.setContentsMargins(26, 1, 4, 1)
-            row_layout.setSpacing(8)
-
             label = QLabel(key.capitalize())
-            label.setFixedWidth(60)
+            label.setContentsMargins(12, 0, 0, 0)
             label.setStyleSheet("background: transparent;")
             label.setAutoFillBackground(False)
-            row_layout.addWidget(label)
 
             spin = QSpinBox()
             spin.setRange(-1, 100000)
             spin.setKeyboardTracking(False)
-            row_layout.addWidget(spin, 1)
-            content_layout.addWidget(row)
             self._inputs[key] = spin
+            self._rows.append((label, spin))
 
-        layout.addWidget(self._content)
+        self._expanded = True
+
+    def add_to_grid(self, grid: QGridLayout, row: int) -> int:
+        """Add header row and coordinate rows to the shared 3-column grid."""
+        grid.addWidget(
+            self.expand_button,
+            row,
+            0,
+            Qt.AlignmentFlag.AlignCenter,
+        )
+        grid.addWidget(
+            self.title_label,
+            row,
+            1,
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+        )
+        grid.addWidget(
+            self.pick_button,
+            row,
+            2,
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+        )
+        row += 1
+        for label, spin in self._rows:
+            grid.addWidget(
+                label,
+                row,
+                1,
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            )
+            grid.addWidget(spin, row, 2)
+            row += 1
+        return row
 
     def _toggle_expanded(self):
-        expanded = not self._content.isVisible()
-        self._content.setVisible(expanded)
-        self.expand_button.setText("▾" if expanded else "▸")
-        self.expand_button.setToolTip("Thu gọn" if expanded else "Mở rộng")
+        self._expanded = not self._expanded
+        for label, spin in self._rows:
+            label.setVisible(self._expanded)
+            spin.setVisible(self._expanded)
+        self.expand_button.setText("▾" if self._expanded else "▸")
+        self.expand_button.setToolTip("Thu gọn" if self._expanded else "Mở rộng")
 
     def values(self):
         return self._inputs.values()
@@ -1049,15 +1050,22 @@ class TemplateEditorWindow(QMainWindow):
         self.screen_group.hide()
 
         self.editor_group = QGroupBox("Template")
-        form = QFormLayout(self.editor_group)
-        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
-        form.setHorizontalSpacing(8)
-        form.setVerticalSpacing(7)
+        form = QGridLayout(self.editor_group)
+        form.setColumnMinimumWidth(0, 18)
+        form.setColumnStretch(2, 1)
+        form.setHorizontalSpacing(6)
+        form.setVerticalSpacing(6)
+
+        row = 0
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText("template_id")
         self.description_edit = QLineEdit()
-        form.addRow("Template ID", self.name_edit)
-        form.addRow("Description", self.description_edit)
+        form.addWidget(QLabel("Template ID"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form.addWidget(self.name_edit, row, 2)
+        row += 1
+        form.addWidget(QLabel("Description"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form.addWidget(self.description_edit, row, 2)
+        row += 1
 
         self.rect_spins = CoordinatePropertyControl(
             "Rect", lambda: self._start_rect_selection("rect")
@@ -1068,21 +1076,26 @@ class TemplateEditorWindow(QMainWindow):
         self.search_spins = CoordinatePropertyControl(
             "Search Rect", lambda: self._start_rect_selection("search_rect")
         )
-        form.addRow(self.rect_spins)
-        form.addRow(self.source_rect_spins)
-        form.addRow(self.search_spins)
+        row = self.rect_spins.add_to_grid(form, row)
+        row = self.source_rect_spins.add_to_grid(form, row)
+        row = self.search_spins.add_to_grid(form, row)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.0, 1.0)
         self.threshold_spin.setDecimals(3)
         self.threshold_spin.setSingleStep(0.01)
         self.threshold_spin.setKeyboardTracking(False)
-        form.addRow("Threshold", self.threshold_spin)
+        form.addWidget(QLabel("Threshold"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form.addWidget(self.threshold_spin, row, 2)
+        row += 1
         self.grayscale_check = QCheckBox("So khớp ảnh grayscale")
-        form.addRow("Grayscale", self.grayscale_check)
+        form.addWidget(QLabel("Grayscale"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form.addWidget(self.grayscale_check, row, 2)
+        row += 1
         self.method_combo = QComboBox()
         self.method_combo.addItems(MATCH_METHODS)
-        form.addRow("Match method", self.method_combo)
+        form.addWidget(QLabel("Match method"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form.addWidget(self.method_combo, row, 2)
         right_layout.addWidget(self.editor_group)
         self.editor_group.hide()
         right_layout.addStretch(1)
