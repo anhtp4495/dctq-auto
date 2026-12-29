@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QGroupBox,
     QButtonGroup,
-    QLineEdit,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -118,14 +117,25 @@ class GeneralTab(QWidget):
         phuc_loi_layout.addWidget(self.clone_giftcode)
 
         giftcode_file_row = QHBoxLayout()
-        self.giftcode_file_edit = QLineEdit()
-        self.giftcode_file_edit.setPlaceholderText("Chọn file danh sách Giftcode (.txt)")
-        self.giftcode_file_edit.setToolTip("Mỗi dòng trong file là một Giftcode.")
-        giftcode_file_row.addWidget(self.giftcode_file_edit, 1)
+        self.giftcode_file_combo = QComboBox()
+        self.giftcode_file_combo.addItem("Chưa chọn file Giftcode", "")
+        self.giftcode_file_combo.setMinimumContentsLength(12)
+        self.giftcode_file_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.giftcode_file_combo.setToolTip(
+            "Chọn file danh sách Giftcode đã dùng trước đây (mỗi dòng là một Giftcode)"
+        )
+        self.giftcode_file_combo.currentIndexChanged.connect(self._update_giftcode_status)
+        giftcode_file_row.addWidget(self.giftcode_file_combo, 1)
         self.giftcode_file_button = QPushButton("Chọn file…")
         self.giftcode_file_button.clicked.connect(self._browse_giftcode_file)
         giftcode_file_row.addWidget(self.giftcode_file_button)
         phuc_loi_layout.addLayout(giftcode_file_row)
+
+        self.giftcode_status = QLabel("Chưa chọn file Giftcode.")
+        self.giftcode_status.setWordWrap(True)
+        phuc_loi_layout.addWidget(self.giftcode_status)
         layout.addWidget(phuc_loi_group)
 
         ngay_le_group = QGroupBox("Hoạt động - Ngày lễ")
@@ -474,16 +484,81 @@ class GeneralTab(QWidget):
             "Text files (*.txt);;All files (*)",
         )
         if filename:
-            self.set_giftcode_file(filename)
+            self.add_giftcode_file(filename)
+
+    def add_giftcode_file(self, filename: str) -> None:
+        """Add a selected giftcode file to the dropdown, keeping paths unique."""
+        filename = str(Path(filename).expanduser().resolve())
+        index = self.giftcode_file_combo.findData(filename)
+        if index < 0:
+            self.giftcode_file_combo.addItem(Path(filename).name, filename)
+            index = self.giftcode_file_combo.count() - 1
+        self.giftcode_file_combo.setCurrentIndex(index)
+
+    def set_giftcode_files(self, filenames: list[str], selected: str = "") -> None:
+        """Restore previously used giftcode file paths from application settings."""
+        self.giftcode_file_combo.blockSignals(True)
+        self.giftcode_file_combo.clear()
+        self.giftcode_file_combo.addItem("Chưa chọn file Giftcode", "")
+        seen = set()
+        for filename in filenames:
+            if not filename:
+                continue
+            path = str(Path(filename).expanduser())
+            if path not in seen:
+                self.giftcode_file_combo.addItem(Path(path).name, path)
+                seen.add(path)
+        if selected:
+            path = str(Path(selected).expanduser())
+            index = self.giftcode_file_combo.findData(path)
+            if index < 0:
+                self.giftcode_file_combo.addItem(Path(path).name, path)
+                index = self.giftcode_file_combo.count() - 1
+            self.giftcode_file_combo.setCurrentIndex(index)
+        else:
+            self.giftcode_file_combo.setCurrentIndex(0)
+        self.giftcode_file_combo.blockSignals(False)
+        self._update_giftcode_status()
 
     def set_giftcode_file(self, filename: str) -> None:
         """Đặt đường dẫn file chứa danh sách Giftcode."""
-        self.giftcode_file_edit.setText(
-            str(Path(filename).expanduser()) if filename else ""
-        )
+        if not filename:
+            self.giftcode_file_combo.setCurrentIndex(0)
+            return
+        self.add_giftcode_file(filename)
 
     def giftcode_file(self) -> str:
-        return self.giftcode_file_edit.text().strip()
+        return str(self.giftcode_file_combo.currentData() or "").strip()
+
+    def giftcode_files(self) -> list[str]:
+        return [
+            str(self.giftcode_file_combo.itemData(index))
+            for index in range(self.giftcode_file_combo.count())
+            if self.giftcode_file_combo.itemData(index)
+        ]
+
+    def _update_giftcode_status(self, *_args) -> None:
+        filename = self.giftcode_file()
+        if not filename:
+            self.giftcode_status.setText("Chưa chọn file Giftcode.")
+            return
+        try:
+            codes = [
+                line.strip()
+                for line in Path(filename).expanduser().read_text(
+                    encoding="utf-8-sig"
+                ).splitlines()
+                if line.strip()
+            ]
+        except FileNotFoundError:
+            self.giftcode_status.setText("Chưa tìm thấy file. Hãy kiểm tra đường dẫn.")
+        except (OSError, UnicodeError) as exc:
+            self.giftcode_status.setText(str(exc))
+        else:
+            if codes:
+                self.giftcode_status.setText(f"Đã tải {len(codes)} Giftcode hợp lệ.")
+            else:
+                self.giftcode_status.setText("File chưa có Giftcode hợp lệ.")
 
     def _browse_file(self) -> None:
         filename, _ = QFileDialog.getOpenFileName(

@@ -30,10 +30,14 @@ class GiftcodeRunner:
         log = context["log"]
         worker = context["worker"]
         device = context["device"]
-        giftcodes = context["giftcodes"]
+        giftcodes = context.get("giftcodes") or []
         if not giftcodes:
-            self.poller.finish(context, "success", "Không có Giftcode")
-            return True
+            log(
+                f"[{account.display_name}] Không có Giftcode hợp lệ; "
+                "bỏ qua step Giftcode."
+            )
+            self.poller.finish(context, "failed", "Không có Giftcode")
+            return False
 
         serial = (
             getattr(device, "_serial", None)

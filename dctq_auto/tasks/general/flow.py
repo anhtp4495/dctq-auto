@@ -243,11 +243,6 @@ def run_general_flow(self, device) -> None:
     selected_steps = create_scheduled_steps(
         step_registry.get_enabled_steps(config)
     )
-    if _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE in selected_steps and not giftcodes:
-        selected_steps.remove(_STEP_HOAT_DONG_PHUC_LOI_GIFFCODE)
-        self.log_message.emit(
-            "Không có Giftcode hợp lệ trong file; bỏ qua step Giftcode."
-        )
     common_tasks = sort_tasks_by_priority(
         create_common_tasks(selected_steps), step_registry
     )
