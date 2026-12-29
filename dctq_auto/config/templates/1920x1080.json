@@ -2708,6 +2708,71 @@
           "threshold": 0.7,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
+        },
+        "1": {
+          "source_rect": { "top": 2, "left": 2, "right": 302, "bottom": 302 },
+          "rect": { "top": 2, "left": 2, "right": 302, "bottom": 302 },
+          "search_rect": { "top": 270, "left": 210, "right": 510, "bottom": 570 },
+          "description": "",
+          "anchor": {
+            "x": -1,
+            "y": -1
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "2": {
+          "source_rect": { "top": 306, "left": 2, "right": 302, "bottom": 606 },
+          "rect": { "top": 306, "left": 2, "right": 302, "bottom": 606 },
+          "search_rect": { "top": 490, "left": 520, "right": 820, "bottom": 790 },
+          "description": "",
+          "anchor": {
+            "x": -1,
+            "y": -1
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "3": {
+          "source_rect": { "top": 2, "left": 306, "right": 606, "bottom": 302 },
+          "rect": { "top": 2, "left": 306, "right": 606, "bottom": 302 },
+          "search_rect": { "top": 380, "left": 1030, "right": 1330, "bottom": 680 },
+          "description": "",
+          "anchor": {
+            "x": -1,
+            "y": -1
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "4": {
+          "source_rect": { "top": 2, "left": 610, "right": 910, "bottom": 302 },
+          "rect": { "top": 2, "left": 610, "right": 910, "bottom": 302 },
+          "search_rect": { "top": 200, "left": 1350, "right": 1650, "bottom": 500 },
+          "description": "",
+          "anchor": {
+            "x": -1,
+            "y": -1
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "5": {
+          "source_rect": { "top": 306, "left": 306, "right": 606, "bottom": 606 },
+          "rect": { "top": 306, "left": 306, "right": 606, "bottom": 606 },
+          "search_rect": { "top": 50, "left": 700, "right": 1000, "bottom": 350 },
+          "description": "",
+          "anchor": {
+            "x": -1,
+            "y": -1
+          },
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
         }
       }
     },
