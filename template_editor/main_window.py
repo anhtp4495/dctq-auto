@@ -762,67 +762,80 @@ class CustomTitleBar(QWidget):
 
 
 class CoordinatePropertyControl(QWidget):
-    """Reusable tree-based editor for a RECT-like coordinate object."""
+    """Reusable coordinate editor with aligned custom expand/collapse controls."""
 
     def __init__(self, title: str, pick_callback, parent=None):
         super().__init__(parent)
         self._inputs = {}
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-        self.tree = QTreeWidget()
-        self.tree.setColumnCount(2)
-        self.tree.setHeaderHidden(True)
-        self.tree.header().setStretchLastSection(False)
-        self.tree.header().setSectionResizeMode(0, self.tree.header().ResizeMode.Stretch)
-        self.tree.header().setSectionResizeMode(1, self.tree.header().ResizeMode.Fixed)
-        self.tree.setColumnWidth(1, 34)
-        self.tree.setRootIsDecorated(True)
-        self.tree.setIndentation(16)
-        self.tree.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.tree.setStyleSheet(
-            "QTreeWidget { border: 0; background: transparent; }"
-            "QTreeWidget::item { padding: 3px 2px; background: transparent; }"
+        layout.setSpacing(2)
+
+        header = QWidget()
+        header.setStyleSheet("background: transparent;")
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(6)
+
+        self.expand_button = QToolButton()
+        self.expand_button.setText("▾")
+        self.expand_button.setToolTip("Thu gọn")
+        self.expand_button.setFixedSize(20, 24)
+        self.expand_button.setStyleSheet(
+            "QToolButton { border: 0; background: transparent; padding: 0; }"
         )
-        root = QTreeWidgetItem([title, ""])
-        self.tree.addTopLevelItem(root)
+        self.expand_button.clicked.connect(self._toggle_expanded)
+        header_layout.addWidget(self.expand_button)
+
+        title_label = QLabel(title)
+        title_label.setStyleSheet("background: transparent;")
+        title_label.setAutoFillBackground(False)
+        header_layout.addWidget(title_label, 1)
+
         self.pick_button = QToolButton()
         self.pick_button.setText("⌖")
         self.pick_button.setToolTip(f"Chọn {title} trực tiếp trên ảnh")
         self.pick_button.setFixedSize(26, 24)
         self.pick_button.clicked.connect(pick_callback)
-        self.tree.setItemWidget(root, 1, self.pick_button)
+        header_layout.addWidget(self.pick_button)
+        layout.addWidget(header)
+
+        self._content = QWidget()
+        self._content.setStyleSheet("background: transparent;")
+        self._content.setAutoFillBackground(False)
+        content_layout = QVBoxLayout(self._content)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(2)
 
         for key in RECT_KEYS:
-            child = QTreeWidgetItem([key.capitalize()])
-            root.addChild(child)
             row = QWidget()
             row.setStyleSheet("background: transparent;")
             row.setAutoFillBackground(False)
             row_layout = QHBoxLayout(row)
-            row_layout.setContentsMargins(8, 1, 4, 1)
+            row_layout.setContentsMargins(26, 1, 4, 1)
             row_layout.setSpacing(8)
+
             label = QLabel(key.capitalize())
+            label.setFixedWidth(60)
             label.setStyleSheet("background: transparent;")
             label.setAutoFillBackground(False)
-            row_layout.addWidget(label, 1)
+            row_layout.addWidget(label)
+
             spin = QSpinBox()
             spin.setRange(-1, 100000)
             spin.setKeyboardTracking(False)
-            row_layout.addWidget(spin, 2)
-            self.tree.setItemWidget(child, 0, row)
+            row_layout.addWidget(spin, 1)
+            content_layout.addWidget(row)
             self._inputs[key] = spin
-        root.setExpanded(True)
-        self.tree.itemExpanded.connect(self._update_tree_height)
-        self.tree.itemCollapsed.connect(self._update_tree_height)
-        layout.addWidget(self.tree)
-        self._update_tree_height()
 
-    def _update_tree_height(self, *_):
-        row_height = 34
-        visible_rows = 1 + (len(RECT_KEYS) if self.tree.topLevelItem(0).isExpanded() else 0)
-        self.tree.setFixedHeight(visible_rows * row_height + 4)
+        layout.addWidget(self._content)
+
+    def _toggle_expanded(self):
+        expanded = not self._content.isVisible()
+        self._content.setVisible(expanded)
+        self.expand_button.setText("▾" if expanded else "▸")
+        self.expand_button.setToolTip("Thu gọn" if expanded else "Mở rộng")
 
     def values(self):
         return self._inputs.values()
