@@ -772,7 +772,7 @@ class CoordinatePropertyControl(QWidget):
         self.expand_button = QToolButton()
         self.expand_button.setText("▾")
         self.expand_button.setToolTip("Thu gọn")
-        self.expand_button.setFixedSize(18, 24)
+        self.expand_button.setFixedSize(14, 24)
         self.expand_button.setStyleSheet(
             "QToolButton { border: 0; background: transparent; padding: 0; }"
         )
@@ -790,7 +790,7 @@ class CoordinatePropertyControl(QWidget):
 
         for key in RECT_KEYS:
             label = QLabel(key.capitalize())
-            label.setContentsMargins(12, 0, 0, 0)
+            label.setContentsMargins(6, 0, 0, 0)
             label.setStyleSheet("background: transparent;")
             label.setAutoFillBackground(False)
 
@@ -1051,9 +1051,10 @@ class TemplateEditorWindow(QMainWindow):
 
         self.editor_group = QGroupBox("Template")
         form = QGridLayout(self.editor_group)
-        form.setColumnMinimumWidth(0, 18)
+        form.setContentsMargins(0, 4, 0, 0)
+        form.setColumnMinimumWidth(0, 14)
         form.setColumnStretch(2, 1)
-        form.setHorizontalSpacing(6)
+        form.setHorizontalSpacing(4)
         form.setVerticalSpacing(6)
 
         row = 0
