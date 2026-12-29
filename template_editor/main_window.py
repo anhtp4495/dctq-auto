@@ -771,7 +771,7 @@ class CoordinatePropertyControl(QWidget):
 
         self.expand_button = QToolButton()
         self.expand_button.setText("▾")
-        self.expand_button.setToolTip("Thu gọn")
+        self.expand_button.setToolTip("Collapse")
         self.expand_button.setFixedSize(14, 24)
         self.expand_button.setStyleSheet(
             "QToolButton { border: 0; background: transparent; padding: 0; }"
@@ -784,7 +784,7 @@ class CoordinatePropertyControl(QWidget):
 
         self.pick_button = QToolButton()
         self.pick_button.setText("⌖")
-        self.pick_button.setToolTip(f"Chọn {title} trực tiếp trên ảnh")
+        self.pick_button.setToolTip(f"Select {title} on the image")
         self.pick_button.setFixedSize(26, 24)
         self.pick_button.clicked.connect(pick_callback)
 
@@ -840,7 +840,7 @@ class CoordinatePropertyControl(QWidget):
             label.setVisible(self._expanded)
             spin.setVisible(self._expanded)
         self.expand_button.setText("▾" if self._expanded else "▸")
-        self.expand_button.setToolTip("Thu gọn" if self._expanded else "Mở rộng")
+        self.expand_button.setToolTip("Collapse" if self._expanded else "Expand")
 
     def values(self):
         return self._inputs.values()
@@ -1043,7 +1043,7 @@ class TemplateEditorWindow(QMainWindow):
         self.screen_name_edit = QLineEdit()
         self.screen_name_edit.setReadOnly(True)
         self.screen_description_edit = QLineEdit()
-        self.screen_description_edit.setPlaceholderText("Mô tả screen")
+        self.screen_description_edit.setPlaceholderText("Screen description")
         screen_form.addRow("Name", self.screen_name_edit)
         screen_form.addRow("Description", self.screen_description_edit)
         right_layout.addWidget(self.screen_group)
@@ -1089,7 +1089,7 @@ class TemplateEditorWindow(QMainWindow):
         form.addWidget(QLabel("Threshold"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         form.addWidget(self.threshold_spin, row, 2)
         row += 1
-        self.grayscale_check = QCheckBox("So khớp ảnh grayscale")
+        self.grayscale_check = QCheckBox("Grayscale matching")
         form.addWidget(QLabel("Grayscale"), row, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         form.addWidget(self.grayscale_check, row, 2)
         row += 1
