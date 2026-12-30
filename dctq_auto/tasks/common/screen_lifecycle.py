@@ -27,6 +27,7 @@ class ScreenLifecycleManager:
     def __init__(self, logger: logging.Logger | None = None):
         self._logger = logger or _logger
         self._screens: dict[str, _ScreenState] = {}
+        self._step_screens: dict[str, str] = {}
 
     def register(
         self,
@@ -44,16 +45,28 @@ class ScreenLifecycleManager:
         if screen in self._screens:
             raise ValueError(f"Screen '{screen}' đã được đăng ký.")
 
+        duplicated = step_set.intersection(self._step_screens)
+        if duplicated:
+            raise ValueError(
+                "Step đã được đăng ký cho screen khác: "
+                + ", ".join(sorted(duplicated))
+            )
+
         self._screens[screen] = _ScreenState(steps=step_set, close=close)
+        self._step_screens.update({step: screen for step in step_set})
         self._log(
             f"REGISTER screen='{screen}' steps={self._format_steps(step_set)} "
             f"close='{self._callback_name(close)}'."
         )
 
-    def acquire(self, screen: str, step: str) -> None:
+    def get_screen(self, step: str) -> str | None:
+        """Trả về screen quản lý step; None nếu step không thuộc lifecycle."""
+        step = self._validate_name(step, "step")
+        return self._step_screens.get(step)
+
+    def acquire(self, step: str) -> None:
         """Đánh dấu step bắt đầu sử dụng screen."""
-        state = self._get_state(screen)
-        step = self._validate_step(state, screen, step)
+        screen, state = self._get_state_by_step(step)
         if state.close_started or state.close_finished:
             raise RuntimeError(f"Screen '{screen}' đã bắt đầu đóng.")
         if step in state.active_steps:
@@ -68,10 +81,9 @@ class ScreenLifecycleManager:
             f"active={self._format_steps(state.active_steps)}."
         )
 
-    def release(self, screen: str, step: str) -> None:
+    def release(self, step: str) -> None:
         """Giải phóng step; nếu đã yêu cầu đóng và không còn step active thì đóng."""
-        state = self._get_state(screen)
-        step = self._validate_step(state, screen, step)
+        screen, state = self._get_state_by_step(step)
         if step not in state.active_steps:
             self._log(f"RELEASE bỏ qua: screen='{screen}' step='{step}' không active.")
             return
@@ -154,18 +166,18 @@ class ScreenLifecycleManager:
         except KeyError as exc:
             raise KeyError(f"Screen '{screen}' chưa được đăng ký.") from exc
 
+    def _get_state_by_step(self, step: str) -> tuple[str, _ScreenState]:
+        step = self._validate_name(step, "step")
+        screen = self._step_screens.get(step)
+        if screen is None:
+            raise KeyError(f"Step '{step}' chưa được đăng ký trong lifecycle.")
+        return screen, self._screens[screen]
+
     @staticmethod
     def _validate_name(value: str, field_name: str) -> str:
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"'{field_name}' phải là chuỗi không rỗng.")
         return value
-
-    @staticmethod
-    def _validate_step(state: _ScreenState, screen: str, step: str) -> str:
-        step = ScreenLifecycleManager._validate_name(step, "step")
-        if step not in state.steps:
-            raise KeyError(f"Step '{step}' chưa đăng ký cho screen '{screen}'.")
-        return step
 
     @staticmethod
     def _format_steps(steps: set[str]) -> str:
