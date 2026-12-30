@@ -250,7 +250,7 @@ class PipePuzzleRunner:
                 )
 
                 connection_symbols = {
-                    0: "",
+                    0: " ",
                     1: "↑",
                     2: "→",
                     3: "└",
@@ -274,7 +274,7 @@ class PipePuzzleRunner:
                 )
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Giải mã kết nối (Bắc/Đông/Nam/Tây):\\n{decoded_log}"
+                    f"Giải mã kết nối (Bắc/Đông/Nam/Tây):\n{decoded_log}"
                 )
 
                 try:
