@@ -17,6 +17,7 @@ class BasePoller:
         self._progress_id = None
         self._progress_current = 0
         self._completed_steps = set()
+        self._lifecycle_released = False
 
     def _ensure_progress(self, context) -> None:
         """Tạo tiến trình riêng khi poller bắt đầu chạy."""
@@ -90,6 +91,13 @@ class BasePoller:
                     else ""
                 ),
             )
+
+        lifecycle = context.get("screen_lifecycle")
+        lifecycle_screen = context.get("screen_lifecycle_screen")
+        step_id = context.get("step_id", getattr(self, "step_id", None))
+        if lifecycle and lifecycle_screen and step_id and not self._lifecycle_released:
+            self._lifecycle_released = True
+            lifecycle.release(lifecycle_screen, step_id)
 
     def poll(self, context) -> dict | None:
         """Chờ một nhịp, kiểm tra trạng thái tạm dừng rồi lấy observation."""
