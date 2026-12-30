@@ -44,7 +44,10 @@ _RUNNER_BY_STEP = {
 }
 
 
-def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
+def run(
+    worker, account, steps, device, ocr_client, log, screenshot=None,
+    screen_lifecycle=None, screen_lifecycle_screen=None,
+) -> list[str]:
     """Chạy runner cho từng step Quân đoàn được chọn.
 
     Các step chỉ bị xóa khỏi ``steps`` sau khi runner tương ứng thành công.
@@ -61,6 +64,8 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
         "ocr_client": ocr_client,
         "log": log,
         "screenshot": screenshot,
+        "screen_lifecycle": screen_lifecycle,
+        "screen_lifecycle_screen": screen_lifecycle_screen,
     }
     process_ids = getattr(worker, "_current_process_ids", None) or {}
     serial = (
@@ -73,6 +78,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
     for step in selected_steps:
         label = get_clone_step_registry().get_label(step)
         context["label"] = label
+        context["step_id"] = step
         context["process_id"] = process_ids.get(step)
         poller_type, runner_type = _RUNNER_BY_STEP[step]
         pollers = create_pollers(context)
