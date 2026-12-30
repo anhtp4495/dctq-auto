@@ -248,12 +248,8 @@ class PipePuzzleRunner:
                         f"Board hàng {row + 1}: {board[row]}."
                     )
 
-                # Điểm vào ở góc dưới-trái (WEST), điểm ra ở góc trên-phải (EAST).
-                start = (n - 1, 0)
-                end = (0, n - 1)
-
                 try:
-                    clicks = solve(board, start, end, max_rotations=30) or []
+                    clicks = solve(board, max_rotations=30) or []
                 except (TypeError, ValueError) as exc:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "

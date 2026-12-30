@@ -23,6 +23,9 @@ _DIRECTIONS = (
     (0, -1, WEST, EAST),
 )
 _VALID_MASK = NORTH | EAST | SOUTH | WEST
+_BOARD_SIZE = 4
+_START = (_BOARD_SIZE - 1, 0)
+_END = (0, _BOARD_SIZE - 1)
 
 
 def _rotate(mask: int, turns: int) -> int:
@@ -47,8 +50,6 @@ def _best_rotation(
 
 def solve(
     board: Sequence[Sequence[int]],
-    start: tuple[int, int],
-    end: tuple[int, int],
     max_rotations: int = 30,
     start_direction: int = WEST,
     end_direction: int = EAST,
@@ -61,8 +62,8 @@ def solve(
         board: Ma trận chữ nhật chứa bitmask hướng nối của từng ô.
             NORTH=1, EAST=2, SOUTH=4, WEST=8.
             Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
-        start: Tọa độ (row, col) của ô bắt đầu.
-        end: Tọa độ (row, col) của ô kết thúc.
+        Bàn cờ 4x4; thuật toán cố định điểm vào tại (3, 0) từ WEST
+        và điểm ra tại (0, 3) theo EAST.
         max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
         start_direction: Hướng cổng vào bắt buộc tại ô start (mặc định WEST).
@@ -89,6 +90,8 @@ def solve(
         raise ValueError("Bàn cờ không được để trống.")
 
     rows, cols = len(board), len(board[0])
+    if (rows, cols) != (_BOARD_SIZE, _BOARD_SIZE):
+        raise ValueError(f"Bàn cờ Pipe Puzzle phải có kích thước {_BOARD_SIZE}x{_BOARD_SIZE}.")
     if any(len(row) != cols for row in board):
         raise ValueError("Bàn cờ phải là ma trận chữ nhật.")
     if any(
@@ -100,17 +103,8 @@ def solve(
     ):
         raise ValueError("Mỗi ô phải là bitmask nguyên từ 0 đến 15.")
 
-    for name, point in (("start", start), ("end", end)):
-        if (
-            not isinstance(point, tuple)
-            or len(point) != 2
-            or not all(isinstance(value, int) and not isinstance(value, bool) for value in point)
-            or not (0 <= point[0] < rows and 0 <= point[1] < cols)
-        ):
-            raise ValueError(f"{name} phải là tọa độ hợp lệ trong bàn cờ.")
-
-    if start == end:
-        return [(start[0], start[1], 0)]
+    start = _START
+    end = _END
 
     # State: (row, col, hướng nối vào ô hiện tại).
     # Cost chỉ tính các ô đã hoàn tất; hướng xoay của ô hiện tại
