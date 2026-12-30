@@ -2,7 +2,7 @@
 
 Mỗi ô là một đoạn ống được biểu diễn bằng bitmask các hướng kết nối:
 NORTH=1, EAST=2, SOUTH=4, WEST=8. Thuật toán tìm đường nối từ
-ô start đến ô end và chọn số lần xoay 90 độ ít nhất trên đường đó.
+ô start đến ô end và tối thiểu hóa tổng số lần xoay 90 độ.
 """
 
 from __future__ import annotations
@@ -27,18 +27,16 @@ _VALID_MASK = NORTH | EAST | SOUTH | WEST
 
 def _rotate(mask: int, turns: int) -> int:
     """Xoay bitmask theo chiều kim đồng hồ, mỗi lần 90 độ."""
-    turns %= 4
-    for _ in range(turns):
+    for _ in range(turns % 4):
         mask = ((mask << 1) & _VALID_MASK) | ((mask & WEST) >> 3)
     return mask
 
 
-def _best_rotation(mask: int, required: int) -> tuple[int, int] | None:
-    """Trả về (số lần xoay, mask sau xoay) nhỏ nhất thỏa các hướng."""
+def _best_rotation(mask: int, required: int) -> int | None:
+    """Tìm số lần xoay nhỏ nhất để ống có đủ các hướng yêu cầu."""
     for turns in range(4):
-        rotated = _rotate(mask, turns)
-        if rotated & required == required:
-            return turns, rotated
+        if _rotate(mask, turns) & required == required:
+            return turns
     return None
 
 
@@ -47,33 +45,30 @@ def solve(
     start: tuple[int, int],
     end: tuple[int, int],
 ) -> list[tuple[int, int, int]] | None:
-    """Tìm đường ống có tổng số lần xoay ít nhất.
+    """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
 
     Args:
-        board: Ma trận chữ nhật; mỗi ô là bitmask NORTH/EAST/SOUTH/WEST.
-            Ví dụ 3 là ống nối Bắc-Đông, 5 là ống thẳng Bắc-Nam.
+        board: Ma trận chữ nhật chứa bitmask hướng nối của từng ô.
+            NORTH=1, EAST=2, SOUTH=4, WEST=8.
+            Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
         start: Tọa độ (row, col) của ô bắt đầu.
         end: Tọa độ (row, col) của ô kết thúc.
 
     Returns:
         Danh sách (row, col, clockwise_turns) theo thứ tự đường đi.
-        clockwise_turns nằm trong [0, 3]. Trả về None nếu không nối được.
-        Ô start/end cũng được xoay nếu cần. Hàm không thay đổi board.
-
-    Notes:
-        Mỗi ô trên đường đi phải cho phép kết nối với ô trước và ô sau.
-        Các ô ngoài đường đi không bị thay đổi. Ô đầu và cuối chỉ cần
-        một đầu nối hướng vào/ra đường đi.
+        Số lần xoay nằm trong [0, 3]. Trả về None nếu không có đường nối.
+        Không thay đổi board; các ô ngoài đường đi không bị tác động.
     """
     if not board or not board[0]:
         raise ValueError("Bàn cờ không được để trống.")
 
-    rows = len(board)
-    cols = len(board[0])
+    rows, cols = len(board), len(board[0])
     if any(len(row) != cols for row in board):
         raise ValueError("Bàn cờ phải là ma trận chữ nhật.")
     if any(
-        not isinstance(mask, int) or isinstance(mask, bool) or not 0 <= mask <= _VALID_MASK
+        not isinstance(mask, int)
+        or isinstance(mask, bool)
+        or not 0 <= mask <= _VALID_MASK
         for row in board
         for mask in row
     ):
@@ -91,8 +86,9 @@ def solve(
     if start == end:
         return [(start[0], start[1], 0)]
 
-    # State là (row, col, hướng đi vào ô hiện tại).
-    # Hướng đi vào dùng bit tương ứng trên chính ô hiện tại.
+    # State: (row, col, hướng nối vào ô hiện tại).
+    # Cost chỉ tính các ô đã hoàn tất; hướng xoay của ô hiện tại
+    # được xác định khi chọn hướng đi tiếp theo.
     distances: dict[tuple[int, int, int], int] = {}
     previous: dict[
         tuple[int, int, int],
@@ -100,28 +96,25 @@ def solve(
     ] = {}
     queue = []
     sequence = count()
-
     start_row, start_col = start
+
     for dr, dc, outgoing, neighbor_incoming in _DIRECTIONS:
         nr, nc = start_row + dr, start_col + dc
         if not (0 <= nr < rows and 0 <= nc < cols):
             continue
-        rotation = _best_rotation(board[start_row][start_col], outgoing)
-        if rotation is None:
-            continue
-        next_rotation = _best_rotation(board[nr][nc], neighbor_incoming)
-        if next_rotation is None:
+
+        start_turns = _best_rotation(board[start_row][start_col], outgoing)
+        if start_turns is None:
             continue
 
         state = (nr, nc, neighbor_incoming)
-        cost = rotation[0] + next_rotation[0]
-        if cost < distances.get(state, float("inf")):
-            distances[state] = cost
-            previous[state] = (None, rotation[0])
-            heappush(queue, (cost, next(sequence), state))
+        if start_turns < distances.get(state, float("inf")):
+            distances[state] = start_turns
+            previous[state] = (None, start_turns)
+            heappush(queue, (start_turns, next(sequence), state))
 
     best_end_state = None
-    best_end_rotation = 0
+    best_end_turns = 0
     best_cost = float("inf")
 
     while queue:
@@ -131,73 +124,52 @@ def solve(
 
         row, col, incoming = state
         if (row, col) == end:
-            if cost < best_cost:
-                best_cost = cost
+            end_turns = _best_rotation(board[row][col], incoming)
+            if end_turns is not None and cost + end_turns < best_cost:
+                best_cost = cost + end_turns
                 best_end_state = state
-                best_end_rotation = previous[state][1]
-            break
+                best_end_turns = end_turns
+            continue
 
         for dr, dc, outgoing, neighbor_incoming in _DIRECTIONS:
+            # Không quay ngược lại ô vừa đi qua.
             if outgoing == incoming:
                 continue
+
             nr, nc = row + dr, col + dc
             if not (0 <= nr < rows and 0 <= nc < cols):
                 continue
 
-            current_rotation = _best_rotation(
+            current_turns = _best_rotation(
                 board[row][col], incoming | outgoing
             )
-            if current_rotation is None:
-                continue
-            next_rotation = _best_rotation(board[nr][nc], neighbor_incoming)
-            if next_rotation is None:
+            if current_turns is None:
                 continue
 
             next_state = (nr, nc, neighbor_incoming)
-            next_cost = cost + next_rotation[0]
+            next_cost = cost + current_turns
             if next_cost < distances.get(next_state, float("inf")):
                 distances[next_state] = next_cost
-                previous[next_state] = (state, current_rotation[0])
+                # Lưu hướng xoay của ô hiện tại, là ô cha của next_state.
+                previous[next_state] = (state, current_turns)
                 heappush(queue, (next_cost, next(sequence), next_state))
 
     if best_end_state is None:
         return None
 
+    # Mỗi cạnh lưu hướng xoay của ô đứng trước cạnh đó.
     path = []
     state = best_end_state
-    while state is not None:
-        parent, turns = previous[state]
-        path.append((state[0], state[1], turns))
+    while True:
+        parent, parent_turns = previous[state]
+        if parent is None:
+            path.append((start_row, start_col, parent_turns))
+            break
+        path.append((parent[0], parent[1], parent_turns))
         state = parent
 
     path.reverse()
-    # Phần tử đầu tiên trong path là ô kề start; bổ sung start ở đầu.
-    first_row, first_col, _ = path[0]
-    dr = first_row - start_row
-    dc = first_col - start_col
-    start_outgoing = next(
-        outgoing
-        for move_row, move_col, outgoing, _ in _DIRECTIONS
-        if (move_row, move_col) == (dr, dc)
-    )
-    start_rotation = _best_rotation(board[start_row][start_col], start_outgoing)
-    assert start_rotation is not None
-    path.insert(0, (start_row, start_col, start_rotation[0]))
-
-    # Xác định xoay ô end theo hướng kết nối từ ô trước.
-    end_row, end_col = end
-    previous_row, previous_col, _ = path[-1]
-    dr = end_row - previous_row
-    dc = end_col - previous_col
-    end_incoming = next(
-        neighbor_incoming
-        for move_row, move_col, _, neighbor_incoming in _DIRECTIONS
-        if (move_row, move_col) == (dr, dc)
-    )
-    end_rotation = _best_rotation(board[end_row][end_col], end_incoming)
-    assert end_rotation is not None
-    path.append((end_row, end_col, end_rotation[0]))
-
+    path.append((end[0], end[1], best_end_turns))
     return path
 
 
