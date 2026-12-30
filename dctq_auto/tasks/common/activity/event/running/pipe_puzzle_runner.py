@@ -242,12 +242,12 @@ class PipePuzzleRunner:
                     [cells[row * n + col]["connections"] for col in range(n)]
                     for row in range(n)
                 ]
-                matrix_log = "\\n".join(
+                matrix_log = "\n".join(
                     f"  {row + 1}: {board[row]}" for row in range(n)
                 )
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] Ma trận bàn cờ "
-                    f"({n}x{n}):\\n{matrix_log}"
+                    f"({n}x{n}):\n{matrix_log}"
                 )
 
                 try:
