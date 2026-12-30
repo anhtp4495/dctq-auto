@@ -5,6 +5,10 @@ import time
 from dctq_auto.config.constants import (
     _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_BANG_4X4,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_BANG_4X5,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X4,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X5,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_LOI_VAO,
@@ -32,7 +36,7 @@ class PipePuzzlePoller(BasePoller):
 
     step_id = _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC
     name = get_clone_step_registry().get_label(step_id)
-    states = ("entry", "classifying", "solving", "playing", "reward", "exiting")
+    states = ("entry", "pre_classifying", "classifying", "solving", "playing", "reward", "exiting")
 
     ENTRY_TEMPLATES = {
         "loi_vao_hoat_dong": _TEMPLATE_MAIN_HOAT_DONG,
@@ -57,6 +61,10 @@ class PipePuzzlePoller(BasePoller):
             *self.ENTRY_TEMPLATES.values(),
             *self.REWARD_TEMPLATES.values(),
             _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
+            _TEMPLATE_NOI_DUONG_ONG_NUOC_BANG_4X4,
+            _TEMPLATE_NOI_DUONG_ONG_NUOC_BANG_4X5,
+            _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X4,
+            _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X5,
             _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU,
             _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU,
         ))
@@ -106,6 +114,16 @@ class PipePuzzlePoller(BasePoller):
             return {
                 key: self._match(screen, template_name, context)
                 for key, template_name in self.ENTRY_TEMPLATES.items()
+            }
+
+        if state == "pre_classifying":
+            return {
+                "bang_4x4": self._match(
+                    screen, _TEMPLATE_NOI_DUONG_ONG_NUOC_BANG_4X4, context
+                ),
+                "bang_4x5": self._match(
+                    screen, _TEMPLATE_NOI_DUONG_ONG_NUOC_BANG_4X5, context
+                ),
             }
 
         if state in ("classifying", "solving"):

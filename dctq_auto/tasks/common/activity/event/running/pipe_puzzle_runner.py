@@ -21,7 +21,7 @@ _GRID_PEAK_GAP_RATIO = 0.013
 
 
 class PipePuzzleRunner:
-    """State machine entry -> classifying -> solving -> playing -> reward -> exiting."""
+    """State machine entry -> pre_classifying -> classifying -> solving -> playing -> reward -> exiting."""
 
     def __init__(self, poller):
         self.poller = poller
@@ -232,7 +232,7 @@ class PipePuzzleRunner:
                     return True
 
                 if observation.get("duong_ong_thang") is not None:
-                    context["state"] = "classifying"
+                    context["state"] = "pre_classifying"
                     continue
 
                 for key in (
@@ -252,22 +252,74 @@ class PipePuzzleRunner:
                     break
                 continue
 
+            if state == "pre_classifying":
+                board_size = None
+                if observation.get("bang_4x4") is not None:
+                    board_size = (4, 4)
+                    pipe_template_name = (
+                        "hoat_dong.su_kien.noi_duong_ong_nuoc/duong_ong_4x4"
+                    )
+                elif observation.get("bang_4x5") is not None:
+                    board_size = (4, 5)
+                    pipe_template_name = (
+                        "hoat_dong.su_kien.noi_duong_ong_nuoc/duong_ong_4x5"
+                    )
+
+                if board_size is None:
+                    continue
+
+                pipe_template = self.poller.templates.get(pipe_template_name)
+                if pipe_template is None:
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Không tải được template {pipe_template_name}."
+                    )
+                    return False
+
+                context["board_rows"], context["board_cols"] = board_size
+                context["search_rect"] = pipe_template.search_rect
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] "
+                    f"Nhận diện bàn cờ {board_size[0]}x{board_size[1]}, "
+                    f"search_rect={pipe_template.search_rect}."
+                )
+                context["state"] = "classifying"
+                continue
+
             if state == "classifying":
                 screen = observation.get("screen")
                 if screen is None:
                     continue
 
-                detected_grid = self._detect_grid(screen)
+                search_top, search_left, search_right, search_bottom = (
+                    context["search_rect"]
+                )
+                search_screen = screen[
+                    search_top:search_bottom, search_left:search_right
+                ]
+                detected_grid = self._detect_grid(search_screen)
                 if detected_grid is None:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        "Chưa nhận diện được biên lưới bàn cờ; thử lại."
+                        f"Chưa nhận diện được biên lưới trong search_rect="
+                        f"{context['search_rect']}; thử lại."
                     )
                     continue
 
                 grid_x, grid_y = detected_grid
+                grid_x = [x + search_left for x in grid_x]
+                grid_y = [y + search_top for y in grid_y]
                 rows = len(grid_y) - 1
                 cols = len(grid_x) - 1
+                if (rows, cols) != (
+                    context["board_rows"], context["board_cols"]
+                ):
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Grid phát hiện {rows}x{cols}, không khớp bàn cờ "
+                        f"{context['board_rows']}x{context['board_cols']}; thử lại."
+                    )
+                    continue
                 context["grid_x"] = grid_x
                 context["grid_y"] = grid_y
                 context["board_rows"] = rows
@@ -389,7 +441,7 @@ class PipePuzzleRunner:
                         f"[{account.display_name}] [Nối đường ống nước] "
                         f"Click ải kế tiếp tại ({x}, {y})."
                     )
-                    context["state"] = "classifying"
+                    context["state"] = "pre_classifying"
                     continue
 
                 if observation.get("tro_ve") is not None:
