@@ -590,9 +590,15 @@ def run_general_flow_account(
                 )
 
             try:
+                task_kwargs = {}
+                if lifecycle and lifecycle_screen:
+                    task_kwargs = {
+                        "screen_lifecycle": lifecycle,
+                        "screen_lifecycle_screen": lifecycle_screen,
+                    }
                 remaining_steps = task_runner(
                     self, account, steps, device, _ocr_client,
-                    self.log_message.emit,
+                    self.log_message.emit, **task_kwargs,
                 )
                 if remaining_steps is not None:
                     steps[:] = remaining_steps
@@ -625,8 +631,6 @@ def run_general_flow_account(
                 )
             finally:
                 if lifecycle and lifecycle_screen:
-                    for step_id in selected_group_steps:
-                        lifecycle.release(lifecycle_screen, step_id)
                     lifecycle.request_close(lifecycle_screen)
 
         return run_general_flow_account(
