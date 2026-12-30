@@ -23,7 +23,10 @@ def pre_shop(steps, log) -> bool:
     return bool(_get_selected_shop_tasks(steps, log))
 
 
-def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> list[str]:
+def run(
+    worker, account, steps, device, ocr_client, log, screenshot=None,
+    screen_lifecycle=None, screen_lifecycle_screen=None,
+) -> list[str]:
     """Mở shop, chạy đúng các shop con được chọn, sau đó đóng giao diện."""
     selected_tasks = _get_selected_shop_tasks(steps, log)
     if not selected_tasks:
@@ -40,9 +43,17 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None) -> lis
 
         for task, task_name in selected_tasks:
             try:
-                steps = task.run(
-                    worker, account, steps, device, ocr_client, log, screenshot=None
-                )
+                if task is task_shop:
+                    steps = task.run(
+                        worker, account, steps, device, ocr_client, log,
+                        screenshot=None,
+                        screen_lifecycle=screen_lifecycle,
+                        screen_lifecycle_screen=screen_lifecycle_screen,
+                    )
+                else:
+                    steps = task.run(
+                        worker, account, steps, device, ocr_client, log, screenshot=None
+                    )
             except Exception as exc:
                 log(f"[{account.display_name}] {task_name} thất bại: {exc}")
 
