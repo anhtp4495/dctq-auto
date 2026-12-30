@@ -32,10 +32,15 @@ def _rotate(mask: int, turns: int) -> int:
     return mask
 
 
-def _best_rotation(mask: int, required: int) -> int | None:
-    """Tìm hướng xoay ít bước nhất; dương là thuận chiều, âm là ngược chiều."""
+def _best_rotation(
+    mask: int,
+    required: int,
+    forbidden: int = 0,
+) -> int | None:
+    """Tìm hướng xoay ít bước nhất thỏa hướng bắt buộc và hướng cấm."""
     for turns in (0, 1, -1, 2):
-        if _rotate(mask, turns) & required == required:
+        rotated = _rotate(mask, turns)
+        if rotated & required == required and not rotated & forbidden:
             return turns
     return None
 
@@ -45,6 +50,10 @@ def solve(
     start: tuple[int, int],
     end: tuple[int, int],
     max_rotations: int = 30,
+    start_direction: int = WEST,
+    end_direction: int = EAST,
+    forbidden_start_direction: int = SOUTH,
+    forbidden_end_direction: int = NORTH,
 ) -> list[tuple[int, int, int]] | None:
     """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
 
@@ -56,6 +65,12 @@ def solve(
         end: Tọa độ (row, col) của ô kết thúc.
         max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
+        start_direction: Hướng cổng vào bắt buộc tại ô start (mặc định WEST).
+        end_direction: Hướng cổng ra bắt buộc tại ô end (mặc định EAST).
+        forbidden_start_direction: Hướng không được có tại ô start
+            (mặc định SOUTH).
+        forbidden_end_direction: Hướng không được có tại ô end
+            (mặc định NORTH).
 
     Returns:
         Danh sách (row, col, turns) theo thứ tự đường đi.
@@ -114,7 +129,11 @@ def solve(
         if not (0 <= nr < rows and 0 <= nc < cols):
             continue
 
-        start_turns = _best_rotation(board[start_row][start_col], outgoing)
+        start_turns = _best_rotation(
+            board[start_row][start_col],
+            start_direction | outgoing,
+            forbidden_start_direction,
+        )
         if start_turns is None or abs(start_turns) > max_rotations:
             continue
 
@@ -135,13 +154,17 @@ def solve(
 
         row, col, incoming = state
         if (row, col) == end:
-            end_turns = _best_rotation(board[row][col], incoming)
+            end_turns = _best_rotation(
+                board[row][col],
+                incoming | end_direction,
+                forbidden_end_direction,
+            )
             if (
                 end_turns is not None
                 and cost + abs(end_turns) <= max_rotations
-                and cost + end_turns < best_cost
+                and cost + abs(end_turns) < best_cost
             ):
-                best_cost = cost + end_turns
+                best_cost = cost + abs(end_turns)
                 best_end_state = state
                 best_end_turns = end_turns
             continue

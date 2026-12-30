@@ -146,8 +146,8 @@ class PipePuzzleRunner:
                 if screen is None:
                     continue
 
-                # Tạm thời cố định 10x10; thuật toán nhận diện n sẽ bổ sung tại Runner.
-                n = 10
+                # Bàn cờ Pipe Puzzle có kích thước cố định 4x4.
+                n = 4
                 context["board_size"] = n
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
@@ -248,15 +248,9 @@ class PipePuzzleRunner:
                         f"Board hàng {row + 1}: {board[row]}."
                     )
 
-                start = observation.get("start")
-                end = observation.get("end")
-                if start is None or end is None:
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        "Đã nhận diện hướng ống nhưng chưa có tọa độ ô bắt đầu "
-                        "và ô kết thúc."
-                    )
-                    return False
+                # Điểm vào ở góc dưới-trái (WEST), điểm ra ở góc trên-phải (EAST).
+                start = (n - 1, 0)
+                end = (0, n - 1)
 
                 try:
                     clicks = solve(board, start, end, max_rotations=30) or []
