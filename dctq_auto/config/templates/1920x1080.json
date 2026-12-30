@@ -817,6 +817,132 @@
         }
       }
     },
+    "hoat_dong.su_kien.noi_duong_ong_nuoc": {
+      "source_image": "resources/screens/hoat_dong/su_kien/noi_duong_ong_nuoc.png",
+      "templates": {
+        "loi_vao": {
+          "rect": { "top": 833, "left": 260, "right": 428, "bottom": 877 },
+          "search_rect": { "top": 119, "left": 202, "right": 474, "bottom": 1000 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "bat_dau": {
+          "rect": { "top": 819, "left": 1381, "right": 1535, "bottom": 888 },
+          "search_rect": { "top": 775, "left": 1244, "right": 1672, "bottom": 938 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xoay_cung_chieu_kim_dong_ho": {
+          "rect": { "top": 179, "left": 728, "right": 843, "bottom": 306 },
+          "search_rect": { "top": 177, "left": 589, "right": 1324, "bottom": 907 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Lật",
+          "threshold": 0.8,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "xoay_nguoc_chieu_kim_dong_ho": {
+          "rect": { "top": 179, "left": 728, "right": 843, "bottom": 306 },
+          "search_rect": { "top": 265, "left": 682, "right": 1236, "bottom": 814 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Lật",
+          "threshold": 0.8,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong1": {
+          "rect": { "top": 833, "left": 673, "right": 737, "bottom": 883 },
+          "search_rect": { "top": 797, "left": 629, "right": 775, "bottom": 932 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Nhận thưởng",
+          "threshold": 0.5,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhan_thuong2": {
+          "rect": { "top": 835, "left": 881, "right": 931, "bottom": 880 },
+          "search_rect": { "top": 805, "left": 834, "right": 975, "bottom": 916 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Nhận thưởng",
+          "threshold": 0.5,
+          "match_method": "TM_CCOEFF_NORMED",
+          "grayscale": true
+        },
+        "nhan_thuong3": {
+          "rect": { "top": 838, "left": 1078, "right": 1133, "bottom": 877 },
+          "search_rect": { "top": 805, "left": 1061, "right": 1147, "bottom": 910 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Nhận thưởng",
+          "threshold": 0.5,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "thoat": {
+          "rect": { "top": 182, "left": 946, "right": 994, "bottom": 251 },
+          "search_rect": { "top": 8, "left": 1736, "right": 1914, "bottom": 200 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Thoát",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "duong_ong": {
+          "rect": { "top": 370, "left": 515, "right": 1334, "bottom": 407 },
+          "search_rect": { "top": 98, "left": 521, "right": 1403, "bottom": 210 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "ai_ke_tiep": {
+          "rect": { "top": 540, "left": 525, "right": 864, "bottom": 648 },
+          "search_rect": { "top": 723, "left": 505, "right": 1426, "bottom": 895 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "tro_ve": {
+          "source_rect": { "top": 756, "left": 786, "right": 1135, "bottom": 864 },
+          "rect": { "top": 550, "left": 908, "right": 1257, "bottom": 658 },
+          "search_rect": { "top": 728, "left": 741, "right": 1191, "bottom": 903 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "an_cho_trong_de_thoat": {
+          "source_rect": { "top": 839, "left": 720, "right": 1198, "bottom": 927 },
+          "rect": { "top": 244, "left": 1158, "right": 1636, "bottom": 332 },
+          "search_rect": { "top": 770, "left": 501, "right": 1636, "bottom": 1004 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "da_hoan_thanh": {
+          "source_rect": { "top": 814, "left": 633, "right": 1169, "bottom": 937 },
+          "rect": { "top": 22, "left": 1012, "right": 1548, "bottom": 145 },
+          "search_rect": { "top": 776, "left": 491, "right": 1217, "bottom": 966 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "dang_chon_ngay_le": {
+          "rect": { "top": 215, "left": 82, "right": 173, "bottom": 251 },
+          "search_rect": { "top": 143, "left": 36, "right": 201, "bottom": 549 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - Đang chọn",
+          "threshold": 0.95,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "chua_chon_ngay_le": {
+          "source_rect": { "top": 154, "left": 52, "right": 196, "bottom": 294 },
+          "rect": { "top": 658, "left": 82, "right": 171, "bottom": 689 },
+          "search_rect": { "top": 126, "left": 24, "right": 210, "bottom": 621 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - Chưa chọn",
+          "threshold": 0.9,
+          "grayscale": true,
+          "match_method": "TM_CCOEFF_NORMED"
+        }
+      }
+    },
     "quan_doan": {
       "source_image": "resources/screens/quan_doan/man_hinh_chinh.png",
       "templates": {
