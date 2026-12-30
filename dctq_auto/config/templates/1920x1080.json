@@ -834,9 +834,10 @@
       "source_image": "resources/screens/hoat_dong/su_kien/noi_duong_ong_nuoc.png",
       "templates": {
         "loi_vao": {
-          "rect": { "top": 833, "left": 260, "right": 428, "bottom": 877 },
-          "search_rect": { "top": 119, "left": 202, "right": 474, "bottom": 1000 },
-          "description": "",
+          "source_rect": { "top": 774, "left": 197, "right": 466, "bottom": 914 },
+          "rect": { "top": 837, "left": 271, "right": 398, "bottom": 883 },
+          "search_rect": { "top": 0, "left": 150, "right": 500, "bottom": 1050 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Lối vào",
           "threshold": 0.85,
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
@@ -903,17 +904,28 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "duong_ong_thang": {
-          "rect": { "top": 370, "left": 515, "right": 1334, "bottom": 407 },
-          "search_rect": { "top": 98, "left": 521, "right": 1403, "bottom": 210 },
+          "rect": { "top": 338, "left": 611, "right": 614, "bottom": 363 },
+          "search_rect": { "top": 174, "left": 597, "right": 1332, "bottom": 914 },
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống thẳng",
           "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "duong_ong_ngang": {
-          "rect": { "top": 370, "left": 515, "right": 1334, "bottom": 407 },
-          "search_rect": { "top": 98, "left": 521, "right": 1403, "bottom": 210 },
+          "rect": { "top": 418, "left": 519, "right": 571, "bottom": 421 },
+          "search_rect": { "top": 174, "left": 597, "right": 1332, "bottom": 914 },
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống ngang",
           "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "screenshot_20261230_150954_994404": {
+          "source_rect": { "top": 148, "left": 513, "right": 883, "bottom": 520 },
+          "rect": { "top": 145, "left": 519, "right": 883, "bottom": 517 },
+          "search_rect": { "top": 174, "left": 597, "right": 1332, "bottom": 914 },
+          "description": "",
+          "threshold": 0.85,
+          "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "ai_ke_tiep": {
