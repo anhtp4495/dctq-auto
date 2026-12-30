@@ -10,7 +10,7 @@ _POLL_TIMEOUT_SECONDS = 180
 
 
 class PipePuzzleRunner:
-    """Điều hướng vào mini game, giải bàn cờ và thực hiện các lần xoay."""
+    """State machine entry -> classifying -> solving -> playing -> reward -> exiting."""
 
     def __init__(self, poller):
         self.poller = poller
@@ -21,17 +21,58 @@ class PipePuzzleRunner:
         log = context["log"]
         context["state"] = "entry"
         deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
+        clicks = []
+        cells = []
+        click_index = 0
 
         log(f"[{account.display_name}] [Nối đường ống nước] Bắt đầu.")
 
         while True:
-            if time.monotonic() >= deadline:
+            if context["state"] != "exiting" and time.monotonic() >= deadline:
                 self.poller.finish(context, "failed", "Quá thời gian polling")
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
                     "Quá thời gian polling tối đa 3 phút."
                 )
                 return False
+
+            # Thực hiện thao tác trong playing; chỉ poll sau khi đã click xong lượt.
+            if context["state"] == "playing":
+                if click_index >= len(clicks):
+                    context["state"] = "reward"
+                    continue
+
+                row, col, turns = clicks[click_index]
+                cell = cells[row][col]
+                point = cell["center"]
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] "
+                    f"Click ô ({row + 1};{col + 1}) tại {point}."
+                )
+                tap(device, point, account=account, log=log)
+
+                rotation_key = (
+                    "xoay_cung_chieu_kim_dong_ho"
+                    if turns > 0
+                    else "xoay_nguoc_chieu_kim_dong_ho"
+                )
+                rotation = context.get(rotation_key)
+                if abs(turns) and rotation is None:
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Không có kết quả nhận diện nút {rotation_key}."
+                    )
+                    return False
+
+                for _ in range(abs(turns)):
+                    x, y = click_match(device, rotation)
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Xoay ô ({row + 1};{col + 1}) "
+                        f"{'thuận' if turns > 0 else 'ngược'} chiều tại ({x}, {y})."
+                    )
+                click_index += 1
+                continue
 
             observation = self.poller.poll(context)
             if observation is None:
@@ -42,7 +83,15 @@ class PipePuzzleRunner:
             if state == "entry":
                 if observation.get("da_hoan_thanh") is not None:
                     self.poller.finish(context, "success", "Hoàn thành")
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        "Đã hoàn thành từ trước."
+                    )
                     return True
+
+                if observation.get("vao_ban_choi") is not None:
+                    context["state"] = "classifying"
+                    continue
 
                 for key in (
                     "loi_vao_hoat_dong",
@@ -59,26 +108,43 @@ class PipePuzzleRunner:
                         f"Click {key} tại ({x}, {y})."
                     )
                     break
+                continue
 
-                if observation.get("board") is not None:
-                    context["state"] = "solving"
+            if state == "classifying":
+                n = observation.get("n")
+                if not isinstance(n, int) or n <= 0:
+                    continue
+                context["board_size"] = n
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] "
+                    f"Kích thước bàn cờ: {n}x{n}."
+                )
+                context["state"] = "solving"
                 continue
 
             if state == "solving":
+                cells = observation.get("cells", [])
+                n = context.get("board_size")
+                if len(cells) != n * n:
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Lưới không hợp lệ: nhận {len(cells)} ô, cần {n * n} ô."
+                    )
+                    return False
+
                 board = observation.get("board")
                 start = observation.get("start")
                 end = observation.get("end")
-                cells = observation.get("cells")
-
-                if board is None or start is None or end is None or cells is None:
+                if board is None or start is None or end is None:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        "Poller chưa cung cấp đủ board, start, end và cells."
+                        "Chưa có dữ liệu loại ống, ô bắt đầu và ô kết thúc "
+                        "để chạy thuật toán tìm đường."
                     )
                     return False
 
                 try:
-                    route = solve(board, start, end, max_rotations=30)
+                    clicks = solve(board, start, end, max_rotations=30) or []
                 except (TypeError, ValueError) as exc:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
@@ -86,73 +152,75 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                if route is None:
+                if not clicks:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        "Không tìm được đường nối trong giới hạn 30 lần xoay."
+                        "Không tìm được đường đi phù hợp."
                     )
                     return False
 
+                click_index = 0
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Tìm được đường đi gồm {len(route)} ô."
+                    f"Thuật toán trả về {len(clicks)} lượt click; chuyển sang playing."
                 )
-
-                clockwise = observation.get("xoay_cung_chieu_kim_dong_ho")
-                counterclockwise = observation.get("xoay_nguoc_chieu_kim_dong_ho")
-                if any(turns > 0 for _, _, turns in route) and clockwise is None:
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        "Không nhận diện được nút xoay thuận chiều kim đồng hồ."
-                    )
-                    return False
-                if any(turns < 0 for _, _, turns in route) and counterclockwise is None:
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        "Không nhận diện được nút xoay ngược chiều kim đồng hồ."
-                    )
-                    return False
-
-                for row, col, turns in route:
-                    if cells and isinstance(cells[0], dict):
-                        cell_index = row * 10 + col
-                        cell = cells[cell_index] if 0 <= cell_index < len(cells) else None
-                    else:
-                        cell = (
-                            cells[row][col]
-                            if 0 <= row < len(cells) and 0 <= col < len(cells[row])
-                            else None
-                        )
-                    if cell is None:
-                        log(
-                            f"[{account.display_name}] [Nối đường ống nước] "
-                            f"Tọa độ ô ({row};{col}) nằm ngoài lưới."
-                        )
-                        return False
-
-                    point = cell["center"]
-                    tap(device, point, account=account, log=log)
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Chọn ô ({row + 1};{col + 1}) tại {point}."
-                    )
-
-                    rotation = clockwise if turns > 0 else counterclockwise
-                    for _ in range(abs(turns)):
-                        if rotation is None:
-                            return False
-                        x, y = click_match(device, rotation)
-                        direction = "thuận" if turns > 0 else "ngược"
-                        log(
-                            f"[{account.display_name}] [Nối đường ống nước] "
-                            f"Xoay ô ({row + 1};{col + 1}) {direction} chiều "
-                            f"tại ({x}, {y})."
-                        )
-
-                context["state"] = "completed"
+                context["state"] = "playing"
                 continue
 
-            if state == "completed":
+            if state == "playing":
+                if observation.get("ai_ke_tiep") is not None:
+                    x, y = click_match(device, observation["ai_ke_tiep"])
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Click ải kế tiếp tại ({x}, {y})."
+                    )
+                    context["state"] = "classifying"
+                    continue
+
+                if observation.get("tro_ve") is not None:
+                    x, y = click_match(device, observation["tro_ve"])
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Click trở về tại ({x}, {y}); chuyển sang reward."
+                    )
+                    context["state"] = "reward"
+                continue
+
+            if state == "reward":
+                if observation.get("ai_ke_tiep") is not None:
+                    x, y = click_match(device, observation["ai_ke_tiep"])
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Click ải kế tiếp tại ({x}, {y}); phân loại bàn cờ mới."
+                    )
+                    context["state"] = "classifying"
+                    continue
+
+                for key in ("nhan_thuong1", "nhan_thuong2", "nhan_thuong3"):
+                    found = observation.get(key)
+                    if found is None:
+                        continue
+                    x, y = click_match(device, found)
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Click {key} tại ({x}, {y})."
+                    )
+                    break
+                else:
+                    found = observation.get("tro_ve")
+                    if found is None:
+                        found = observation.get("an_cho_trong_de_thoat")
+                    if found is not None:
+                        x, y = click_match(device, found)
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            f"Click nút thoát tại ({x}, {y})."
+                        )
+                    else:
+                        context["state"] = "exiting"
+                continue
+
+            if state == "exiting":
                 if observation.get("da_hoan_thanh") is not None:
                     self.poller.finish(context, "success", "Hoàn thành")
                     log(
@@ -161,10 +229,11 @@ class PipePuzzleRunner:
                     )
                     return True
 
-                log(
-                    f"[{account.display_name}] [Nối đường ống nước] "
-                    "Đã thực hiện xong các thao tác xoay; chờ poller xác nhận hoàn thành."
-                )
-                continue
-
-            raise ValueError(f"State Nối đường ống nước không hợp lệ: {state}")
+                found = observation.get("an_cho_trong_de_thoat")
+                if found is not None:
+                    x, y = click_match(device, found)
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Click vùng trống để thoát tại ({x}, {y})."
+                    )
+                    continue
