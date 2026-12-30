@@ -367,7 +367,7 @@ class PipePuzzleRunner:
                     return False
 
                 click_index = 0
-                path_log = "\\n".join(
+                path_log = "\n".join(
                     f"  Lượt {index}: ô ({row + 1};{col + 1}), "
                     f"turns={turns}, "
                     f"center={cells[row * cols + col]['center']}"
@@ -377,7 +377,7 @@ class PipePuzzleRunner:
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
                     f"Đường đi gồm {len(clicks)} ô, "
-                    f"tổng số lượt xoay={total_rotations}:\\n{path_log}"
+                    f"tổng số lượt xoay={total_rotations}:\n{path_log}"
                 )
                 context["state"] = "playing"
                 continue
