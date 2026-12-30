@@ -303,6 +303,11 @@ class PipePuzzleRunner:
                 grid_x, grid_y = detected_grid
                 rows = len(grid_y) - 1
                 cols = len(grid_x) - 1
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] "
+                    f"_detect_grid phát hiện grid {rows}x{cols} "
+                    f"(grid_x={grid_x}, grid_y={grid_y})."
+                )
                 if (rows, cols) != (
                     context["board_rows"], context["board_cols"]
                 ):
