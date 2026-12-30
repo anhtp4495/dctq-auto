@@ -30,6 +30,7 @@ from dctq_auto.config.constants import (
     _STEP_DIEM_DANH,
     _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
     _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
+    _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC,
     _STEP_TRUNG_THU_THUE,
     _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY,
     _STEP_NHAN_THUONG_TAM_QUOC_LENH,
@@ -174,6 +175,7 @@ def create_common_tasks(steps):
         }),
         ("Hoạt động - Ngày lễ", "activity", {
             _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
+            _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC,
         }),
         ("Quân đoàn", "guild", {
             _STEP_QUAN_DOAN_BAO_DANH,
