@@ -51,10 +51,6 @@ def _best_rotation(
 def solve(
     board: Sequence[Sequence[int]],
     max_rotations: int = 30,
-    start_direction: int = WEST,
-    end_direction: int = EAST,
-    forbidden_start_direction: int = SOUTH,
-    forbidden_end_direction: int = NORTH,
 ) -> list[tuple[int, int, int]] | None:
     """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
 
@@ -66,12 +62,8 @@ def solve(
         và điểm ra tại (0, 3) theo EAST.
         max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
-        start_direction: Hướng cổng vào bắt buộc tại ô start (mặc định WEST).
-        end_direction: Hướng cổng ra bắt buộc tại ô end (mặc định EAST).
-        forbidden_start_direction: Hướng không được có tại ô start
-            (mặc định SOUTH).
-        forbidden_end_direction: Hướng không được có tại ô end
-            (mặc định NORTH).
+        Điều kiện đầu vào: ô (3, 0) phải có WEST và không có SOUTH.
+        Điều kiện đầu ra: ô (0, 3) phải có EAST và không có NORTH.
 
     Returns:
         Danh sách (row, col, turns) theo thứ tự đường đi.
@@ -125,8 +117,8 @@ def solve(
 
         start_turns = _best_rotation(
             board[start_row][start_col],
-            start_direction | outgoing,
-            forbidden_start_direction,
+            WEST | outgoing,
+            SOUTH,
         )
         if start_turns is None or abs(start_turns) > max_rotations:
             continue
@@ -150,8 +142,8 @@ def solve(
         if (row, col) == end:
             end_turns = _best_rotation(
                 board[row][col],
-                incoming | end_direction,
-                forbidden_end_direction,
+                incoming | EAST,
+                NORTH,
             )
             if (
                 end_turns is not None
