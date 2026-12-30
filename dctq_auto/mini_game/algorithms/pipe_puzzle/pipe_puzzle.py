@@ -52,10 +52,10 @@ def solve(
     """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
 
     Args:
-        board: Ma trận vuông n×n chứa bitmask hướng nối của từng ô.
+        board: Ma trận rows×cols chứa bitmask hướng nối của từng ô.
             NORTH=1, EAST=2, SOUTH=4, WEST=8.
             Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
-            Điểm vào là ô (n-1, 0) từ WEST; điểm ra là ô (0, n-1)
+            Điểm vào là ô (rows-1, 0) từ WEST; điểm ra là ô (0, cols-1)
             theo EAST.
         max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
@@ -79,10 +79,8 @@ def solve(
         raise ValueError("Bàn cờ không được để trống.")
 
     rows, cols = len(board), len(board[0])
-    if rows != cols:
-        raise ValueError("Bàn cờ Pipe Puzzle phải là ma trận vuông n×n.")
     if any(len(row) != cols for row in board):
-        raise ValueError("Bàn cờ phải là ma trận vuông n×n.")
+        raise ValueError("Bàn cờ phải là ma trận chữ nhật hợp lệ.")
     if any(
         not isinstance(mask, int)
         or isinstance(mask, bool)

@@ -5,20 +5,19 @@ import time
 import cv2
 import numpy as np
 
-from dctq_auto.config.constants import (
-    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
-)
 from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST, solve
 from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
-from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 180
+_ACTION_DELAY_SECONDS = 0.3
 _BACKGROUND_DARK_DELTA = 40.0
 _EDGE_INSET_RATIO = 0.065
 _EDGE_BAND_RATIO = 0.022
 _EDGE_CORNER_PAD_RATIO = 0.25
 _MIN_PIPE_WIDTH_RATIO = 0.08
+_GRID_GRADIENT_THRESHOLD = 6.0
+_GRID_PEAK_GAP_RATIO = 0.013
 
 
 class PipePuzzleRunner:
@@ -26,9 +25,68 @@ class PipePuzzleRunner:
 
     def __init__(self, poller):
         self.poller = poller
-        self.templates = get_templates(
-            (_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,)
+
+    @staticmethod
+    def _find_gradient_peaks(profile: np.ndarray, offset: int, min_gap: int) -> list[int]:
+        """Gom các cột/hàng có gradient cao và lấy vị trí đỉnh của từng biên ô."""
+        indices = np.where(profile > _GRID_GRADIENT_THRESHOLD)[0]
+        if len(indices) == 0:
+            return []
+
+        groups: list[list[int]] = [[int(indices[0])]]
+        for idx in indices[1:]:
+            if int(idx) - groups[-1][-1] <= min_gap:
+                groups[-1].append(int(idx))
+            else:
+                groups.append([int(idx)])
+
+        return [
+            int(round(group[int(np.argmax(profile[group]))])) + offset
+            for group in groups
+        ]
+
+    @classmethod
+    def _is_uniform_grid(cls, lines: list[int]) -> bool:
+        """Xác nhận các đường biên cách đều nhau trong sai số ±20%."""
+        if len(lines) < 3:
+            return False
+        diffs = np.diff(lines)
+        median_diff = float(np.median(diffs))
+        if median_diff <= 0:
+            return False
+        return bool(np.all(np.abs(diffs - median_diff) <= median_diff * 0.2))
+
+    @classmethod
+    def _detect_grid(cls, screen: np.ndarray) -> tuple[list[int], list[int]] | None:
+        """Tự nhận diện biên lưới (rows x cols) trực tiếp từ ảnh bàn cờ."""
+        height, width = screen.shape[:2]
+        gray = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        min_gap = max(12, round(min(width, height) * _GRID_PEAK_GAP_RATIO))
+
+        x1, x2 = int(width * 0.18), int(width * 0.82)
+        y1_v, y2_v = int(height * 0.16), int(height * 0.84)
+        sub_v = gray[y1_v:y2_v, x1:x2]
+        v_profile = np.median(np.abs(sub_v[:, 2:] - sub_v[:, :-2]), axis=0)
+        grid_x = cls._find_gradient_peaks(v_profile, x1 + 1, min_gap)
+        if len(grid_x) < 3:
+            return None
+
+        y1_h, y2_h = int(height * 0.08), int(height * 0.92)
+        sub_h = gray[y1_h:y2_h, grid_x[0]:grid_x[-1]]
+        h_profile = np.median(np.abs(sub_h[2:, :] - sub_h[:-2, :]), axis=1)
+        grid_y = cls._find_gradient_peaks(h_profile, y1_h + 1, min_gap)
+        if len(grid_y) < 3:
+            return None
+
+        sub_v_refined = gray[grid_y[0]:grid_y[-1], x1:x2]
+        v_profile_refined = np.median(
+            np.abs(sub_v_refined[:, 2:] - sub_v_refined[:, :-2]), axis=0
         )
+        grid_x = cls._find_gradient_peaks(v_profile_refined, x1 + 1, min_gap)
+
+        if not cls._is_uniform_grid(grid_x) or not cls._is_uniform_grid(grid_y):
+            return None
+        return grid_x, grid_y
 
     @staticmethod
     def _detect_cell_connections(value_channel: np.ndarray, cell: dict) -> list[tuple[str, int, int]]:
@@ -88,33 +146,24 @@ class PipePuzzleRunner:
             if span >= min_span
         ]
 
-    def _create_board(self, context, n):
-        """Runner tự chia search_rect thành lưới n×n."""
-        template = self.templates.get(_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG)
-        if template is None or template.search_rect is None:
+    def _create_board(self, context, grid_x: list[int], grid_y: list[int]):
+        """Khởi tạo danh sách ô theo tọa độ biên lưới đã nhận diện."""
+        rows = len(grid_y) - 1
+        cols = len(grid_x) - 1
+        if rows <= 0 or cols <= 0:
             context["log"](
                 f"[{context['account'].display_name}] [Nối đường ống nước] "
-                "Không tải được template đường ống thẳng hoặc search_rect."
+                f"Biên lưới không hợp lệ: {rows}x{cols}."
             )
             return []
 
-        top, left, right, bottom = map(int, template.search_rect)
-        if right <= left or bottom <= top:
-            context["log"](
-                f"[{context['account'].display_name}] [Nối đường ống nước] "
-                f"search_rect không hợp lệ: {template.search_rect}."
-            )
-            return []
-
-        cell_width = (right - left) / n
-        cell_height = (bottom - top) / n
         cells = []
-        for row in range(n):
-            for col in range(n):
-                cell_left = round(left + col * cell_width)
-                cell_right = round(left + (col + 1) * cell_width)
-                cell_top = round(top + row * cell_height)
-                cell_bottom = round(top + (row + 1) * cell_height)
+        for row in range(rows):
+            for col in range(cols):
+                cell_left = grid_x[col]
+                cell_right = grid_x[col + 1]
+                cell_top = grid_y[row]
+                cell_bottom = grid_y[row + 1]
                 cell = {
                     "row": row,
                     "col": col,
@@ -138,7 +187,7 @@ class PipePuzzleRunner:
                 )
         context["log"](
             f"[{context['account'].display_name}] [Nối đường ống nước] "
-            f"Đã khởi tạo {len(cells)} ô ({n}x{n})."
+            f"Đã khởi tạo {len(cells)} ô ({rows}x{cols})."
         )
         return cells
 
@@ -208,12 +257,24 @@ class PipePuzzleRunner:
                 if screen is None:
                     continue
 
-                # Bàn cờ Pipe Puzzle có kích thước cố định 4x4.
-                n = 4
-                context["board_size"] = n
+                detected_grid = self._detect_grid(screen)
+                if detected_grid is None:
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        "Chưa nhận diện được biên lưới bàn cờ; thử lại."
+                    )
+                    continue
+
+                grid_x, grid_y = detected_grid
+                rows = len(grid_y) - 1
+                cols = len(grid_x) - 1
+                context["grid_x"] = grid_x
+                context["grid_y"] = grid_y
+                context["board_rows"] = rows
+                context["board_cols"] = cols
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Kích thước bàn cờ: {n}x{n}."
+                    f"Kích thước bàn cờ: {rows}x{cols} (grid_x={grid_x}, grid_y={grid_y})."
                 )
                 context["state"] = "solving"
                 continue
@@ -223,12 +284,15 @@ class PipePuzzleRunner:
                 if screen is None:
                     continue
 
-                n = context["board_size"]
-                cells = self._create_board(context, n)
-                if len(cells) != n * n:
+                rows = context["board_rows"]
+                cols = context["board_cols"]
+                cells = self._create_board(
+                    context, context["grid_x"], context["grid_y"]
+                )
+                if len(cells) != rows * cols:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Không thể khởi tạo lưới {n}x{n}."
+                        f"Không thể khởi tạo lưới {rows}x{cols}."
                     )
                     return False
 
@@ -247,15 +311,15 @@ class PipePuzzleRunner:
                         )
 
                 board = [
-                    [cells[row * n + col]["connections"] for col in range(n)]
-                    for row in range(n)
+                    [cells[row * cols + col]["connections"] for col in range(cols)]
+                    for row in range(rows)
                 ]
                 matrix_log = "\n".join(
-                    f"  {row + 1}: {board[row]}" for row in range(n)
+                    f"  {row + 1}: {board[row]}" for row in range(rows)
                 )
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] Ma trận bàn cờ "
-                    f"({n}x{n}):\n{matrix_log}"
+                    f"({rows}x{cols}):\n{matrix_log}"
                 )
 
                 connection_symbols = {
@@ -279,7 +343,7 @@ class PipePuzzleRunner:
                 decoded_log = "\n".join(
                     f"  {row + 1}: "
                     + "  ".join(connection_symbols[value] for value in board[row])
-                    for row in range(n)
+                    for row in range(rows)
                 )
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
@@ -308,8 +372,7 @@ class PipePuzzleRunner:
                     f"Thuật toán trả về {len(clicks)} lượt click; chuyển sang playing."
                 )
                 context["state"] = "playing"
-                return False
-                #continue; wait for logic complete 
+                continue
 
             if state == "playing":
                 if observation.get("ai_ke_tiep") is not None:
@@ -330,15 +393,19 @@ class PipePuzzleRunner:
                     context["state"] = "reward"
                     continue
 
-                row, col, turns = clicks[click_index]
-                point = cells[row * context["board_size"] + col]["center"]
-                log(
-                    f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Click ô ({row + 1};{col + 1}) tại {point}."
-                )
-                tap(device, point, account=account, log=log)
+                while click_index < len(clicks):
+                    if not context["worker"]._wait_if_paused():
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            "Đã dừng theo yêu cầu."
+                        )
+                        return False
 
-                if turns:
+                    row, col, turns = clicks[click_index]
+                    if not turns:
+                        click_index += 1
+                        continue
+
                     rotation_key = (
                         "xoay_cung_chieu_kim_dong_ho"
                         if turns > 0
@@ -351,6 +418,15 @@ class PipePuzzleRunner:
                             f"Không nhận diện được nút {rotation_key}."
                         )
                         return False
+
+                    point = cells[row * context["board_cols"] + col]["center"]
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Click ô ({row + 1};{col + 1}) tại {point}."
+                    )
+                    tap(device, point, account=account, log=log)
+                    time.sleep(_ACTION_DELAY_SECONDS)
+
                     for _ in range(abs(turns)):
                         x, y = click_match(device, rotation)
                         log(
@@ -359,7 +435,10 @@ class PipePuzzleRunner:
                             f"{'thuận' if turns > 0 else 'ngược'} chiều "
                             f"tại ({x}, {y})."
                         )
-                click_index += 1
+                        time.sleep(_ACTION_DELAY_SECONDS)
+                    click_index += 1
+
+                context["state"] = "reward"
                 continue
 
             if state == "reward":
