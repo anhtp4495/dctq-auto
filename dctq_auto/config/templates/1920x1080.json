@@ -984,7 +984,7 @@
         },
         "bang_4x4": {
           "rect": { "top": 325, "left": 113, "right": 162, "bottom": 421 },
-          "search_rect": { "top": 174, "left": 1415, "right": 1584, "bottom": 354 },
+          "search_rect": { "top": 172, "left": 1328, "right": 1520, "bottom": 356},
           "description": "",
           "threshold": 0.85,
           "grayscale": false,
