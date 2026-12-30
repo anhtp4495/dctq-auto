@@ -114,14 +114,23 @@ class PipePuzzleRunner:
                     return False
 
                 for row, col, turns in route:
-                    if not (0 <= row < len(cells) and 0 <= col < len(cells[row])):
+                    if cells and isinstance(cells[0], dict):
+                        cell_index = row * 10 + col
+                        cell = cells[cell_index] if 0 <= cell_index < len(cells) else None
+                    else:
+                        cell = (
+                            cells[row][col]
+                            if 0 <= row < len(cells) and 0 <= col < len(cells[row])
+                            else None
+                        )
+                    if cell is None:
                         log(
                             f"[{account.display_name}] [Nối đường ống nước] "
                             f"Tọa độ ô ({row};{col}) nằm ngoài lưới."
                         )
                         return False
 
-                    point = cells[row][col]["center"]
+                    point = cell["center"]
                     tap(device, point, account=account, log=log)
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
