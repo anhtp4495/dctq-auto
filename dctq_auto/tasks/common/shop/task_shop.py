@@ -25,7 +25,7 @@ def pre_shop(steps, log) -> bool:
 
 def run(
     worker, account, steps, device, ocr_client, log, screenshot=None,
-    screen_lifecycle=None, screen_lifecycle_screen=None,
+    screen_lifecycle=None,
 ) -> list[str]:
     """Mở shop, chạy đúng các shop con được chọn, sau đó đóng giao diện."""
     selected_tasks = _get_selected_shop_tasks(steps, log)
@@ -47,8 +47,7 @@ def run(
                     steps = task.run(
                         worker, account, steps, device, ocr_client, log,
                         screenshot=None,
-                        screen_lifecycle=screen_lifecycle,
-                        screen_lifecycle_screen=screen_lifecycle_screen,
+            screen_lifecycle=screen_lifecycle,
                     )
                 else:
                     steps = task.run(
