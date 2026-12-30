@@ -82,54 +82,6 @@ class PipePuzzlePoller(BasePoller):
         )
         return result
 
-    def _create_board(self, context, n):
-        """Chia search_rect thành lưới n×n, trả về danh sách ô theo hàng."""
-        template = self.templates.get(_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG)
-        if template is None or template.search_rect is None:
-            context["log"](
-                f"[{context['account'].display_name}] [Nối đường ống nước] "
-                "Không tải được template đường ống thẳng hoặc search_rect."
-            )
-            return []
-
-        top, left, right, bottom = map(int, template.search_rect)
-        if right <= left or bottom <= top:
-            context["log"](
-                f"[{context['account'].display_name}] [Nối đường ống nước] "
-                f"search_rect không hợp lệ: {template.search_rect}."
-            )
-            return []
-
-        cell_width = (right - left) / n
-        cell_height = (bottom - top) / n
-        cells = []
-        for row in range(n):
-            for col in range(n):
-                cell_left = round(left + col * cell_width)
-                cell_right = round(left + (col + 1) * cell_width)
-                cell_top = round(top + row * cell_height)
-                cell_bottom = round(top + (row + 1) * cell_height)
-                cell = {
-                    "row": row,
-                    "col": col,
-                    "rect": (cell_top, cell_left, cell_right, cell_bottom),
-                    "center": (
-                        round((cell_left + cell_right) / 2),
-                        round((cell_top + cell_bottom) / 2),
-                    ),
-                }
-                cells.append(cell)
-                context["log"](
-                    f"[{context['account'].display_name}] [Nối đường ống nước] "
-                    f"Ô ({row + 1};{col + 1}): rect={cell['rect']}, "
-                    f"center={cell['center']}."
-                )
-        context["log"](
-            f"[{context['account'].display_name}] [Nối đường ống nước] "
-            f"Đã khởi tạo {len(cells)} ô ({n}x{n})."
-        )
-        return cells
-
     def check(self, context) -> dict | None:
         state = context["state"]
         if state not in self.states:
@@ -156,12 +108,8 @@ class PipePuzzlePoller(BasePoller):
                 for key, template_name in self.ENTRY_TEMPLATES.items()
             }
 
-        if state == "classifying":
-            # Tạm thời bàn cờ luôn là 10×10; thuật toán nhận diện n sẽ bổ sung sau.
-            return {"n": 10}
-
-        if state == "solving":
-            return {"cells": self._create_board(context, context.get("board_size", 10))}
+        if state in ("classifying", "solving"):
+            return {"screen": screen}
 
         if state == "playing":
             return {

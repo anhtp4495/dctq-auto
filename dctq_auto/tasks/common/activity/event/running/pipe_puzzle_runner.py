@@ -2,8 +2,10 @@
 
 import time
 
+from dctq_auto.config.constants import _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG
 from dctq_auto.mini_game.algorithms.pipe_puzzle import solve
 from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
+from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 180
@@ -14,6 +16,57 @@ class PipePuzzleRunner:
 
     def __init__(self, poller):
         self.poller = poller
+        self.templates = get_templates(
+            (_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,)
+        )
+
+    def _create_board(self, context, n):
+        """Runner tự chia search_rect thành lưới n×n."""
+        template = self.templates.get(_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG)
+        if template is None or template.search_rect is None:
+            context["log"](
+                f"[{context['account'].display_name}] [Nối đường ống nước] "
+                "Không tải được template đường ống thẳng hoặc search_rect."
+            )
+            return []
+
+        top, left, right, bottom = map(int, template.search_rect)
+        if right <= left or bottom <= top:
+            context["log"](
+                f"[{context['account'].display_name}] [Nối đường ống nước] "
+                f"search_rect không hợp lệ: {template.search_rect}."
+            )
+            return []
+
+        cell_width = (right - left) / n
+        cell_height = (bottom - top) / n
+        cells = []
+        for row in range(n):
+            for col in range(n):
+                cell_left = round(left + col * cell_width)
+                cell_right = round(left + (col + 1) * cell_width)
+                cell_top = round(top + row * cell_height)
+                cell_bottom = round(top + (row + 1) * cell_height)
+                cell = {
+                    "row": row,
+                    "col": col,
+                    "rect": (cell_top, cell_left, cell_right, cell_bottom),
+                    "center": (
+                        round((cell_left + cell_right) / 2),
+                        round((cell_top + cell_bottom) / 2),
+                    ),
+                }
+                cells.append(cell)
+                context["log"](
+                    f"[{context['account'].display_name}] [Nối đường ống nước] "
+                    f"Ô ({row + 1};{col + 1}): rect={cell['rect']}, "
+                    f"center={cell['center']}."
+                )
+        context["log"](
+            f"[{context['account'].display_name}] [Nối đường ống nước] "
+            f"Đã khởi tạo {len(cells)} ô ({n}x{n})."
+        )
+        return cells
 
     def run(self, context) -> bool:
         account = context["account"]
@@ -77,9 +130,12 @@ class PipePuzzleRunner:
                 continue
 
             if state == "classifying":
-                n = observation.get("n")
-                if not isinstance(n, int) or n <= 0:
+                screen = observation.get("screen")
+                if screen is None:
                     continue
+
+                # Tạm thời cố định 10x10; thuật toán nhận diện n sẽ bổ sung tại Runner.
+                n = 10
                 context["board_size"] = n
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
@@ -89,12 +145,16 @@ class PipePuzzleRunner:
                 continue
 
             if state == "solving":
-                cells = observation.get("cells", [])
-                n = context.get("board_size")
+                screen = observation.get("screen")
+                if screen is None:
+                    continue
+
+                n = context["board_size"]
+                cells = self._create_board(context, n)
                 if len(cells) != n * n:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Lưới không hợp lệ: nhận {len(cells)} ô, cần {n * n} ô."
+                        f"Không thể khởi tạo lưới {n}x{n}."
                     )
                     return False
 
