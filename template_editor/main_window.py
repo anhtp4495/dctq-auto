@@ -583,9 +583,12 @@ class TemplateImportDialog(QDialog):
             and self.anchor["x"] >= 0
             and self.anchor["y"] >= 0
         ):
-            preview_rect = self._offset_rect(
-                self.source_rect, self.anchor["x"], self.anchor["y"]
-            )
+            preview_rect = {
+                "top": self.anchor["y"],
+                "left": self.anchor["x"],
+                "right": self.anchor["x"] + self.source_rect["right"] - self.source_rect["left"],
+                "bottom": self.anchor["y"] + self.source_rect["bottom"] - self.source_rect["top"],
+            }
             self.target_preview.set_replacement_preview(
                 self.source_path, self.source_rect, preview_rect
             )
@@ -604,12 +607,16 @@ class TemplateImportDialog(QDialog):
             return False
 
     @staticmethod
-    def _offset_rect(rect, x, y):
+    def _anchor_rect(rect, source_rect, anchor):
+        # Map the source crop's top-left corner onto the selected destination
+        # anchor, then apply that same translation to any related rectangle.
+        offset_x = int(anchor["x"]) - int(source_rect["left"])
+        offset_y = int(anchor["y"]) - int(source_rect["top"])
         return {
-            "top": int(rect["top"]) + y,
-            "left": int(rect["left"]) + x,
-            "right": int(rect["right"]) + x,
-            "bottom": int(rect["bottom"]) + y,
+            "top": int(rect["top"]) + offset_y,
+            "left": int(rect["left"]) + offset_x,
+            "right": int(rect["right"]) + offset_x,
+            "bottom": int(rect["bottom"]) + offset_y,
         }
 
     def _start_rect_selection(self, name):
@@ -661,14 +668,17 @@ class TemplateImportDialog(QDialog):
         # crop. Keep crop coordinates for reading source pixels, and calculate
         # the destination crop separately from RECT (which describes the template).
         self.source_crop_rect = dict(self.source_rect)
-        self.destination_crop_rect = self._offset_rect(
-            self.source_rect, self.anchor["x"], self.anchor["y"]
+        self.destination_crop_rect = {
+            "top": self.anchor["y"],
+            "left": self.anchor["x"],
+            "right": self.anchor["x"] + self.source_crop_rect["right"] - self.source_crop_rect["left"],
+            "bottom": self.anchor["y"] + self.source_crop_rect["bottom"] - self.source_crop_rect["top"],
+        }
+        self.target_rect = self._anchor_rect(
+            self.target_rect, self.source_crop_rect, self.anchor
         )
-        self.target_rect = self._offset_rect(
-            self.target_rect, self.anchor["x"], self.anchor["y"]
-        )
-        self.source_rect = self._offset_rect(
-            self.source_rect, self.anchor["x"], self.anchor["y"]
+        self.source_rect = self._anchor_rect(
+            self.source_rect, self.source_crop_rect, self.anchor
         )
         self.accept()
 
