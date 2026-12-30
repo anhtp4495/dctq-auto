@@ -11,8 +11,6 @@ from dctq_auto.config.constants import (
     _STEP_TRUNG_THU_THUE,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
-from dctq_auto.tasks.common import close_knowned_dialog
-from dctq_auto.tasks.common.battle.battle_utils import screen_bgr
 from dctq_auto.tasks.common.activity.event.polling import create_poller
 from dctq_auto.tasks.common.activity.event.polling.lights_out_poller import (
     LightsOutPoller,
@@ -72,84 +70,69 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     if not selected_steps:
         return steps
 
-    try:
-        context = {
-            "worker": worker,
-            "account": account,
-            "steps": steps,
-            "device": device,
-            "ocr_client": ocr_client,
-            "log": log,
-            "screenshot": screenshot,
-            "giftcodes": list(getattr(worker, "_config", {}).get("giftcodes", [])),
+    context = {
+        "worker": worker,
+        "account": account,
+        "steps": steps,
+        "device": device,
+        "ocr_client": ocr_client,
+        "log": log,
+        "screenshot": screenshot,
+        "giftcodes": list(getattr(worker, "_config", {}).get("giftcodes", [])),
+    }
+    process_ids = getattr(worker, "_current_process_ids", None) or {}
+    serial = (
+        getattr(device, "_serial", None)
+        or getattr(worker, "_serial", None)
+        or "unknown-device"
+    )
+    poller_logger = logging.getLogger("dctq_auto.activity")
+
+    for step in selected_steps:
+        label = get_clone_step_registry().get_label(step)
+        step_context = {
+            **context,
+            "label": label,
+            "step_id": step,
+            "process_id": process_ids.get(step),
         }
-        process_ids = getattr(worker, "_current_process_ids", None) or {}
-        serial = (
-            getattr(device, "_serial", None)
-            or getattr(worker, "_serial", None)
-            or "unknown-device"
+        poller_type, runner_type, poller_factory = _RUNNER_BY_STEP[step]
+        pollers = poller_factory(step, step_context)
+        poller = next(
+            (
+                candidate for candidate in pollers
+                if isinstance(candidate, poller_type)
+            ),
+            None,
         )
-        poller_logger = logging.getLogger("dctq_auto.activity")
-
-        for step in selected_steps:
-            label = get_clone_step_registry().get_label(step)
-            step_context = {
-                **context,
-                "label": label,
-                "step_id": step,
-                "process_id": process_ids.get(step),
-            }
-            poller_type, runner_type, poller_factory = _RUNNER_BY_STEP[step]
-            pollers = poller_factory(step, step_context)
-            poller = next(
-                (
-                    candidate for candidate in pollers
-                    if isinstance(candidate, poller_type)
-                ),
-                None,
+        if poller is None:
+            log(
+                f"[{account.display_name}] Không tạo được poller cho step {step}; "
+                "giữ nguyên step."
             )
-            if poller is None:
-                log(
-                    f"[{account.display_name}] Không tạo được poller cho step {step}; "
-                    "giữ nguyên step."
-                )
-                poller_logger.log_format(
-                    logging.ERROR, serial, account.display_name, label,
-                    "Kết thúc: failed - không tạo được poller",
-                )
-                continue
+            poller_logger.log_format(
+                logging.ERROR, serial, account.display_name, label,
+                "Kết thúc: failed - không tạo được poller",
+            )
+            continue
 
-            succeeded = False
-            try:
-                poller.start(step_context)
-                succeeded = runner_type(poller).run(step_context)
-            except Exception as exc:
-                poller_logger.log_format(
-                    logging.ERROR, serial, account.display_name, label,
-                    f"Kết thúc: failed - {exc}",
-                )
-            else:
-                poller_logger.log_format(
-                    logging.INFO if succeeded else logging.ERROR,
-                    serial, account.display_name, label,
-                    f"Kết thúc: {'success' if succeeded else 'failed'}",
-                )
-
-            if succeeded and step in steps:
-                steps.remove(step)
-    finally:
+        succeeded = False
         try:
-            closed = close_knowned_dialog.close_knowned_dialog(
-                worker,
-                account,
-                device,
-                ocr_client,
-                log,
-                screen_bgr(device),
-            )
-            if not closed:
-                log(f"[{account.display_name}] Cảnh báo: chưa xác nhận đóng được màn hình [Hoạt động].")
+            poller.start(step_context)
+            succeeded = runner_type(poller).run(step_context)
         except Exception as exc:
-            log(f"[{account.display_name}] Lỗi khi đóng màn hình [Hoạt động]: {exc}")
+            poller_logger.log_format(
+                logging.ERROR, serial, account.display_name, label,
+                f"Kết thúc: failed - {exc}",
+            )
+        else:
+            poller_logger.log_format(
+                logging.INFO if succeeded else logging.ERROR,
+                serial, account.display_name, label,
+                f"Kết thúc: {'success' if succeeded else 'failed'}",
+            )
+
+        if succeeded and step in steps:
+            steps.remove(step)
 
     return steps
