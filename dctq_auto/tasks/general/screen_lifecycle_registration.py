@@ -4,6 +4,8 @@ import logging
 
 from dctq_auto.logging_config import TRACE_LEVEL
 from dctq_auto.tasks.common.screen_lifecycle import ScreenLifecycleManager
+from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
+from dctq_auto.tasks.common.battle.battle_utils import screen_bgr
 
 
 def _close_shop():
@@ -20,12 +22,24 @@ def _close_guild():
     )
 
 
-def register_screen_lifecycle(common_tasks, steps):
+def _close_activity(worker, account, device, ocr_client, log):
+    """Đóng các dialog của Hoạt động cho đến khi xác nhận đã đóng."""
+    while not close_knowned_dialog(
+        worker, account, device, ocr_client, log, screen_bgr(device)
+    ):
+        pass
+
+
+def register_screen_lifecycle(common_tasks, steps, worker, account, device, ocr_client, log):
     """Tạo lifecycle và đăng ký screen theo các common task có step được chọn."""
     lifecycle = ScreenLifecycleManager()
     close_callbacks = {
         "shop": ("shop", _close_shop),
         "guild": ("guild", _close_guild),
+        "activity": (
+            "activity",
+            lambda: _close_activity(worker, account, device, ocr_client, log),
+        ),
     }
 
     selected_steps = set(steps)

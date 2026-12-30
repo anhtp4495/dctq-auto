@@ -426,10 +426,11 @@ def run_general_flow_account(
                 parent_id=getProcessIdOfAccount(self, account),
             )
         self._config["_clone_guild_screen_closed"] = False
-        self._screen_lifecycle_manager = register_screen_lifecycle(
-            common_tasks, steps
-        )
         _ocr_client = AdbClient(serial=self._serial)
+        self._screen_lifecycle_manager = register_screen_lifecycle(
+            common_tasks, steps, self, account, device, _ocr_client,
+            self.log_message.emit,
+        )
 
     if not steps:
         self.log_message.emit(
