@@ -602,10 +602,6 @@ def run_general_flow_account(
                 self.log_message.emit(
                     f"[{account.display_name}] Task {task_label} gặp lỗi: {exc}; tiếp tục task kế tiếp."
                 )
-            finally:
-                if lifecycle:
-                    for lifecycle_screen in lifecycle_screens:
-                        lifecycle.request_close(lifecycle_screen)
 
         return run_general_flow_account(
             self,

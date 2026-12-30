@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
 
-TRACE = 5
-logging.addLevelName(TRACE, "TRACE")
+from dctq_auto.logging_config import TRACE_LEVEL
+
 _logger = logging.getLogger("dctq_auto.lifecycle")
 
 
@@ -15,7 +15,7 @@ class _ScreenState:
     steps: set[str]
     close: Callable[[], object]
     active_steps: set[str] = field(default_factory=set)
-    completed_steps: set[str] = field(default_factory=set)
+    released_steps: set[str] = field(default_factory=set)
     close_requested: bool = False
     close_started: bool = False
     close_finished: bool = False
@@ -67,14 +67,14 @@ class ScreenLifecycleManager:
     def acquire(self, step: str) -> None:
         """Đánh dấu step bắt đầu sử dụng screen."""
         screen, state = self._get_state_by_step(step)
-        if state.close_started or state.close_finished:
-            raise RuntimeError(f"Screen '{screen}' đã bắt đầu đóng.")
+        if state.close_requested or state.close_started or state.close_finished:
+            raise RuntimeError(f"Screen '{screen}' đã yêu cầu hoặc bắt đầu đóng.")
         if step in state.active_steps:
             self._log(f"ACQUIRE bỏ qua: screen='{screen}' step='{step}' đã active.")
             return
-        if step in state.completed_steps:
-            state.completed_steps.remove(step)
-            self._log(f"ACQUIRE chạy lại step đã hoàn thành: screen='{screen}' step='{step}'.")
+        if step in state.released_steps:
+            state.released_steps.remove(step)
+            self._log(f"ACQUIRE chạy lại step đã giải phóng: screen='{screen}' step='{step}'.")
         state.active_steps.add(step)
         self._log(
             f"ACQUIRE screen='{screen}' step='{step}' "
@@ -88,7 +88,7 @@ class ScreenLifecycleManager:
             self._log(f"RELEASE bỏ qua: screen='{screen}' step='{step}' không active.")
             return
         state.active_steps.remove(step)
-        state.completed_steps.add(step)
+        state.released_steps.add(step)
         self._log(
             f"RELEASE screen='{screen}' step='{step}' "
             f"active={self._format_steps(state.active_steps)}."
@@ -124,7 +124,7 @@ class ScreenLifecycleManager:
         return {
             "steps": set(state.steps),
             "active_steps": set(state.active_steps),
-            "completed_steps": set(state.completed_steps),
+            "released_steps": set(state.released_steps),
             "close_requested": state.close_requested,
             "close_started": state.close_started,
             "close_finished": state.close_finished,
@@ -150,6 +150,7 @@ class ScreenLifecycleManager:
             state.close()
         except Exception:
             state.close_started = False
+            state.close_requested = False
             self._logger.exception(
                 "CLOSE_ERROR screen='%s' callback='%s'.",
                 screen,
@@ -188,4 +189,4 @@ class ScreenLifecycleManager:
         return getattr(callback, "__name__", callback.__class__.__name__)
 
     def _log(self, message: str) -> None:
-        self._logger.log(TRACE, message)
+        self._logger.log(TRACE_LEVEL, message)

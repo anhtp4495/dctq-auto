@@ -2,23 +2,21 @@
 
 import logging
 
+from dctq_auto.logging_config import TRACE_LEVEL
 from dctq_auto.tasks.common.screen_lifecycle import ScreenLifecycleManager
-
-
-_TRACE = 5
 
 
 def _close_shop():
     """Placeholder: logic thoát SHOP sẽ được bổ sung sau."""
     logging.getLogger("dctq_auto.lifecycle").log(
-        _TRACE, "CLOSE_CALLBACK screen='shop' function='_close_shop' (placeholder)."
+        TRACE_LEVEL, "CLOSE_CALLBACK screen='shop' function='_close_shop' (placeholder)."
     )
 
 
 def _close_guild():
     """Placeholder: logic thoát GUILD sẽ được bổ sung sau."""
     logging.getLogger("dctq_auto.lifecycle").log(
-        _TRACE, "CLOSE_CALLBACK screen='guild' function='_close_guild' (placeholder)."
+        TRACE_LEVEL, "CLOSE_CALLBACK screen='guild' function='_close_guild' (placeholder)."
     )
 
 

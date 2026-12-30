@@ -76,11 +76,14 @@ def run(
 
     for step in selected_steps:
         label = get_clone_step_registry().get_label(step)
-        context["label"] = label
-        context["step_id"] = step
-        context["process_id"] = process_ids.get(step)
+        step_context = {
+            **context,
+            "label": label,
+            "step_id": step,
+            "process_id": process_ids.get(step),
+        }
         poller_type, runner_type = _RUNNER_BY_STEP[step]
-        pollers = create_pollers(context)
+        pollers = create_pollers(step_context)
         poller = next(
             (candidate for candidate in pollers if isinstance(candidate, poller_type)),
             None,
@@ -101,8 +104,8 @@ def run(
 
         succeeded = False
         try:
-            poller.start(context)
-            succeeded = runner_type(poller).run(context)
+            poller.start(step_context)
+            succeeded = runner_type(poller).run(step_context)
         except Exception as exc:
             poller_logger.log_format(
                 logging.ERROR,
