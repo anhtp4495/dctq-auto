@@ -44,6 +44,7 @@ def solve(
     board: Sequence[Sequence[int]],
     start: tuple[int, int],
     end: tuple[int, int],
+    max_rotations: int = 30,
 ) -> list[tuple[int, int, int]] | None:
     """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
 
@@ -53,12 +54,21 @@ def solve(
             Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
         start: Tọa độ (row, col) của ô bắt đầu.
         end: Tọa độ (row, col) của ô kết thúc.
+        max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
+            (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
 
     Returns:
         Danh sách (row, col, clockwise_turns) theo thứ tự đường đi.
         Số lần xoay nằm trong [0, 3]. Trả về None nếu không có đường nối.
         Không thay đổi board; các ô ngoài đường đi không bị tác động.
     """
+    if (
+        not isinstance(max_rotations, int)
+        or isinstance(max_rotations, bool)
+        or max_rotations < 0
+    ):
+        raise ValueError("max_rotations phải là số nguyên không âm.")
+
     if not board or not board[0]:
         raise ValueError("Bàn cờ không được để trống.")
 
@@ -104,7 +114,7 @@ def solve(
             continue
 
         start_turns = _best_rotation(board[start_row][start_col], outgoing)
-        if start_turns is None:
+        if start_turns is None or start_turns > max_rotations:
             continue
 
         state = (nr, nc, neighbor_incoming)
@@ -125,7 +135,11 @@ def solve(
         row, col, incoming = state
         if (row, col) == end:
             end_turns = _best_rotation(board[row][col], incoming)
-            if end_turns is not None and cost + end_turns < best_cost:
+            if (
+                end_turns is not None
+                and cost + end_turns <= max_rotations
+                and cost + end_turns < best_cost
+            ):
                 best_cost = cost + end_turns
                 best_end_state = state
                 best_end_turns = end_turns
@@ -148,7 +162,10 @@ def solve(
 
             next_state = (nr, nc, neighbor_incoming)
             next_cost = cost + current_turns
-            if next_cost < distances.get(next_state, float("inf")):
+            if (
+                next_cost <= max_rotations
+                and next_cost < distances.get(next_state, float("inf"))
+            ):
                 distances[next_state] = next_cost
                 # Lưu hướng xoay của ô hiện tại, là ô cha của next_state.
                 previous[next_state] = (state, current_turns)
