@@ -38,6 +38,7 @@ class PipePuzzlePoller(BasePoller):
         "loi_vao": _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
         "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
         "da_hoan_thanh": _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
+        "duong_ong_thang": _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
     }
     REWARD_TEMPLATES = {
         "ai_ke_tiep": _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP,
@@ -54,6 +55,8 @@ class PipePuzzlePoller(BasePoller):
             *self.ENTRY_TEMPLATES.values(),
             *self.REWARD_TEMPLATES.values(),
             _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
+            "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_cung_chieu_kim_dong_ho",
+            "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_nguoc_chieu_kim_dong_ho",
         ))
 
     def start(self, context) -> None:
@@ -165,6 +168,16 @@ class PipePuzzlePoller(BasePoller):
                 ),
                 "tro_ve": self._match(
                     screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE, context
+                ),
+                "xoay_cung_chieu_kim_dong_ho": self._match(
+                    screen,
+                    "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_cung_chieu_kim_dong_ho",
+                    context,
+                ),
+                "xoay_nguoc_chieu_kim_dong_ho": self._match(
+                    screen,
+                    "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_nguoc_chieu_kim_dong_ho",
+                    context,
                 ),
             }
 
