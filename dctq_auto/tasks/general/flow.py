@@ -21,6 +21,7 @@ from dctq_auto.config.step_registry import get_clone_step_registry
 from dctq_auto.config.constants import (
     _CURRENT_ACCOUNT_DISPLAY_NAME,
     _STEP_CUA_HANG_THAN_BI,
+    _STEP_CUA_HANG_THAN_BINH,
     _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
     _STEP_CHIEN_TRANH_QUAN_DOAN_BO_SUNG_PHONG_THU,
     _STEP_CHIEN_TRANH_QUAN_DOAN_NHAN_THUONG,
@@ -436,7 +437,7 @@ def run_general_flow_account(
         screen_definitions = (
             ("shop", {
                 _STEP_CUA_HANG_THAN_BI,
-                _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
+                _STEP_CUA_HANG_THAN_BINH,
             }, close_shop),
             ("guild", {
                 _STEP_QUAN_DOAN_BAO_DANH,
@@ -444,6 +445,8 @@ def run_general_flow_account(
                 _STEP_QUAN_DOAN_CAU_VAN,
                 _STEP_QUAN_DOAN_DONG_GOP_KNB,
                 _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
+                _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+                _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
             }, close_guild),
         )
         for screen_name, screen_steps, close_callback in screen_definitions:
@@ -571,12 +574,13 @@ def run_general_flow_account(
             ]
             steps_before = list(steps)
             lifecycle = getattr(self, "_screen_lifecycle_manager", None)
-            lifecycle_screen = (
-                task_runner_key if task_runner_key in {"shop", "guild"} else None
-            )
-            if lifecycle and lifecycle_screen:
+            lifecycle_screens = set()
+            if lifecycle:
                 for step_id in selected_group_steps:
-                    lifecycle.acquire(lifecycle_screen, step_id)
+                    lifecycle_screen = lifecycle.get_screen(step_id)
+                    if lifecycle_screen:
+                        lifecycle.acquire(step_id)
+                        lifecycle_screens.add(lifecycle_screen)
             for step_id in selected_group_steps:
                 if step_id in {
                     _STEP_DIEM_DANH,
@@ -590,12 +594,10 @@ def run_general_flow_account(
                 )
 
             try:
-                task_kwargs = {}
-                if lifecycle and lifecycle_screen:
-                    task_kwargs = {
-                        "screen_lifecycle": lifecycle,
-                        "screen_lifecycle_screen": lifecycle_screen,
-                    }
+                task_kwargs = (
+                    {"screen_lifecycle": lifecycle}
+                    if lifecycle_screens else {}
+                )
                 remaining_steps = task_runner(
                     self, account, steps, device, _ocr_client,
                     self.log_message.emit, **task_kwargs,
@@ -630,8 +632,9 @@ def run_general_flow_account(
                     f"[{account.display_name}] Task {task_label} gặp lỗi: {exc}; tiếp tục task kế tiếp."
                 )
             finally:
-                if lifecycle and lifecycle_screen:
-                    lifecycle.request_close(lifecycle_screen)
+                if lifecycle:
+                    for lifecycle_screen in lifecycle_screens:
+                        lifecycle.request_close(lifecycle_screen)
 
         return run_general_flow_account(
             self,
