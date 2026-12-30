@@ -34,7 +34,7 @@ def run(
         "device": device,
         "ocr_client": ocr_client,
         "log": log,
-        "screen_lifecycle": screen_lifecycle
+        "screen_lifecycle": screen_lifecycle,
     }
     process_ids = getattr(worker, "_current_process_ids", None) or {}
     serial = (
