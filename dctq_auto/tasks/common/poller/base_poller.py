@@ -94,7 +94,8 @@ class BasePoller:
         lifecycle = context["screen_lifecycle"]
         lifecycle_screen = context["screen_lifecycle_screen"]
         step_id = context["step_id"]
-        lifecycle.release(lifecycle_screen, step_id)
+        if lifecycle and lifecycle_screen and step_id:
+            lifecycle.release(lifecycle_screen, step_id)
 
     def poll(self, context) -> dict | None:
         """Chờ một nhịp, kiểm tra trạng thái tạm dừng rồi lấy observation."""
