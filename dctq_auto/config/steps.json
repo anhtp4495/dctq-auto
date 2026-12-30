@@ -25,6 +25,11 @@
     "priority": 10030
   },
   {
+    "id": "ngay_le_noi_duong_ong_nuoc",
+    "display_name": "Nối đường ống nước",
+    "priority": 10031
+  },
+  {
     "id": "truong_thanh",
     "display_name": "Bảo vật, Tướng ấn, Giương cờ, Vệ tướng, Thần binh, Chiến hồn, Thần tượng",
     "priority": 10901
