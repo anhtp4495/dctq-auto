@@ -1,0 +1,46 @@
+"""Đăng ký vòng đời screen dựa trên các common task được chọn."""
+
+import logging
+
+from dctq_auto.tasks.common.screen_lifecycle import ScreenLifecycleManager
+
+
+_TRACE = 5
+
+
+def _close_shop():
+    """Placeholder: logic thoát SHOP sẽ được bổ sung sau."""
+    logging.getLogger("dctq_auto.lifecycle").log(
+        _TRACE, "CLOSE_CALLBACK screen='shop' function='_close_shop' (placeholder)."
+    )
+
+
+def _close_guild():
+    """Placeholder: logic thoát GUILD sẽ được bổ sung sau."""
+    logging.getLogger("dctq_auto.lifecycle").log(
+        _TRACE, "CLOSE_CALLBACK screen='guild' function='_close_guild' (placeholder)."
+    )
+
+
+def register_screen_lifecycle(common_tasks, steps):
+    """Tạo lifecycle và đăng ký screen theo các common task có step được chọn."""
+    lifecycle = ScreenLifecycleManager()
+    close_callbacks = {
+        "shop": ("shop", _close_shop),
+        "guild": ("guild", _close_guild),
+    }
+
+    selected_steps = set(steps)
+    for _, task_runner, task_steps in common_tasks:
+        screen_definition = close_callbacks.get(task_runner)
+        if screen_definition is None:
+            continue
+
+        screen_name, close_callback = screen_definition
+        selected_screen_steps = set(task_steps).intersection(selected_steps)
+        if selected_screen_steps:
+            lifecycle.register(
+                screen_name, selected_screen_steps, close_callback
+            )
+
+    return lifecycle
