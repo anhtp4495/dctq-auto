@@ -82,7 +82,7 @@ class ScreenLifecycleManager:
         )
 
     def release(self, step: str) -> None:
-        """Giải phóng step; nếu đã yêu cầu đóng và không còn step active thì đóng."""
+        """Giải phóng step; tự gọi callback đóng khi đủ điều kiện."""
         screen, state = self._get_state_by_step(step)
         if step not in state.active_steps:
             self._log(f"RELEASE bỏ qua: screen='{screen}' step='{step}' không active.")
@@ -91,7 +91,8 @@ class ScreenLifecycleManager:
         state.released_steps.add(step)
         self._log(
             f"RELEASE screen='{screen}' step='{step}' "
-            f"active={self._format_steps(state.active_steps)}."
+            f"active={self._format_steps(state.active_steps)} "
+            f"released={self._format_steps(state.released_steps)}."
         )
         self._try_close(screen, state)
 
@@ -110,10 +111,18 @@ class ScreenLifecycleManager:
 
     def can_close(self, screen: str) -> bool:
         state = self._get_state(screen)
-        result = state.close_requested and not state.active_steps and not state.close_started
+        all_steps_released = state.steps.issubset(state.released_steps)
+        result = (
+            (state.close_requested or all_steps_released)
+            and not state.active_steps
+            and not state.close_started
+            and not state.close_finished
+        )
         self._log(
             f"CAN_CLOSE screen='{screen}' result={result} "
             f"active={self._format_steps(state.active_steps)} "
+            f"released={self._format_steps(state.released_steps)} "
+            f"total={self._format_steps(state.steps)} "
             f"requested={state.close_requested}."
         )
         return result
@@ -131,10 +140,13 @@ class ScreenLifecycleManager:
         }
 
     def _try_close(self, screen: str, state: _ScreenState) -> bool:
-        if not state.close_requested or state.active_steps:
+        all_steps_released = state.steps.issubset(state.released_steps)
+        if (not state.close_requested and not all_steps_released) or state.active_steps:
             self._log(
                 f"CLOSE_WAIT screen='{screen}' "
                 f"active={self._format_steps(state.active_steps)} "
+                f"released={self._format_steps(state.released_steps)} "
+                f"total={self._format_steps(state.steps)} "
                 f"requested={state.close_requested}."
             )
             return False
