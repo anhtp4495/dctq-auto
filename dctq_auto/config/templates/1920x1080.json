@@ -889,6 +889,20 @@
           "threshold": 0.85,
           "match_method": "TM_CCOEFF_NORMED"
         },
+        "duong_ong_thang": {
+          "rect": { "top": 370, "left": 515, "right": 1334, "bottom": 407 },
+          "search_rect": { "top": 98, "left": 521, "right": 1403, "bottom": 210 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống thẳng",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
+        "duong_ong_ngang": {
+          "rect": { "top": 370, "left": 515, "right": 1334, "bottom": 407 },
+          "search_rect": { "top": 98, "left": 521, "right": 1403, "bottom": 210 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống ngang",
+          "threshold": 0.85,
+          "match_method": "TM_CCOEFF_NORMED"
+        },
         "ai_ke_tiep": {
           "rect": { "top": 540, "left": 525, "right": 864, "bottom": 648 },
           "search_rect": { "top": 723, "left": 505, "right": 1426, "bottom": 895 },
