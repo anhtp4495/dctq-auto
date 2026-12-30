@@ -2,9 +2,12 @@
 
 import time
 
-from dctq_auto.config.constants import _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG
-from dctq_auto.mini_game.algorithms.pipe_puzzle import solve
-from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
+from dctq_auto.config.constants import (
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
+)
+from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST, solve
+from dctq_auto.tasks.common.battle.battle_utils import click_match, match_all, tap
 from dctq_auto.vision.template_store import get_templates
 
 
@@ -17,7 +20,10 @@ class PipePuzzleRunner:
     def __init__(self, poller):
         self.poller = poller
         self.templates = get_templates(
-            (_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,)
+            (
+                _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
+                _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG,
+            )
         )
 
     def _create_board(self, context, n):
@@ -50,16 +56,22 @@ class PipePuzzleRunner:
                 cell = {
                     "row": row,
                     "col": col,
-                    "rect": (cell_top, cell_left, cell_right, cell_bottom),
+                    "top": cell_top,
+                    "left": cell_left,
+                    "right": cell_right,
+                    "bottom": cell_bottom,
                     "center": (
                         round((cell_left + cell_right) / 2),
                         round((cell_top + cell_bottom) / 2),
                     ),
+                    "connections": 0,
                 }
                 cells.append(cell)
                 context["log"](
                     f"[{context['account'].display_name}] [Nối đường ống nước] "
-                    f"Ô ({row + 1};{col + 1}): rect={cell['rect']}, "
+                    f"Ô ({row + 1};{col + 1}): "
+                    f"top={cell['top']}, left={cell['left']}, "
+                    f"right={cell['right']}, bottom={cell['bottom']}, "
                     f"center={cell['center']}."
                 )
         context["log"](
@@ -158,14 +170,89 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                board = observation.get("board")
-                start = observation.get("start")
-                end = observation.get("end")
-                if board is None or start is None or end is None:
+                board_top = cells[0]["top"]
+                board_left = cells[0]["left"]
+                board_right = cells[-1]["right"]
+                board_bottom = cells[-1]["bottom"]
+                straight_template = self.templates.get(
+                    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG
+                )
+                horizontal_template = self.templates.get(
+                    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG
+                )
+                if straight_template is None or horizontal_template is None:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        "Chưa có dữ liệu loại ống, ô bắt đầu và ô kết thúc "
-                        "để chạy thuật toán tìm đường."
+                        "Không tải được template ống thẳng hoặc ống ngang."
+                    )
+                    return False
+
+                for template, direction_name, direction_bit in (
+                    (straight_template, "ống thẳng", None),
+                    (horizontal_template, "ống ngang", None),
+                ):
+                    matches = match_all(
+                        screen,
+                        template,
+                        account=account,
+                        log=log,
+                        max_matches=n * n,
+                    )
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"match_all {direction_name}: {len(matches)} kết quả."
+                    )
+                    for matched in matches:
+                        match_x = round((matched.left + matched.right) / 2)
+                        match_y = round((matched.top + matched.bottom) / 2)
+                        if not (
+                            board_left <= match_x < board_right
+                            and board_top <= match_y < board_bottom
+                        ):
+                            log(
+                                f"[{account.display_name}] [Nối đường ống nước] "
+                                f"Bỏ match {direction_name} ngoài bàn cờ: "
+                                f"center=({match_x}, {match_y}), "
+                                f"score={matched.score:.3f}."
+                            )
+                            continue
+
+                        col = min(n - 1, int((match_x - board_left) / ((board_right - board_left) / n)))
+                        row = min(n - 1, int((match_y - board_top) / ((board_bottom - board_top) / n)))
+                        cell = cells[row * n + col]
+                        if direction_name == "ống thẳng":
+                            direction = NORTH if match_y < cell["center"][1] else SOUTH
+                            direction_label = "North" if direction == NORTH else "South"
+                        else:
+                            direction = WEST if match_x < cell["center"][0] else EAST
+                            direction_label = "West" if direction == WEST else "East"
+
+                        cell["connections"] |= direction
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            f"Match {direction_name} center=({match_x}, {match_y}), "
+                            f"score={matched.score:.3f} -> ô ({row + 1};{col + 1}), "
+                            f"hướng {direction_label}, "
+                            f"connections={cell['connections']}."
+                        )
+
+                board = [
+                    [cells[row * n + col]["connections"] for col in range(n)]
+                    for row in range(n)
+                ]
+                for row in range(n):
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        f"Board hàng {row + 1}: {board[row]}."
+                    )
+
+                start = observation.get("start")
+                end = observation.get("end")
+                if start is None or end is None:
+                    log(
+                        f"[{account.display_name}] [Nối đường ống nước] "
+                        "Đã nhận diện hướng ống nhưng chưa có tọa độ ô bắt đầu "
+                        "và ô kết thúc."
                     )
                     return False
 
