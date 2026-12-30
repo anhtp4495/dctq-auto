@@ -249,6 +249,34 @@ class PipePuzzleRunner:
                     f"({n}x{n}):\n{matrix_log}"
                 )
 
+                connection_symbols = {
+                    0: "",
+                    1: "↑",
+                    2: "→",
+                    3: "└",
+                    4: "↓",
+                    5: "│",
+                    6: "┌",
+                    7: "├",
+                    8: "←",
+                    9: "┘",
+                    10: "─",
+                    11: "┴",
+                    12: "┐",
+                    13: "┤",
+                    14: "┬",
+                    15: "┼",
+                }
+                decoded_log = "\\n".join(
+                    f"  {row + 1}: "
+                    + "  ".join(connection_symbols[value] for value in board[row])
+                    for row in range(n)
+                )
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] "
+                    f"Giải mã kết nối (Bắc/Đông/Nam/Tây):\\n{decoded_log}"
+                )
+
                 try:
                     clicks = solve(board, max_rotations=30) or []
                 except (TypeError, ValueError) as exc:
