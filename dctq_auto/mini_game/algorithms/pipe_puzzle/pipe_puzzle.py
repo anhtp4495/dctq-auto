@@ -23,9 +23,6 @@ _DIRECTIONS = (
     (0, -1, WEST, EAST),
 )
 _VALID_MASK = NORTH | EAST | SOUTH | WEST
-_BOARD_SIZE = 4
-_START = (_BOARD_SIZE - 1, 0)
-_END = (0, _BOARD_SIZE - 1)
 
 
 def _rotate(mask: int, turns: int) -> int:
@@ -58,12 +55,12 @@ def solve(
         board: Ma trận chữ nhật chứa bitmask hướng nối của từng ô.
             NORTH=1, EAST=2, SOUTH=4, WEST=8.
             Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
-        Bàn cờ 4x4; thuật toán cố định điểm vào tại (3, 0) từ WEST
-        và điểm ra tại (0, 3) theo EAST.
+        board: Ma trận vuông n×n. Điểm vào là ô (n-1, 0) từ WEST;
+            điểm ra là ô (0, n-1) theo EAST.
         max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
-        Điều kiện đầu vào: ô (3, 0) phải có WEST và không có SOUTH.
-        Điều kiện đầu ra: ô (0, 3) phải có EAST và không có NORTH.
+        Điều kiện đầu vào: ô (n-1, 0) phải có WEST và không có SOUTH.
+        Điều kiện đầu ra: ô (0, n-1) phải có EAST và không có NORTH.
 
     Returns:
         Danh sách (row, col, turns) theo thứ tự đường đi.
@@ -82,10 +79,10 @@ def solve(
         raise ValueError("Bàn cờ không được để trống.")
 
     rows, cols = len(board), len(board[0])
-    if (rows, cols) != (_BOARD_SIZE, _BOARD_SIZE):
-        raise ValueError(f"Bàn cờ Pipe Puzzle phải có kích thước {_BOARD_SIZE}x{_BOARD_SIZE}.")
+    if rows != cols:
+        raise ValueError("Bàn cờ Pipe Puzzle phải là ma trận vuông n×n.")
     if any(len(row) != cols for row in board):
-        raise ValueError("Bàn cờ phải là ma trận chữ nhật.")
+        raise ValueError("Bàn cờ phải là ma trận vuông n×n.")
     if any(
         not isinstance(mask, int)
         or isinstance(mask, bool)
@@ -95,8 +92,8 @@ def solve(
     ):
         raise ValueError("Mỗi ô phải là bitmask nguyên từ 0 đến 15.")
 
-    start = _START
-    end = _END
+    start = (rows - 1, 0)
+    end = (0, cols - 1)
 
     # State: (row, col, hướng nối vào ô hiện tại).
     # Cost chỉ tính các ô đã hoàn tất; hướng xoay của ô hiện tại
