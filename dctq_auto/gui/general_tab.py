@@ -659,6 +659,9 @@ class GeneralTab(QWidget):
             _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: (
                 self.clone_ngay_le_tranh_doat_luong_lang.isChecked()
             ),
+            _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC: (
+                self.clone_ngay_le_noi_duong_ong_nuoc.isChecked()
+            ),
             _STEP_TRUONG_THANH: self.clone_maturity.isChecked(),
             _STEP_NHAN_THUONG_NHIEM_VU_HANG_NGAY: self.clone_reward_daily_missions.isChecked(),
             _STEP_QUAN_DOAN_BAO_DANH: self.clone_guild_check_in.isChecked(),
