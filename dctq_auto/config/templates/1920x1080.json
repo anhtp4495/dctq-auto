@@ -904,7 +904,7 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "duong_ong_thang": {
-          "rect": { "top": 340, "left": 611, "right": 612, "bottom": 350 },
+          "rect": { "top": 337, "left": 612, "right": 613, "bottom": 360 },
           "search_rect": { "top": 174, "left": 597, "right": 1332, "bottom": 914 },
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống thẳng",
           "threshold": 0.85,
@@ -912,7 +912,7 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "duong_ong_ngang": {
-          "rect": { "top": 418, "left": 520, "right": 545, "bottom": 419 },
+          "rect": { "top": 418, "left": 520, "right": 550, "bottom": 419 },
           "search_rect": { "top": 174, "left": 597, "right": 1332, "bottom": 914 },
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Đường ống ngang",
           "threshold": 0.85,
