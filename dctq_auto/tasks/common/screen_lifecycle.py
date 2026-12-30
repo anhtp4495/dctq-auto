@@ -6,6 +6,7 @@ from typing import Callable, Iterable
 
 
 TRACE = 5
+logging.addLevelName(TRACE, "TRACE")
 _logger = logging.getLogger("dctq_auto.lifecycle")
 
 
