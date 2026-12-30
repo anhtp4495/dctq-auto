@@ -46,7 +46,7 @@ _RUNNER_BY_STEP = {
 
 def run(
     worker, account, steps, device, ocr_client, log, screenshot=None,
-    screen_lifecycle=None, screen_lifecycle_screen=None,
+    screen_lifecycle=None,
 ) -> list[str]:
     """Chạy runner cho từng step Quân đoàn được chọn.
 
@@ -64,8 +64,7 @@ def run(
         "ocr_client": ocr_client,
         "log": log,
         "screenshot": screenshot,
-        "screen_lifecycle": screen_lifecycle,
-        "screen_lifecycle_screen": screen_lifecycle_screen,
+        "screen_lifecycle": screen_lifecycle
     }
     process_ids = getattr(worker, "_current_process_ids", None) or {}
     serial = (
