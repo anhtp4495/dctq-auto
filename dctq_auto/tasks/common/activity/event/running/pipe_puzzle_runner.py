@@ -36,42 +36,8 @@ class PipePuzzleRunner:
                 )
                 return False
 
-            # Thực hiện thao tác trong playing; chỉ poll sau khi đã click xong lượt.
-            if context["state"] == "playing":
-                if click_index >= len(clicks):
-                    context["state"] = "reward"
-                    continue
-
-                row, col, turns = clicks[click_index]
-                cell = cells[row][col]
-                point = cell["center"]
-                log(
-                    f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Click ô ({row + 1};{col + 1}) tại {point}."
-                )
-                tap(device, point, account=account, log=log)
-
-                rotation_key = (
-                    "xoay_cung_chieu_kim_dong_ho"
-                    if turns > 0
-                    else "xoay_nguoc_chieu_kim_dong_ho"
-                )
-                rotation = context.get(rotation_key)
-                if abs(turns) and rotation is None:
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Không có kết quả nhận diện nút {rotation_key}."
-                    )
-                    return False
-
-                for _ in range(abs(turns)):
-                    x, y = click_match(device, rotation)
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Xoay ô ({row + 1};{col + 1}) "
-                        f"{'thuận' if turns > 0 else 'ngược'} chiều tại ({x}, {y})."
-                    )
-                click_index += 1
+            if context["state"] == "playing" and click_index >= len(clicks):
+                context["state"] = "reward"
                 continue
 
             observation = self.poller.poll(context)
@@ -89,7 +55,7 @@ class PipePuzzleRunner:
                     )
                     return True
 
-                if observation.get("vao_ban_choi") is not None:
+                if observation.get("duong_ong_thang") is not None:
                     context["state"] = "classifying"
                     continue
 
@@ -184,6 +150,38 @@ class PipePuzzleRunner:
                         f"Click trở về tại ({x}, {y}); chuyển sang reward."
                     )
                     context["state"] = "reward"
+                    continue
+
+                row, col, turns = clicks[click_index]
+                point = cells[row * context["board_size"] + col]["center"]
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] "
+                    f"Click ô ({row + 1};{col + 1}) tại {point}."
+                )
+                tap(device, point, account=account, log=log)
+
+                if turns:
+                    rotation_key = (
+                        "xoay_cung_chieu_kim_dong_ho"
+                        if turns > 0
+                        else "xoay_nguoc_chieu_kim_dong_ho"
+                    )
+                    rotation = observation.get(rotation_key)
+                    if rotation is None:
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            f"Không nhận diện được nút {rotation_key}."
+                        )
+                        return False
+                    for _ in range(abs(turns)):
+                        x, y = click_match(device, rotation)
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            f"Xoay ô ({row + 1};{col + 1}) "
+                            f"{'thuận' if turns > 0 else 'ngược'} chiều "
+                            f"tại ({x}, {y})."
+                        )
+                click_index += 1
                 continue
 
             if state == "reward":
