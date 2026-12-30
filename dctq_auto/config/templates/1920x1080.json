@@ -931,8 +931,8 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "ai_ke_tiep": {
-          "rect": { "top": 540, "left": 525, "right": 864, "bottom": 648 },
-          "search_rect": { "top": 723, "left": 505, "right": 1426, "bottom": 895 },
+          "rect": { "top": 563, "left": 571, "right": 813, "bottom": 636 },
+          "search_rect": { "top": 708, "left": 944, "right": 1724, "bottom": 1052},
           "description": "",
           "threshold": 0.85,
           "grayscale": true,
@@ -941,7 +941,7 @@
         "tro_ve": {
           "source_rect": { "top": 756, "left": 786, "right": 1135, "bottom": 864 },
           "rect": { "top": 550, "left": 908, "right": 1257, "bottom": 658 },
-          "search_rect": { "top": 728, "left": 741, "right": 1191, "bottom": 903 },
+          "search_rect": { "top": 704, "left": 356, "right": 972, "bottom": 1044},
           "description": "",
           "threshold": 0.85,
           "grayscale": true,
@@ -1000,7 +1000,7 @@
         },
         "bang_4x5": {
           "rect": { "top": 325, "left": 113, "right": 162, "bottom": 421 },
-          "search_rect": { "top": 174, "left": 1415, "right": 1584, "bottom": 354 },
+          "search_rect": { "top": 174, "left": 1500, "right": 1584, "bottom": 354 },
           "description": "",
           "threshold": 0.85,
           "grayscale": false,
