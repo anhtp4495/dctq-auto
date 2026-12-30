@@ -47,7 +47,7 @@ def run(
                     steps = task.run(
                         worker, account, steps, device, ocr_client, log,
                         screenshot=None,
-            screen_lifecycle=screen_lifecycle,
+                        screen_lifecycle=screen_lifecycle,
                     )
                 else:
                     steps = task.run(
