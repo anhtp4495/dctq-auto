@@ -575,6 +575,24 @@ class TemplateImportDialog(QDialog):
             search_rect=self.search_rect,
         )
 
+        # Preview the exact SOURCE_RECT crop on the destination image.
+        # RECT is still edited in source-image coordinates; ANCHOR translates
+        # its destination position without mutating the fields while editing.
+        if (
+            self._valid_rect(self.source_rect)
+            and self._valid_rect(self.target_rect)
+            and self.anchor["x"] >= 0
+            and self.anchor["y"] >= 0
+        ):
+            preview_rect = self._offset_rect(
+                self.target_rect, self.anchor["x"], self.anchor["y"]
+            )
+            self.target_preview.set_replacement_preview(
+                self.source_path, self.source_rect, preview_rect
+            )
+        else:
+            self.target_preview.set_replacement_preview(None)
+
     @staticmethod
     def _valid_rect(rect):
         try:
