@@ -49,24 +49,16 @@ def solve(
     board: Sequence[Sequence[int]],
     max_rotations: int = 30,
 ) -> list[tuple[int, int, int]] | None:
-    """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
+    """Tìm cách xoay để toàn bộ các ô tạo thành một mạng ống liên thông.
 
-    Args:
-        board: Ma trận rows×cols chứa bitmask hướng nối của từng ô.
-            NORTH=1, EAST=2, SOUTH=4, WEST=8.
-            Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
-            Điểm vào là ô (rows-1, 0) từ WEST; điểm ra là ô (0, cols-1)
-            theo EAST.
-        max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
-            (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
-        Điều kiện đầu vào: ô (n-1, 0) phải có WEST và không có SOUTH.
-        Điều kiện đầu ra: ô (0, n-1) phải có EAST và không có NORTH.
+    Mọi đầu nối đều phải khớp với ô lân cận; không cho phép đầu nối hở
+    ở biên, ngoại trừ WEST của ô bắt đầu và EAST của ô kết thúc.
+    Tất cả ô trên bàn cờ phải thuộc cùng một thành phần liên thông.
 
     Returns:
-        Danh sách (row, col, turns) theo thứ tự đường đi.
+        Danh sách (row, col, turns) theo thứ tự hàng, cột, bao gồm tất cả ô.
         turns dương là xoay thuận chiều kim đồng hồ; âm là ngược chiều.
-        abs(turns) là số lần xoay 90 độ. Trả về None nếu không có đường nối.
-        Không thay đổi board; các ô ngoài đường đi không bị tác động.
+        Trả về None nếu không tồn tại nghiệm trong giới hạn xoay.
     """
     if (
         not isinstance(max_rotations, int)
@@ -74,7 +66,6 @@ def solve(
         or max_rotations < 0
     ):
         raise ValueError("max_rotations phải là số nguyên không âm.")
-
     if not board or not board[0]:
         raise ValueError("Bàn cờ không được để trống.")
 
@@ -93,107 +84,113 @@ def solve(
     start = (rows - 1, 0)
     end = (0, cols - 1)
 
-    # State: (row, col, hướng nối vào ô hiện tại).
-    # Cost chỉ tính các ô đã hoàn tất; hướng xoay của ô hiện tại
-    # được xác định khi chọn hướng đi tiếp theo.
-    distances: dict[tuple[int, int, int], int] = {}
-    previous: dict[
-        tuple[int, int, int],
-        tuple[tuple[int, int, int] | None, int],
-    ] = {}
-    queue = []
-    sequence = count()
-    start_row, start_col = start
-
-    for dr, dc, outgoing, neighbor_incoming in _DIRECTIONS:
-        nr, nc = start_row + dr, start_col + dc
-        if not (0 <= nr < rows and 0 <= nc < cols):
-            continue
-
-        start_turns = _best_rotation(
-            board[start_row][start_col],
-            WEST | outgoing,
-            SOUTH,
+    # Mỗi mask chỉ giữ một hướng xoay có chi phí thấp nhất.
+    rotation_options: dict[int, list[tuple[int, int]]] = {}
+    for mask in {value for row in board for value in row}:
+        options = {}
+        for turns in (0, 1, -1, 2):
+            rotated = _rotate(mask, turns)
+            options.setdefault(rotated, turns)
+        rotation_options[mask] = sorted(
+            ((rotated, turns) for rotated, turns in options.items()),
+            key=lambda item: (abs(item[1]), item[1]),
         )
-        if start_turns is None or abs(start_turns) > max_rotations:
-            continue
 
-        state = (nr, nc, neighbor_incoming)
-        start_cost = abs(start_turns)
-        if start_cost < distances.get(state, float("inf")):
-            distances[state] = start_cost
-            previous[state] = (None, start_turns)
-            heappush(queue, (start_cost, next(sequence), state))
+    def candidates(row: int, col: int, assigned: dict) -> list[tuple[int, int]]:
+        """Các hướng xoay còn hợp lệ với biên và những ô đã gán."""
+        cell = (row, col)
+        result = []
+        for rotated, turns in rotation_options[board[row][col]]:
+            valid = True
+            for dr, dc, direction, opposite in _DIRECTIONS:
+                nr, nc = row + dr, col + dc
+                connected = bool(rotated & direction)
+                if not (0 <= nr < rows and 0 <= nc < cols):
+                    expected = (
+                        (cell == start and direction == WEST)
+                        or (cell == end and direction == EAST)
+                    )
+                    if connected != expected:
+                        valid = False
+                        break
+                elif (nr, nc) in assigned:
+                    neighbor_mask = assigned[(nr, nc)][0]
+                    if connected != bool(neighbor_mask & opposite):
+                        valid = False
+                        break
+            if valid:
+                result.append((rotated, turns))
+        return result
 
-    best_end_state = None
-    best_end_turns = 0
-    best_cost = float("inf")
+    def is_fully_connected(assigned: dict) -> bool:
+        """Kiểm tra mọi ô đều thuộc cùng một mạng ống."""
+        visited = {start}
+        pending = [start]
+        while pending:
+            row, col = pending.pop()
+            mask = assigned[(row, col)][0]
+            for dr, dc, direction, opposite in _DIRECTIONS:
+                if not mask & direction:
+                    continue
+                neighbor = (row + dr, col + dc)
+                if neighbor in assigned and neighbor not in visited:
+                    if assigned[neighbor][0] & opposite:
+                        visited.add(neighbor)
+                        pending.append(neighbor)
+        return len(visited) == rows * cols
 
-    while queue:
-        cost, _, state = heappop(queue)
-        if cost != distances.get(state):
-            continue
+    best_cost = max_rotations + 1
+    best_assignment = None
+    assigned: dict[tuple[int, int], tuple[int, int]] = {}
 
-        row, col, incoming = state
-        if (row, col) == end:
-            end_turns = _best_rotation(
-                board[row][col],
-                incoming | EAST,
-                NORTH,
-            )
-            if (
-                end_turns is not None
-                and cost + abs(end_turns) <= max_rotations
-                and cost + abs(end_turns) < best_cost
-            ):
-                best_cost = cost + abs(end_turns)
-                best_end_state = state
-                best_end_turns = end_turns
-            continue
+    def search(cost: int) -> None:
+        nonlocal best_cost, best_assignment
+        if cost >= best_cost:
+            return
+        if len(assigned) == rows * cols:
+            if is_fully_connected(assigned):
+                best_cost = cost
+                best_assignment = assigned.copy()
+            return
 
-        for dr, dc, outgoing, neighbor_incoming in _DIRECTIONS:
-            # Không quay ngược lại ô vừa đi qua.
-            if outgoing == incoming:
+        # Chọn ô có ít phương án nhất (MRV), giảm nhánh tìm kiếm.
+        selected = None
+        selected_options = None
+        lower_bound = cost
+        for row in range(rows):
+            for col in range(cols):
+                cell = (row, col)
+                if cell in assigned:
+                    continue
+                options = candidates(row, col, assigned)
+                if not options:
+                    return
+                lower_bound += min(abs(turns) for _, turns in options)
+                if selected_options is None or len(options) < len(selected_options):
+                    selected = cell
+                    selected_options = options
+
+        if lower_bound >= best_cost:
+            return
+
+        row, col = selected
+        for rotated, turns in selected_options:
+            next_cost = cost + abs(turns)
+            if next_cost >= best_cost:
                 continue
+            assigned[(row, col)] = (rotated, turns)
+            search(next_cost)
+            del assigned[(row, col)]
 
-            nr, nc = row + dr, col + dc
-            if not (0 <= nr < rows and 0 <= nc < cols):
-                continue
-
-            current_turns = _best_rotation(
-                board[row][col], incoming | outgoing
-            )
-            if current_turns is None:
-                continue
-
-            next_state = (nr, nc, neighbor_incoming)
-            next_cost = cost + abs(current_turns)
-            if (
-                next_cost <= max_rotations
-                and next_cost < distances.get(next_state, float("inf"))
-            ):
-                distances[next_state] = next_cost
-                # Lưu hướng xoay của ô hiện tại, là ô cha của next_state.
-                previous[next_state] = (state, current_turns)
-                heappush(queue, (next_cost, next(sequence), next_state))
-
-    if best_end_state is None:
+    search(0)
+    if best_assignment is None:
         return None
 
-    # Mỗi cạnh lưu hướng xoay có dấu của ô đứng trước cạnh đó.
-    path = []
-    state = best_end_state
-    while True:
-        parent, parent_turns = previous[state]
-        if parent is None:
-            path.append((start_row, start_col, parent_turns))
-            break
-        path.append((parent[0], parent[1], parent_turns))
-        state = parent
-
-    path.reverse()
-    path.append((end[0], end[1], best_end_turns))
-    return path
+    return [
+        (row, col, best_assignment[(row, col)][1])
+        for row in range(rows)
+        for col in range(cols)
+    ]
 
 
 __all__ = ["NORTH", "EAST", "SOUTH", "WEST", "solve"]
