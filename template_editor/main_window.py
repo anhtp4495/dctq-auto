@@ -500,8 +500,9 @@ class TemplateImportDialog(QDialog):
 
         self.instruction = QLabel(
             "Chọn RECT, SOURCE_RECT và SEARCH_RECT trên ảnh nguồn. "
-            "Đặt ANCHOR trên ảnh đích. Khi nhấn IMPORT, RECT và SOURCE_RECT "
-            "sẽ được dịch theo ANCHOR; SEARCH_RECT giữ nguyên."
+            "Đặt ANCHOR trên ảnh đích: góc trên-trái của vùng SOURCE_RECT được "
+            "đặt đúng tại điểm này. Khi IMPORT, RECT và SOURCE_RECT được dịch "
+            "theo ANCHOR; SEARCH_RECT giữ nguyên."
         )
         self.instruction.setWordWrap(True)
         layout.addWidget(self.instruction)
@@ -575,17 +576,15 @@ class TemplateImportDialog(QDialog):
             search_rect=self.search_rect,
         )
 
-        # Preview the exact SOURCE_RECT crop on the destination image.
-        # RECT is still edited in source-image coordinates; ANCHOR translates
-        # its destination position without mutating the fields while editing.
+        # ANCHOR is the exact top-left destination point of the SOURCE_RECT
+        # crop. RECT is a separate template coordinate, translated on Import.
         if (
             self._valid_rect(self.source_rect)
-            and self._valid_rect(self.target_rect)
             and self.anchor["x"] >= 0
             and self.anchor["y"] >= 0
         ):
             preview_rect = self._offset_rect(
-                self.target_rect, self.anchor["x"], self.anchor["y"]
+                self.source_rect, self.anchor["x"], self.anchor["y"]
             )
             self.target_preview.set_replacement_preview(
                 self.source_path, self.source_rect, preview_rect
@@ -658,10 +657,13 @@ class TemplateImportDialog(QDialog):
             QMessageBox.warning(self, "ANCHOR không hợp lệ", "Hãy đặt ANCHOR trên ảnh đích.")
             return
 
-        # ANCHOR is the destination coordinate of the source image origin.
-        # Keep the original crop coordinates for reading pixels; translate the
-        # stored rectangles only once, at the moment Import is confirmed.
+        # ANCHOR is the exact top-left destination point of the SOURCE_RECT
+        # crop. Keep crop coordinates for reading source pixels, and calculate
+        # the destination crop separately from RECT (which describes the template).
         self.source_crop_rect = dict(self.source_rect)
+        self.destination_crop_rect = self._offset_rect(
+            self.source_rect, self.anchor["x"], self.anchor["y"]
+        )
         self.target_rect = self._offset_rect(
             self.target_rect, self.anchor["x"], self.anchor["y"]
         )
@@ -2026,7 +2028,7 @@ class TemplateEditorWindow(QMainWindow):
                 Path(source_file),
                 target_path,
                 dialog.source_crop_rect,
-                dialog.target_rect,
+                dialog.destination_crop_rect,
             )
         except (OSError, ValueError) as exc:
             QMessageBox.critical(
