@@ -116,6 +116,8 @@ _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG = "ngay_le_tranh_doat_luong_lang"
 _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC = "ngay_le_noi_duong_ong_nuoc"
 
 _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG = "hoat_dong.su_kien.noi_duong_ong_nuoc/duong_ong_thang"
+_TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU = "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_cung_chieu_kim_dong_ho"
+_TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU = "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_nguoc_chieu_kim_dong_ho"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO = "hoat_dong.su_kien.tranh_doat_luong_lang/loi_vao"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU = "hoat_dong.su_kien.tranh_doat_luong_lang/bat_dau"
 _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRANG_THAI_LAT_4X4 = "hoat_dong.su_kien.tranh_doat_luong_lang/trang_thai_lat_4x4"
