@@ -267,7 +267,7 @@ class PipePuzzleRunner:
                     14: "┬",
                     15: "┼",
                 }
-                decoded_log = "\\n".join(
+                decoded_log = "\n".join(
                     f"  {row + 1}: "
                     + "  ".join(connection_symbols[value] for value in board[row])
                     for row in range(n)
