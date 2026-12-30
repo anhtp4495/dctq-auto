@@ -48,7 +48,7 @@ from dctq_auto.config.constants import (
     _STEP_TRUONG_THANH,
 )
 from dctq_auto.progress import ProgressStatus
-from dctq_auto.tasks.general.screen_lifecycle import register_screen_lifecycle
+from dctq_auto.tasks.general.screen_lifecycle_registration import register_screen_lifecycle
 
 
 _TRACE = 5
