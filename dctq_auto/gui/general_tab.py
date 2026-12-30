@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from dctq_auto.config.constants import (
     _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG,
+    _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC,
     _STEP_TRUONG_THANH,
     _STEP_SU_KIEN_DONG_NGO_MAT_KHO,
     _STEP_SU_KIEN_NOEL_NHIEM_VU_HANG_NGAY,
@@ -144,6 +145,10 @@ class GeneralTab(QWidget):
             _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG
         )
         ngay_le_layout.addWidget(self.clone_ngay_le_tranh_doat_luong_lang)
+        self.clone_ngay_le_noi_duong_ong_nuoc = self._create_step_checkbox(
+            _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC
+        )
+        ngay_le_layout.addWidget(self.clone_ngay_le_noi_duong_ong_nuoc)
         layout.addWidget(ngay_le_group)
 
         maturity_group = QGroupBox("Trưởng thành")
