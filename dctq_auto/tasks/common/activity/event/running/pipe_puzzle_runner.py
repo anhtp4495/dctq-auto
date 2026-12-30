@@ -187,9 +187,9 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                for template, direction_name, direction_bit in (
-                    (straight_template, "ống thẳng", None),
-                    (horizontal_template, "ống ngang", None),
+                for template, direction_name in (
+                    (straight_template, "ống thẳng"),
+                    (horizontal_template, "ống ngang"),
                 ):
                     matches = match_all(
                         screen,
@@ -217,8 +217,10 @@ class PipePuzzleRunner:
                             )
                             continue
 
-                        col = min(n - 1, int((match_x - board_left) / ((board_right - board_left) / n)))
-                        row = min(n - 1, int((match_y - board_top) / ((board_bottom - board_top) / n)))
+                        cell_width = (board_right - board_left) / n
+                        cell_height = (board_bottom - board_top) / n
+                        col = min(n - 1, int((match_x - board_left) / cell_width))
+                        row = min(n - 1, int((match_y - board_top) / cell_height))
                         cell = cells[row * n + col]
                         if direction_name == "ống thẳng":
                             direction = NORTH if match_y < cell["center"][1] else SOUTH
