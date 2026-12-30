@@ -26,12 +26,39 @@ from dctq_auto.tasks.common.activity.event.running.lights_out_runner import (
 from dctq_auto.tasks.common.activity.event.running.pipe_puzzle_runner import (
     PipePuzzleRunner,
 )
-from dctq_auto.tasks.common.activity.perk import task_perk
+from dctq_auto.tasks.common.activity.perk.polling import create_pollers
+from dctq_auto.tasks.common.activity.perk.polling.collect_tribute_poller import (
+    CollectTributePoller,
+)
+from dctq_auto.tasks.common.activity.perk.polling.daily_check_in_poller import (
+    DailyCheckInPoller,
+)
+from dctq_auto.tasks.common.activity.perk.polling.giftcode_poller import (
+    GiftcodePoller,
+)
+from dctq_auto.tasks.common.activity.perk.polling.national_fortune_gift_poller import (
+    NationalFortuneGiftPoller,
+)
+from dctq_auto.tasks.common.activity.perk.running import (
+    CollectTributeRunner,
+    DailyCheckInRunner,
+    GiftcodeRunner,
+    NationalFortuneGiftRunner,
+)
+
+
+def _create_event_pollers(step, context):
+    poller = create_poller(step, context)
+    return [poller] if poller is not None else []
 
 
 _RUNNER_BY_STEP = {
-    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: (LightsOutPoller, LightsOutRunner),
-    _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC: (PipePuzzlePoller, PipePuzzleRunner),
+    _STEP_DIEM_DANH: (DailyCheckInPoller, DailyCheckInRunner, create_pollers),
+    _STEP_QUOC_VAN: (NationalFortuneGiftPoller, NationalFortuneGiftRunner, create_pollers),
+    _STEP_TRUNG_THU_THUE: (CollectTributePoller, CollectTributeRunner, create_pollers),
+    _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE: (GiftcodePoller, GiftcodeRunner, create_pollers),
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: (LightsOutPoller, LightsOutRunner, _create_event_pollers),
+    _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC: (PipePuzzlePoller, PipePuzzleRunner, _create_event_pollers),
 }
 
 
@@ -41,22 +68,11 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     Các bước thành công được loại khỏi danh sách steps tại chỗ. Bước thất bại
     và các bước chưa chạy được giữ lại để luồng Clone có thể thử lại.
     """
-    selected_perk_steps = {
-        _STEP_DIEM_DANH,
-        _STEP_QUOC_VAN,
-        _STEP_TRUNG_THU_THUE,
-        _STEP_HOAT_DONG_PHUC_LOI_GIFFCODE,
-    }.intersection(steps)
-    selected_event_steps = [
-        step for step in _RUNNER_BY_STEP if step in steps
-    ]
-    if not selected_perk_steps and not selected_event_steps:
+    selected_steps = [step for step in _RUNNER_BY_STEP if step in steps]
+    if not selected_steps:
         return steps
 
     try:
-        if selected_perk_steps:
-            task_perk.run(worker, account, steps, device, ocr_client, log)
-
         context = {
             "worker": worker,
             "account": account,
@@ -65,6 +81,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
             "ocr_client": ocr_client,
             "log": log,
             "screenshot": screenshot,
+            "giftcodes": list(getattr(worker, "_config", {}).get("giftcodes", [])),
         }
         process_ids = getattr(worker, "_current_process_ids", None) or {}
         serial = (
@@ -72,9 +89,9 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
             or getattr(worker, "_serial", None)
             or "unknown-device"
         )
-        poller_logger = logging.getLogger("dctq_auto.activity.event")
+        poller_logger = logging.getLogger("dctq_auto.activity")
 
-        for step in selected_event_steps:
+        for step in selected_steps:
             label = get_clone_step_registry().get_label(step)
             step_context = {
                 **context,
@@ -82,9 +99,16 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
                 "step_id": step,
                 "process_id": process_ids.get(step),
             }
-            poller_type, runner_type = _RUNNER_BY_STEP[step]
-            poller = create_poller(step, step_context)
-            if poller is None or not isinstance(poller, poller_type):
+            poller_type, runner_type, poller_factory = _RUNNER_BY_STEP[step]
+            pollers = poller_factory(step, step_context)
+            poller = next(
+                (
+                    candidate for candidate in pollers
+                    if isinstance(candidate, poller_type)
+                ),
+                None,
+            )
+            if poller is None:
                 log(
                     f"[{account.display_name}] Không tạo được poller cho step {step}; "
                     "giữ nguyên step."
