@@ -10,7 +10,7 @@ from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
 
 
 _POLL_TIMEOUT_SECONDS = 180
-_ACTION_DELAY_SECONDS = 0.3
+_ACTION_DELAY_SECONDS = 0.8
 _BACKGROUND_DARK_DELTA = 40.0
 _EDGE_INSET_RATIO = 0.065
 _EDGE_BAND_RATIO = 0.022
