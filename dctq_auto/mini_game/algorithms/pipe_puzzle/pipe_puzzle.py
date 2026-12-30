@@ -52,11 +52,11 @@ def solve(
     """Tìm đường nối start tới end với tổng số lần xoay ít nhất.
 
     Args:
-        board: Ma trận chữ nhật chứa bitmask hướng nối của từng ô.
+        board: Ma trận vuông n×n chứa bitmask hướng nối của từng ô.
             NORTH=1, EAST=2, SOUTH=4, WEST=8.
             Ví dụ 3 là ống góc Bắc-Đông, 5 là ống thẳng Bắc-Nam.
-        board: Ma trận vuông n×n. Điểm vào là ô (n-1, 0) từ WEST;
-            điểm ra là ô (0, n-1) theo EAST.
+            Điểm vào là ô (n-1, 0) từ WEST; điểm ra là ô (0, n-1)
+            theo EAST.
         max_rotations: Tổng số lần xoay 90 độ tối đa cho toàn bộ đường đi
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
         Điều kiện đầu vào: ô (n-1, 0) phải có WEST và không có SOUTH.
