@@ -33,8 +33,8 @@ def _rotate(mask: int, turns: int) -> int:
 
 
 def _best_rotation(mask: int, required: int) -> int | None:
-    """Tìm số lần xoay nhỏ nhất để ống có đủ các hướng yêu cầu."""
-    for turns in range(4):
+    """Tìm hướng xoay ít bước nhất; dương là thuận chiều, âm là ngược chiều."""
+    for turns in (0, 1, -1, 2):
         if _rotate(mask, turns) & required == required:
             return turns
     return None
@@ -58,8 +58,9 @@ def solve(
             (mặc định 30). Nếu nghiệm cần nhiều hơn giới hạn này, trả về None.
 
     Returns:
-        Danh sách (row, col, clockwise_turns) theo thứ tự đường đi.
-        Số lần xoay nằm trong [0, 3]. Trả về None nếu không có đường nối.
+        Danh sách (row, col, turns) theo thứ tự đường đi.
+        turns dương là xoay thuận chiều kim đồng hồ; âm là ngược chiều.
+        abs(turns) là số lần xoay 90 độ. Trả về None nếu không có đường nối.
         Không thay đổi board; các ô ngoài đường đi không bị tác động.
     """
     if (
@@ -114,7 +115,7 @@ def solve(
             continue
 
         start_turns = _best_rotation(board[start_row][start_col], outgoing)
-        if start_turns is None or start_turns > max_rotations:
+        if start_turns is None or abs(start_turns) > max_rotations:
             continue
 
         state = (nr, nc, neighbor_incoming)
@@ -137,7 +138,7 @@ def solve(
             end_turns = _best_rotation(board[row][col], incoming)
             if (
                 end_turns is not None
-                and cost + end_turns <= max_rotations
+                and cost + abs(end_turns) <= max_rotations
                 and cost + end_turns < best_cost
             ):
                 best_cost = cost + end_turns
@@ -161,7 +162,7 @@ def solve(
                 continue
 
             next_state = (nr, nc, neighbor_incoming)
-            next_cost = cost + current_turns
+            next_cost = cost + abs(current_turns)
             if (
                 next_cost <= max_rotations
                 and next_cost < distances.get(next_state, float("inf"))
@@ -174,7 +175,7 @@ def solve(
     if best_end_state is None:
         return None
 
-    # Mỗi cạnh lưu hướng xoay của ô đứng trước cạnh đó.
+    # Mỗi cạnh lưu hướng xoay có dấu của ô đứng trước cạnh đó.
     path = []
     state = best_end_state
     while True:
