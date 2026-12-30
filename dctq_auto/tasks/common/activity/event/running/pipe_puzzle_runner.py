@@ -1,18 +1,24 @@
 """Runner điều phối mini game Nối đường ống nước."""
 
 import time
-from dataclasses import replace
+
+import cv2
+import numpy as np
 
 from dctq_auto.config.constants import (
-    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
 )
 from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST, solve
-from dctq_auto.tasks.common.battle.battle_utils import click_match, match, tap
+from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
 from dctq_auto.vision.template_store import get_templates
 
 
 _POLL_TIMEOUT_SECONDS = 180
+_BACKGROUND_DARK_DELTA = 40.0
+_EDGE_INSET_RATIO = 0.065
+_EDGE_BAND_RATIO = 0.022
+_EDGE_CORNER_PAD_RATIO = 0.25
+_MIN_PIPE_WIDTH_RATIO = 0.08
 
 
 class PipePuzzleRunner:
@@ -21,11 +27,66 @@ class PipePuzzleRunner:
     def __init__(self, poller):
         self.poller = poller
         self.templates = get_templates(
-            (
-                _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
-                _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG,
-            )
+            (_TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,)
         )
+
+    @staticmethod
+    def _detect_cell_connections(value_channel: np.ndarray, cell: dict) -> list[tuple[str, int, int]]:
+        """Nhận diện các cổng nối N/E/S/W bằng dải hẹp sát mép bên trong từng ô."""
+        top = cell["top"]
+        left = cell["left"]
+        right = cell["right"]
+        bottom = cell["bottom"]
+        cell_h = bottom - top
+        cell_w = right - left
+        if cell_h <= 0 or cell_w <= 0:
+            return []
+
+        bg_value = float(np.median(value_channel[top:bottom, left:right]))
+        dark_mask = value_channel[top:bottom, left:right] < (
+            bg_value - _BACKGROUND_DARK_DELTA
+        )
+
+        inset_x = max(4, round(cell_w * _EDGE_INSET_RATIO))
+        inset_y = max(4, round(cell_h * _EDGE_INSET_RATIO))
+        band_x = max(2, round(cell_w * _EDGE_BAND_RATIO))
+        band_y = max(2, round(cell_h * _EDGE_BAND_RATIO))
+        pad_x = int(cell_w * _EDGE_CORNER_PAD_RATIO)
+        pad_y = int(cell_h * _EDGE_CORNER_PAD_RATIO)
+        min_pipe_x = max(8, round(cell_w * _MIN_PIPE_WIDTH_RATIO))
+        min_pipe_y = max(8, round(cell_h * _MIN_PIPE_WIDTH_RATIO))
+
+        strips = (
+            (
+                "NORTH",
+                NORTH,
+                int(dark_mask[inset_y:inset_y + band_y, pad_x:cell_w - pad_x].any(axis=0).sum()),
+                min_pipe_x,
+            ),
+            (
+                "EAST",
+                EAST,
+                int(dark_mask[pad_y:cell_h - pad_y, cell_w - inset_x - band_x:cell_w - inset_x].any(axis=1).sum()),
+                min_pipe_y,
+            ),
+            (
+                "SOUTH",
+                SOUTH,
+                int(dark_mask[cell_h - inset_y - band_y:cell_h - inset_y, pad_x:cell_w - pad_x].any(axis=0).sum()),
+                min_pipe_x,
+            ),
+            (
+                "WEST",
+                WEST,
+                int(dark_mask[pad_y:cell_h - pad_y, inset_x:inset_x + band_x].any(axis=1).sum()),
+                min_pipe_y,
+            ),
+        )
+        return [
+            (direction_name, direction, span)
+            for direction_name, direction, span, min_span in strips
+            if span >= min_span
+        ]
 
     def _create_board(self, context, n):
         """Runner tự chia search_rect thành lưới n×n."""
@@ -171,69 +232,17 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                straight_template = self.templates.get(
-                    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG
-                )
-                horizontal_template = self.templates.get(
-                    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG
-                )
-                if straight_template is None or horizontal_template is None:
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        "Không tải được template ống thẳng hoặc ống ngang."
-                    )
-                    return False
+                value_channel = cv2.cvtColor(screen, cv2.COLOR_BGR2HSV)[:, :, 2]
 
                 for cell in cells:
-                    top = cell["top"]
-                    left = cell["left"]
-                    right = cell["right"]
-                    bottom = cell["bottom"]
-                    center_x, center_y = cell["center"]
-                    search_regions = (
-                        (
-                            "NORTH",
-                            NORTH,
-                            straight_template,
-                            (top, left, right, center_y),
-                        ),
-                        (
-                            "SOUTH",
-                            SOUTH,
-                            straight_template,
-                            (center_y, left, right, bottom),
-                        ),
-                        (
-                            "EAST",
-                            EAST,
-                            horizontal_template,
-                            (top, center_x, right, bottom),
-                        ),
-                        (
-                            "WEST",
-                            WEST,
-                            horizontal_template,
-                            (top, left, center_x, bottom),
-                        ),
-                    )
-
-                    for direction_name, direction, template, search_rect in search_regions:
-                        scoped_template = replace(template, search_rect=search_rect)
-                        found = match(
-                            screen,
-                            scoped_template,
-                            account=account,
-                            log=log,
-                        )
-                        if found is None:
-                            continue
-
+                    detected = self._detect_cell_connections(value_channel, cell)
+                    for direction_name, direction, span in detected:
                         cell["connections"] |= direction
                         log(
                             f"[{account.display_name}] [Nối đường ống nước] "
                             f"Ô ({cell['row'] + 1};{cell['col'] + 1}) "
                             f"nhận diện hướng {direction_name}, "
-                            f"search_rect={search_rect}, "
+                            f"span={span}px, "
                             f"connections={cell['connections']}."
                         )
 

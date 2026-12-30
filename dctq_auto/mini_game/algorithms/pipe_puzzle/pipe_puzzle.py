@@ -121,10 +121,11 @@ def solve(
             continue
 
         state = (nr, nc, neighbor_incoming)
-        if start_turns < distances.get(state, float("inf")):
-            distances[state] = start_turns
+        start_cost = abs(start_turns)
+        if start_cost < distances.get(state, float("inf")):
+            distances[state] = start_cost
             previous[state] = (None, start_turns)
-            heappush(queue, (start_turns, next(sequence), state))
+            heappush(queue, (start_cost, next(sequence), state))
 
     best_end_state = None
     best_end_turns = 0
