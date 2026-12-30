@@ -228,6 +228,19 @@
           "threshold": 0.9,
           "grayscale": false,
           "match_method": "TM_CCOEFF_NORMED"
+        },
+        "nhiem_vu_hang_ngay": {
+          "source_rect": { "top": 169, "left": 581, "right": 726, "bottom": 302 },
+          "rect": { "top": 236, "left": 628, "right": 681, "bottom": 281 },
+          "search_rect": { "top": 0, "left": 1600, "right": 1919, "bottom": 280 },
+          "description": "nhiem_vu_hang_ngay",
+          "anchor": {
+            "x": 581,
+            "y": 169
+          },
+          "threshold": 0.85,
+          "grayscale": false,
+          "match_method": "TM_CCOEFF_NORMED"
         }
       }
     },

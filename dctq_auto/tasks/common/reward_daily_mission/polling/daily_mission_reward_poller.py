@@ -121,16 +121,6 @@ class DailyMissionRewardPoller(BaseDailyMissionPoller):
             return {"screen": screen, "milestones": milestones}
 
         if self.stage == "wait_exit":
-            return {
-                "screen": screen,
-                "exit": self._match(screen, _TEMPLATE_NHIEM_VU_HANG_NGAY_NHAN_THUONG_THOAT, context),
-            }
-
-        if self.stage == "wait_main":
-            return {
-                "screen": screen,
-                "main_entry": self._match(screen, _TEMPLATE_MAIN_NHIEM_VU_HANG_NGAY, context),
-                "exit_other": self._match(screen, _TEMPLATE_NHIEM_VU_HANG_NGAY_FRIEND_THOAT, context),
-            }
+            return {"screen": screen}
 
         return {"screen": screen}

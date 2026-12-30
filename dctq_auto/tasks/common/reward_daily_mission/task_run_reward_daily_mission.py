@@ -6,6 +6,7 @@ from dctq_auto.tasks.common.battle.battle_utils import click_match, swipe
 from dctq_auto.tasks.common.reward_daily_mission.polling.daily_mission_reward_poller import (
     DailyMissionRewardPoller,
 )
+from dctq_auto.tasks.common.close_knowned_dialog import close_knowned_dialog
 
 
 _POLL_TIMEOUT_SECONDS = 180
@@ -32,7 +33,7 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
 
     deadline = time.monotonic() + _POLL_TIMEOUT_SECONDS
     while True:
-        if (time.monotonic() >= deadline and poller.stage not in ("wait_exit", "wait_main")):
+        if (time.monotonic() >= deadline and poller.stage not in ("wait_exit")):
             poller.stage = "wait_exit"
 
         observation = poller.poll(context)
@@ -109,38 +110,14 @@ def run(worker, account, device, log, process_id: str | None = None) -> bool:
             continue
 
         if poller.stage == "wait_exit":
-            found = observation.get("exit")
-            if found is None:
-                poller.stage = "wait_main"
-                continue
-            x, y = click_match(device, found)
-            log(
-                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-                f"Click Thoát tại ({x}, {y})."
-            )
-            poller.record_action("thoat", context)
-            continue
-
-        if poller.stage == "wait_main":
-            found_exit_other = observation.get("exit_other")
-            if found_exit_other is not None:
-                x, y = click_match(device, found_exit_other)
-                log(f"[{account.display_name}] [Nhiệm vụ hằng ngày] Click Thoát màn hình khác tại ({x}, {y}).")
-                continue
-
-            if observation.get("main_entry") is None:
-                continue
-            log(
-                f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
-                "Đã xác nhận quay về màn hình chính."
-            )
+            if close_knowned_dialog(worker, account, device, context.get("ocr_client"), log, observation["screen"],):
+                log(f"[{account.display_name}] [Nhiệm vụ hằng ngày] Đã xác nhận quay về màn hình chính.")
+                poller.finish(context, "success", "Đã hoàn thành")
+                return True
 
             if time.monotonic() >= deadline:
                 poller.finish(context, "failed", f"Quá thời gian polling tối đa {_POLL_TIMEOUT_SECONDS} s")
                 return False
-
-            poller.finish(context, "success", "Đã hoàn thành")
-            return True
 
     log(
         f"[{account.display_name}] [Nhiệm vụ hằng ngày] "
