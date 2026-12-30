@@ -29,6 +29,12 @@ from dctq_auto.tasks.common.activity.event.running.pipe_puzzle_runner import (
 from dctq_auto.tasks.common.activity.perk import task_perk
 
 
+_RUNNER_BY_STEP = {
+    _STEP_NGAY_LE_TRANH_DOAT_LUONG_LANG: (LightsOutPoller, LightsOutRunner),
+    _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC: (PipePuzzlePoller, PipePuzzleRunner),
+}
+
+
 def run(worker, account, steps, device, ocr_client, log, screenshot=None):
     """Mở Hoạt động, chạy các bước được chọn, rồi đóng màn hình.
 
