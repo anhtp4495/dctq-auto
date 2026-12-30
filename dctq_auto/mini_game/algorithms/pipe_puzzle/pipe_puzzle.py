@@ -1,14 +1,7 @@
-"""Solver cho mini game Pipe Puzzle.
-
-Mỗi ô là một đoạn ống được biểu diễn bằng bitmask các hướng kết nối:
-NORTH=1, EAST=2, SOUTH=4, WEST=8. Thuật toán tìm đường nối từ
-ô start đến ô end và tối thiểu hóa tổng số lần xoay 90 độ.
-"""
+"""Solver kết nối toàn bộ các đoạn ống trong mini game Pipe Puzzle."""
 
 from __future__ import annotations
 
-from heapq import heappop, heappush
-from itertools import count
 from typing import Sequence
 
 NORTH = 1
@@ -30,19 +23,6 @@ def _rotate(mask: int, turns: int) -> int:
     for _ in range(turns % 4):
         mask = ((mask << 1) & _VALID_MASK) | ((mask & WEST) >> 3)
     return mask
-
-
-def _best_rotation(
-    mask: int,
-    required: int,
-    forbidden: int = 0,
-) -> int | None:
-    """Tìm hướng xoay ít bước nhất thỏa hướng bắt buộc và hướng cấm."""
-    for turns in (0, 1, -1, 2):
-        rotated = _rotate(mask, turns)
-        if rotated & required == required and not rotated & forbidden:
-            return turns
-    return None
 
 
 def solve(

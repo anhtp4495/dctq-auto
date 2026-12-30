@@ -362,7 +362,7 @@ class PipePuzzleRunner:
                 if not clicks:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        "Không tìm được đường đi phù hợp."
+                        "Không tìm được phương án kết nối toàn bộ bàn cờ phù hợp."
                     )
                     return False
 
@@ -376,7 +376,7 @@ class PipePuzzleRunner:
                 total_rotations = sum(abs(turns) for _, _, turns in clicks)
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Đường đi gồm {len(clicks)} ô, "
+                    f"Phương án nối toàn bộ bàn cờ gồm {len(clicks)} ô, "
                     f"tổng số lượt xoay={total_rotations}:\n{path_log}"
                 )
                 context["state"] = "playing"
