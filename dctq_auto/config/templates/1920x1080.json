@@ -851,17 +851,17 @@
           "match_method": "TM_CCOEFF_NORMED"
         },
         "xoay_cung_chieu_kim_dong_ho": {
-          "rect": { "top": 179, "left": 728, "right": 843, "bottom": 306 },
-          "search_rect": { "top": 177, "left": 589, "right": 1324, "bottom": 907 },
-          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Lật",
+          "rect": { "top": 711, "left": 1687, "right": 1874, "bottom": 848 },
+          "search_rect": { "top": 364, "left": 1512, "right": 1868, "bottom": 701 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Xoay cùng chiều",
           "threshold": 0.8,
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
         },
         "xoay_nguoc_chieu_kim_dong_ho": {
-          "rect": { "top": 179, "left": 728, "right": 843, "bottom": 306 },
-          "search_rect": { "top": 265, "left": 682, "right": 1236, "bottom": 814 },
-          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Lật",
+          "rect": { "top": 485, "left": 1591, "right": 1782, "bottom": 586 },
+          "search_rect": { "top": 403, "left": 58, "right": 406, "bottom": 670 },
+          "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Xoay ngược chiều",
           "threshold": 0.8,
           "grayscale": true,
           "match_method": "TM_CCOEFF_NORMED"
