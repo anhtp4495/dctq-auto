@@ -280,7 +280,8 @@ class PipePuzzleRunner:
                     f"Thuật toán trả về {len(clicks)} lượt click; chuyển sang playing."
                 )
                 context["state"] = "playing"
-                continue
+                return False
+                #continue; wait for logic complete 
 
             if state == "playing":
                 if observation.get("ai_ke_tiep") is not None:
