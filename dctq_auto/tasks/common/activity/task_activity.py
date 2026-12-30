@@ -60,7 +60,10 @@ _RUNNER_BY_STEP = {
 }
 
 
-def run(worker, account, steps, device, ocr_client, log, screenshot=None):
+def run(
+    worker, account, steps, device, ocr_client, log, screenshot=None,
+    screen_lifecycle=None,
+):
     """Mở Hoạt động, chạy các bước được chọn, rồi đóng màn hình.
 
     Các bước thành công được loại khỏi danh sách steps tại chỗ. Bước thất bại
@@ -78,6 +81,7 @@ def run(worker, account, steps, device, ocr_client, log, screenshot=None):
         "ocr_client": ocr_client,
         "log": log,
         "screenshot": screenshot,
+        "screen_lifecycle": screen_lifecycle,
         "giftcodes": list(getattr(worker, "_config", {}).get("giftcodes", [])),
     }
     process_ids = getattr(worker, "_current_process_ids", None) or {}
