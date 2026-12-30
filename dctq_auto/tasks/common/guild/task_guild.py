@@ -26,7 +26,7 @@ _GUILD_STEPS = (
 
 def run(
     worker, account, steps, device, ocr_client, log, screenshot=None,
-    screen_lifecycle=None, screen_lifecycle_screen=None,
+    screen_lifecycle=None,
 ) -> list[str]:
     """Mở Quân đoàn, chạy các step được chọn rồi thoát màn hình."""
     if not any(step in steps for step in _GUILD_STEPS):
@@ -45,7 +45,6 @@ def run(
         return run_guild(
             worker, account, steps, device, ocr_client, log, screenshot=screenshot,
             screen_lifecycle=screen_lifecycle,
-            screen_lifecycle_screen=screen_lifecycle_screen,
         )
     finally:
         try:
