@@ -242,11 +242,13 @@ class PipePuzzleRunner:
                     [cells[row * n + col]["connections"] for col in range(n)]
                     for row in range(n)
                 ]
-                for row in range(n):
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Board hàng {row + 1}: {board[row]}."
-                    )
+                matrix_log = "\\n".join(
+                    f"  {row + 1}: {board[row]}" for row in range(n)
+                )
+                log(
+                    f"[{account.display_name}] [Nối đường ống nước] Ma trận bàn cờ "
+                    f"({n}x{n}):\\n{matrix_log}"
+                )
 
                 try:
                     clicks = solve(board, max_rotations=30) or []
