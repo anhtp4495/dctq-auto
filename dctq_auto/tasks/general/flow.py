@@ -45,6 +45,24 @@ from dctq_auto.config.constants import (
     _STEP_TRUONG_THANH,
 )
 from dctq_auto.progress import ProgressStatus
+from dctq_auto.tasks.common.screen_lifecycle import ScreenLifecycleManager
+
+
+_TRACE = 5
+
+
+def close_shop():
+    """Placeholder: logic thoát SHOP sẽ được bổ sung sau."""
+    logging.getLogger("dctq_auto.lifecycle").log(
+        _TRACE, "CLOSE_CALLBACK screen='shop' function='close_shop' (placeholder)."
+    )
+
+
+def close_guild():
+    """Placeholder: logic thoát GUILD sẽ được bổ sung sau."""
+    logging.getLogger("dctq_auto.lifecycle").log(
+        _TRACE, "CLOSE_CALLBACK screen='guild' function='close_guild' (placeholder)."
+    )
 
 
 def getProcessIdOfAccount(self, account) -> str | None:
@@ -414,6 +432,27 @@ def run_general_flow_account(
                 parent_id=getProcessIdOfAccount(self, account),
             )
         self._config["_clone_guild_screen_closed"] = False
+        lifecycle = ScreenLifecycleManager()
+        screen_definitions = (
+            ("shop", {
+                _STEP_CUA_HANG_THAN_BI,
+                _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
+            }, close_shop),
+            ("guild", {
+                _STEP_QUAN_DOAN_BAO_DANH,
+                _STEP_QUAN_DOAN_TUI_PHUC,
+                _STEP_QUAN_DOAN_CAU_VAN,
+                _STEP_QUAN_DOAN_DONG_GOP_KNB,
+                _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
+            }, close_guild),
+        )
+        for screen_name, screen_steps, close_callback in screen_definitions:
+            selected_screen_steps = screen_steps.intersection(steps)
+            if selected_screen_steps:
+                lifecycle.register(
+                    screen_name, selected_screen_steps, close_callback
+                )
+        self._screen_lifecycle_manager = lifecycle
         _ocr_client = AdbClient(serial=self._serial)
 
     if not steps:
@@ -531,6 +570,13 @@ def run_general_flow_account(
                 step_id for step_id in steps if step_id in group_step_ids
             ]
             steps_before = list(steps)
+            lifecycle = getattr(self, "_screen_lifecycle_manager", None)
+            lifecycle_screen = (
+                task_runner_key if task_runner_key in {"shop", "guild"} else None
+            )
+            if lifecycle and lifecycle_screen:
+                for step_id in selected_group_steps:
+                    lifecycle.acquire(lifecycle_screen, step_id)
             for step_id in selected_group_steps:
                 if step_id in {
                     _STEP_DIEM_DANH,
@@ -577,6 +623,11 @@ def run_general_flow_account(
                 self.log_message.emit(
                     f"[{account.display_name}] Task {task_label} gặp lỗi: {exc}; tiếp tục task kế tiếp."
                 )
+            finally:
+                if lifecycle and lifecycle_screen:
+                    for step_id in selected_group_steps:
+                        lifecycle.release(lifecycle_screen, step_id)
+                    lifecycle.request_close(lifecycle_screen)
 
         return run_general_flow_account(
             self,
