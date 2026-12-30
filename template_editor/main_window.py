@@ -398,15 +398,16 @@ class DerivedScreenExportDialog(QDialog):
 
 
 class TemplateImportDialog(QDialog):
-    """Import an image region with editable coordinates on both previews."""
+    """Import a source-image region and position it relative to a target anchor."""
 
     def __init__(self, source_path: Path, target_path: Path, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Import Template")
         self.source_path = source_path
-        self.source_rect = None
-        self.target_rect = None
-        self.search_rect = None
+        self.target_path = target_path
+        self.source_rect = self._empty_rect()
+        self.target_rect = self._empty_rect()
+        self.search_rect = self._empty_rect()
         self.anchor = {"x": -1, "y": -1}
         self._phase = None
         self._updating = False
@@ -421,7 +422,7 @@ class TemplateImportDialog(QDialog):
 
         previews = QHBoxLayout()
         source_panel = QVBoxLayout()
-        source_panel.addWidget(QLabel("ẢNH NGUỒN — SOURCE_RECT"))
+        source_panel.addWidget(QLabel("ẢNH NGUỒN — RECT / SOURCE_RECT / SEARCH_RECT"))
         self.source_preview = ImagePreview()
         self.source_preview.set_content(source_path)
         self.source_preview.region_selected.connect(self._on_source_selected)
@@ -429,10 +430,9 @@ class TemplateImportDialog(QDialog):
         previews.addLayout(source_panel, 1)
 
         target_panel = QVBoxLayout()
-        target_panel.addWidget(QLabel("ẢNH ĐÍCH — RECT / SEARCH_RECT / ANCHOR"))
+        target_panel.addWidget(QLabel("ẢNH ĐÍCH — ANCHOR"))
         self.target_preview = ImagePreview()
         self.target_preview.set_content(target_path)
-        self.target_preview.region_selected.connect(self._on_target_selected)
         self.target_preview.point_selected.connect(self._on_anchor_selected)
         target_panel.addWidget(self.target_preview, 1)
         previews.addLayout(target_panel, 1)
@@ -440,9 +440,9 @@ class TemplateImportDialog(QDialog):
 
         self.fields = {}
         for field_name, pick_callback, tooltip in (
-            ("source_rect", self._start_source_selection, "Chọn SOURCE_RECT trên ảnh nguồn"),
-            ("rect", self._start_rect_selection, "Chọn RECT trên ảnh đích"),
-            ("search_rect", self._start_search_selection, "Chọn SEARCH_RECT trên ảnh đích"),
+            ("rect", lambda: self._start_rect_selection("rect"), "Chọn RECT trên ảnh nguồn"),
+            ("source_rect", lambda: self._start_rect_selection("source_rect"), "Chọn SOURCE_RECT trên ảnh nguồn"),
+            ("search_rect", lambda: self._start_rect_selection("search_rect"), "Chọn SEARCH_RECT trên ảnh nguồn"),
         ):
             row = QHBoxLayout()
             row.setContentsMargins(0, 0, 0, 0)
@@ -455,8 +455,7 @@ class TemplateImportDialog(QDialog):
                 field_layout = QHBoxLayout()
                 field_layout.setContentsMargins(0, 0, 0, 0)
                 field_layout.setSpacing(3)
-                coordinate_label = QLabel(key.capitalize())
-                field_layout.addWidget(coordinate_label)
+                field_layout.addWidget(QLabel(key.capitalize()))
                 spin = QSpinBox()
                 spin.setRange(-1, 100000)
                 spin.setKeyboardTracking(False)
@@ -483,13 +482,12 @@ class TemplateImportDialog(QDialog):
             field_layout = QHBoxLayout()
             field_layout.setContentsMargins(0, 0, 0, 0)
             field_layout.setSpacing(3)
-            coordinate_label = QLabel(key.upper())
-            field_layout.addWidget(coordinate_label)
+            field_layout.addWidget(QLabel(key.upper()))
             spin = QSpinBox()
             spin.setRange(-1, 100000)
             spin.setKeyboardTracking(False)
-            spin.valueChanged.connect(self._coordinates_changed)
             self.anchor_fields[key] = spin
+            spin.valueChanged.connect(self._coordinates_changed)
             field_layout.addWidget(spin, 1)
             anchor_row.addLayout(field_layout, 1)
         self.anchor_pick_button = QToolButton()
@@ -501,8 +499,9 @@ class TemplateImportDialog(QDialog):
         layout.addLayout(anchor_row)
 
         self.instruction = QLabel(
-            "Chọn SOURCE_RECT trên ảnh nguồn, sau đó chọn RECT và SEARCH_RECT trên ảnh đích. "
-            "Có thể nhập tọa độ trực tiếp."
+            "Chọn RECT, SOURCE_RECT và SEARCH_RECT trên ảnh nguồn. "
+            "Đặt ANCHOR trên ảnh đích. Khi nhấn IMPORT, RECT và SOURCE_RECT "
+            "sẽ được dịch theo ANCHOR; SEARCH_RECT giữ nguyên."
         )
         self.instruction.setWordWrap(True)
         layout.addWidget(self.instruction)
@@ -517,8 +516,6 @@ class TemplateImportDialog(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
-        # QDialog.exec() có thể áp lại trạng thái cửa sổ khi bắt đầu hiển thị.
-        # Đặt fullscreen sau khi dialog đã được show để Qt áp dụng ổn định.
         QTimer.singleShot(0, self.showFullScreen)
 
     def _confirm_exit(self):
@@ -572,16 +569,11 @@ class TemplateImportDialog(QDialog):
         self.target_rect = self._read_rect("rect")
         self.search_rect = self._read_rect("search_rect")
         self.anchor = {key: self.anchor_fields[key].value() for key in ("x", "y")}
-        self.source_preview.set_overlays(rect=self.source_rect)
-        self.target_preview.set_overlays(
-            rect=self.target_rect, search_rect=self.search_rect
+        self.source_preview.set_overlays(
+            rect=self.target_rect,
+            source_rect=self.source_rect,
+            search_rect=self.search_rect,
         )
-        if self._valid_rect(self.source_rect) and self._valid_rect(self.target_rect):
-            self.target_preview.set_replacement_preview(
-                self.source_path, self.source_rect, self.target_rect
-            )
-        else:
-            self.target_preview.set_replacement_preview(None)
 
     @staticmethod
     def _valid_rect(rect):
@@ -594,51 +586,34 @@ class TemplateImportDialog(QDialog):
         except (KeyError, TypeError, ValueError):
             return False
 
-    def _start_source_selection(self):
-        self._phase = "source"
-        self.target_preview.set_selection_enabled(False)
+    @staticmethod
+    def _offset_rect(rect, x, y):
+        return {
+            "top": int(rect["top"]) + y,
+            "left": int(rect["left"]) + x,
+            "right": int(rect["right"]) + x,
+            "bottom": int(rect["bottom"]) + y,
+        }
+
+    def _start_rect_selection(self, name):
+        self._phase = name
         self.target_preview.set_point_selection_enabled(False)
-        self.source_preview.set_point_selection_enabled(False)
         self.source_preview.set_selection_enabled(True)
-        self.instruction.setText("Kéo chọn SOURCE_RECT trên ảnh nguồn.")
-
-    def _start_rect_selection(self):
-        self._phase = "rect"
-        self.source_preview.set_selection_enabled(False)
-        self.target_preview.set_point_selection_enabled(False)
-        self.target_preview.set_selection_enabled(True)
-        self.instruction.setText("Kéo chọn RECT trên ảnh đích.")
-
-    def _start_search_selection(self):
-        self._phase = "search"
-        self.source_preview.set_selection_enabled(False)
-        self.target_preview.set_point_selection_enabled(False)
-        self.target_preview.set_selection_enabled(True)
-        self.instruction.setText("Kéo chọn SEARCH_RECT trên ảnh đích.")
+        self.instruction.setText(f"Kéo chọn {name.upper()} trên ảnh nguồn.")
 
     def _start_anchor_selection(self):
         self._phase = "anchor"
         self.source_preview.set_selection_enabled(False)
-        self.target_preview.set_selection_enabled(False)
         self.target_preview.set_point_selection_enabled(True)
         self.instruction.setText("Click lên ảnh đích để đặt ANCHOR (x, y).")
 
     def _on_source_selected(self, rect):
-        if self._phase != "source":
+        if self._phase not in ("rect", "source_rect", "search_rect"):
             return
-        self._phase = None
+        name, self._phase = self._phase, None
         self.source_preview.set_selection_enabled(False)
-        self._set_rect("source_rect", rect)
-        self.instruction.setText("Đã cập nhật SOURCE_RECT.")
-
-    def _on_target_selected(self, rect):
-        if self._phase not in ("rect", "search"):
-            return
-        phase, self._phase = self._phase, None
-        self.target_preview.set_selection_enabled(False)
-        field_name = "rect" if phase == "rect" else "search_rect"
-        self._set_rect(field_name, rect)
-        self.instruction.setText(f"Đã cập nhật {field_name.upper()}.")
+        self._set_rect(name, rect)
+        self.instruction.setText(f"Đã cập nhật {name.upper()} trên ảnh nguồn.")
 
     def _on_anchor_selected(self, point):
         if self._phase != "anchor":
@@ -646,7 +621,7 @@ class TemplateImportDialog(QDialog):
         self._phase = None
         self._set_anchor(point)
         self.target_preview.set_point_selection_enabled(False)
-        self.instruction.setText(f"ANCHOR: ({point['x']}, {point['y']}).")
+        self.instruction.setText(f"ANCHOR trên ảnh đích: ({point['x']}, {point['y']}).")
 
     def _accept_import(self):
         self._coordinates_changed()
@@ -654,13 +629,27 @@ class TemplateImportDialog(QDialog):
             QMessageBox.warning(self, "Thiếu tên", "Hãy nhập tên template key.")
             return
         if not self._valid_rect(self.source_rect):
-            QMessageBox.warning(self, "SOURCE_RECT không hợp lệ", "Hãy nhập hoặc chọn SOURCE_RECT hợp lệ.")
+            QMessageBox.warning(self, "SOURCE_RECT không hợp lệ", "Hãy chọn SOURCE_RECT hợp lệ trên ảnh nguồn.")
             return
         if not self._valid_rect(self.target_rect):
-            QMessageBox.warning(self, "RECT không hợp lệ", "Hãy nhập hoặc chọn RECT hợp lệ.")
+            QMessageBox.warning(self, "RECT không hợp lệ", "Hãy chọn RECT hợp lệ trên ảnh nguồn.")
             return
         if not self._valid_rect(self.search_rect):
             self.search_rect = self._empty_rect()
+        if self.anchor["x"] < 0 or self.anchor["y"] < 0:
+            QMessageBox.warning(self, "ANCHOR không hợp lệ", "Hãy đặt ANCHOR trên ảnh đích.")
+            return
+
+        # ANCHOR is the destination coordinate of the source image origin.
+        # Keep the original crop coordinates for reading pixels; translate the
+        # stored rectangles only once, at the moment Import is confirmed.
+        self.source_crop_rect = dict(self.source_rect)
+        self.target_rect = self._offset_rect(
+            self.target_rect, self.anchor["x"], self.anchor["y"]
+        )
+        self.source_rect = self._offset_rect(
+            self.source_rect, self.anchor["x"], self.anchor["y"]
+        )
         self.accept()
 
 
@@ -2018,7 +2007,7 @@ class TemplateEditorWindow(QMainWindow):
             self._replace_image_region(
                 Path(source_file),
                 target_path,
-                dialog.source_rect,
+                dialog.source_crop_rect,
                 dialog.target_rect,
             )
         except (OSError, ValueError) as exc:
