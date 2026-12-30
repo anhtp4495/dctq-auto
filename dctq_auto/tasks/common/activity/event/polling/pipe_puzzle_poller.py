@@ -5,6 +5,8 @@ import time
 from dctq_auto.config.constants import (
     _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
     _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP,
@@ -55,8 +57,8 @@ class PipePuzzlePoller(BasePoller):
             *self.ENTRY_TEMPLATES.values(),
             *self.REWARD_TEMPLATES.values(),
             _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
-            "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_cung_chieu_kim_dong_ho",
-            "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_nguoc_chieu_kim_dong_ho",
+            _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU,
+            _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU,
         ))
 
     def start(self, context) -> None:
@@ -171,12 +173,12 @@ class PipePuzzlePoller(BasePoller):
                 ),
                 "xoay_cung_chieu_kim_dong_ho": self._match(
                     screen,
-                    "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_cung_chieu_kim_dong_ho",
+                    _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU,
                     context,
                 ),
                 "xoay_nguoc_chieu_kim_dong_ho": self._match(
                     screen,
-                    "hoat_dong.su_kien.noi_duong_ong_nuoc/xoay_nguoc_chieu_kim_dong_ho",
+                    _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU,
                     context,
                 ),
             }
