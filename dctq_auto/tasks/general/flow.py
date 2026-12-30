@@ -195,9 +195,12 @@ def create_common_tasks(steps):
             _STEP_QUAN_DOAN_CAU_VAN,
             _STEP_QUAN_DOAN_DONG_GOP_KNB,
             _STEP_QUAN_DOAN_DONG_GOP_LUONG_THAO,
+            _STEP_QUAN_DOAN_NHAN_THUONG_BOSS,
+            _STEP_QUAN_DOAN_ANH_HUNG_LIET_TRUYEN,
         }),
         ("Cửa hàng", "shop", {
             _STEP_CUA_HANG_THAN_BI,
+            _STEP_CUA_HANG_THAN_BINH,
             _STEP_CUA_HANG_DANH_VONG_MUA_QUE_LANH,
         }),
         ("Chiến tranh - Giao tranh", "raid_battle", {_STEP_QUAN_SU_GIAO_TRANH}),
