@@ -1,13 +1,14 @@
 """Runner điều phối mini game Nối đường ống nước."""
 
 import time
+from dataclasses import replace
 
 from dctq_auto.config.constants import (
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_NGANG,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
 )
 from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST, solve
-from dctq_auto.tasks.common.battle.battle_utils import click_match, match_all, tap
+from dctq_auto.tasks.common.battle.battle_utils import click_match, match, tap
 from dctq_auto.vision.template_store import get_templates
 
 
@@ -170,10 +171,6 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                board_top = cells[0]["top"]
-                board_left = cells[0]["left"]
-                board_right = cells[-1]["right"]
-                board_bottom = cells[-1]["bottom"]
                 straight_template = self.templates.get(
                     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG
                 )
@@ -187,54 +184,56 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                for template, direction_name in (
-                    (straight_template, "ống thẳng"),
-                    (horizontal_template, "ống ngang"),
-                ):
-                    matches = match_all(
-                        screen,
-                        template,
-                        account=account,
-                        log=log,
-                        max_matches=n * n,
+                for cell in cells:
+                    top = cell["top"]
+                    left = cell["left"]
+                    right = cell["right"]
+                    bottom = cell["bottom"]
+                    center_x, center_y = cell["center"]
+                    search_regions = (
+                        (
+                            "NORTH",
+                            NORTH,
+                            straight_template,
+                            (top, left, right, center_y),
+                        ),
+                        (
+                            "SOUTH",
+                            SOUTH,
+                            straight_template,
+                            (center_y, left, right, bottom),
+                        ),
+                        (
+                            "EAST",
+                            EAST,
+                            horizontal_template,
+                            (top, center_x, right, bottom),
+                        ),
+                        (
+                            "WEST",
+                            WEST,
+                            horizontal_template,
+                            (top, left, center_x, bottom),
+                        ),
                     )
-                    log(
-                        f"[{account.display_name}] [Nối đường ống nước] "
-                        f"match_all {direction_name}: {len(matches)} kết quả."
-                    )
-                    for matched in matches:
-                        match_x = round((matched.left + matched.right) / 2)
-                        match_y = round((matched.top + matched.bottom) / 2)
-                        if not (
-                            board_left <= match_x < board_right
-                            and board_top <= match_y < board_bottom
-                        ):
-                            log(
-                                f"[{account.display_name}] [Nối đường ống nước] "
-                                f"Bỏ match {direction_name} ngoài bàn cờ: "
-                                f"center=({match_x}, {match_y}), "
-                                f"score={matched.score:.3f}."
-                            )
-                            continue
 
-                        cell_width = (board_right - board_left) / n
-                        cell_height = (board_bottom - board_top) / n
-                        col = min(n - 1, int((match_x - board_left) / cell_width))
-                        row = min(n - 1, int((match_y - board_top) / cell_height))
-                        cell = cells[row * n + col]
-                        if direction_name == "ống thẳng":
-                            direction = NORTH if match_y < cell["center"][1] else SOUTH
-                            direction_label = "North" if direction == NORTH else "South"
-                        else:
-                            direction = WEST if match_x < cell["center"][0] else EAST
-                            direction_label = "West" if direction == WEST else "East"
+                    for direction_name, direction, template, search_rect in search_regions:
+                        scoped_template = replace(template, search_rect=search_rect)
+                        found = match(
+                            screen,
+                            scoped_template,
+                            account=account,
+                            log=log,
+                        )
+                        if found is None:
+                            continue
 
                         cell["connections"] |= direction
                         log(
                             f"[{account.display_name}] [Nối đường ống nước] "
-                            f"Match {direction_name} center=({match_x}, {match_y}), "
-                            f"score={matched.score:.3f} -> ô ({row + 1};{col + 1}), "
-                            f"hướng {direction_label}, "
+                            f"Ô ({cell['row'] + 1};{cell['col'] + 1}) "
+                            f"nhận diện hướng {direction_name}, "
+                            f"search_rect={search_rect}, "
                             f"connections={cell['connections']}."
                         )
 
