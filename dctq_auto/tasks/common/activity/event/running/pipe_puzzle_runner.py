@@ -291,13 +291,7 @@ class PipePuzzleRunner:
                 if screen is None:
                     continue
 
-                search_top, search_left, search_right, search_bottom = (
-                    context["search_rect"]
-                )
-                search_screen = screen[
-                    search_top:search_bottom, search_left:search_right
-                ]
-                detected_grid = self._detect_grid(search_screen)
+                detected_grid = self._detect_grid(screen)
                 if detected_grid is None:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
@@ -307,8 +301,6 @@ class PipePuzzleRunner:
                     continue
 
                 grid_x, grid_y = detected_grid
-                grid_x = [x + search_left for x in grid_x]
-                grid_y = [y + search_top for y in grid_y]
                 rows = len(grid_y) - 1
                 cols = len(grid_x) - 1
                 if (rows, cols) != (
