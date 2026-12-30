@@ -1,6 +1,7 @@
 """Đăng ký vòng đời screen dựa trên các common task được chọn."""
 
 import logging
+import time
 
 from dctq_auto.logging_config import TRACE_LEVEL
 from dctq_auto.tasks.common.screen_lifecycle import ScreenLifecycleManager
@@ -23,11 +24,20 @@ def _close_guild():
 
 
 def _close_activity(worker, account, device, ocr_client, log):
-    """Đóng các dialog của Hoạt động cho đến khi xác nhận đã đóng."""
-    while not close_knowned_dialog(
-        worker, account, device, ocr_client, log, screen_bgr(device)
-    ):
-        pass
+    """Đóng dialog Hoạt động, tối đa 60 giây."""
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        if close_knowned_dialog(
+            worker, account, device, ocr_client, log, screen_bgr(device)
+        ):
+            return
+
+    message = (
+        f"[{account.display_name}] Timeout 60 giây: "
+        "không xác nhận đóng được màn hình [Hoạt động]."
+    )
+    log(message)
+    raise TimeoutError(message)
 
 
 def register_screen_lifecycle(common_tasks, steps, worker, account, device, ocr_client, log):
