@@ -7,16 +7,16 @@ from dctq_auto.config.constants import (
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_CUNG_CHIEU,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_XOAY_NGUOC_CHIEU,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
-    _TEMPLATE_TRANH_DOAT_LUONG_LANG_CHUA_CHON_NGAY_LE,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_LOI_VAO,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_BAT_DAU,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_AI_KE_TIEP,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_NHAN_THUONG_1,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_NHAN_THUONG_2,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_NHAN_THUONG_3,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_TRO_VE,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_AN_CHO_TRONG_DE_THOAT,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DA_HOAN_THANH,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_CHUA_CHON_NGAY_LE,
     _TEMPLATE_MAIN_HOAT_DONG,
 )
 from dctq_auto.config.step_registry import get_clone_step_registry
@@ -36,19 +36,19 @@ class PipePuzzlePoller(BasePoller):
 
     ENTRY_TEMPLATES = {
         "loi_vao_hoat_dong": _TEMPLATE_MAIN_HOAT_DONG,
-        "chua_chon_ngay_le": _TEMPLATE_TRANH_DOAT_LUONG_LANG_CHUA_CHON_NGAY_LE,
-        "loi_vao": _TEMPLATE_TRANH_DOAT_LUONG_LANG_LOI_VAO,
-        "bat_dau": _TEMPLATE_TRANH_DOAT_LUONG_LANG_BAT_DAU,
-        "da_hoan_thanh": _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH,
+        "chua_chon_ngay_le": _TEMPLATE_NOI_DUONG_ONG_NUOC_CHUA_CHON_NGAY_LE,
+        "loi_vao": _TEMPLATE_NOI_DUONG_ONG_NUOC_LOI_VAO,
+        "bat_dau": _TEMPLATE_NOI_DUONG_ONG_NUOC_BAT_DAU,
+        "da_hoan_thanh": _TEMPLATE_NOI_DUONG_ONG_NUOC_DA_HOAN_THANH,
         "duong_ong_thang": _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
     }
     REWARD_TEMPLATES = {
-        "ai_ke_tiep": _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP,
-        "nhan_thuong1": _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_1,
-        "nhan_thuong2": _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_2,
-        "nhan_thuong3": _TEMPLATE_TRANH_DOAT_LUONG_LANG_NHAN_THUONG_3,
-        "tro_ve": _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE,
-        "an_cho_trong_de_thoat": _TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT,
+        "ai_ke_tiep": _TEMPLATE_NOI_DUONG_ONG_NUOC_AI_KE_TIEP,
+        "nhan_thuong1": _TEMPLATE_NOI_DUONG_ONG_NUOC_NHAN_THUONG_1,
+        "nhan_thuong2": _TEMPLATE_NOI_DUONG_ONG_NUOC_NHAN_THUONG_2,
+        "nhan_thuong3": _TEMPLATE_NOI_DUONG_ONG_NUOC_NHAN_THUONG_3,
+        "tro_ve": _TEMPLATE_NOI_DUONG_ONG_NUOC_TRO_VE,
+        "an_cho_trong_de_thoat": _TEMPLATE_NOI_DUONG_ONG_NUOC_AN_CHO_TRONG_DE_THOAT,
     }
 
     def __init__(self):
@@ -114,10 +114,10 @@ class PipePuzzlePoller(BasePoller):
         if state == "playing":
             return {
                 "ai_ke_tiep": self._match(
-                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_AI_KE_TIEP, context
+                    screen, _TEMPLATE_NOI_DUONG_ONG_NUOC_AI_KE_TIEP, context
                 ),
                 "tro_ve": self._match(
-                    screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_TRO_VE, context
+                    screen, _TEMPLATE_NOI_DUONG_ONG_NUOC_TRO_VE, context
                 ),
                 "xoay_cung_chieu_kim_dong_ho": self._match(
                     screen,
@@ -139,9 +139,9 @@ class PipePuzzlePoller(BasePoller):
 
         return {
             "da_hoan_thanh": self._match(
-                screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_DA_HOAN_THANH, context
+                screen, _TEMPLATE_NOI_DUONG_ONG_NUOC_DA_HOAN_THANH, context
             ),
             "an_cho_trong_de_thoat": self._match(
-                screen, _TEMPLATE_TRANH_DOAT_LUONG_LANG_AN_CHO_TRONG_DE_THOAT, context
+                screen, _TEMPLATE_NOI_DUONG_ONG_NUOC_AN_CHO_TRONG_DE_THOAT, context
             ),
         }
