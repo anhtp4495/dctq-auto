@@ -20,7 +20,7 @@ IMAGE_CASES = sorted(
 
 
 def _print_matrix(title: str, matrix: list[list[int]]) -> None:
-    print(f"\\n{title} ({len(matrix)}x{len(matrix[0]) if matrix else 0}):")
+    print(f"\n{title} ({len(matrix)}x{len(matrix[0]) if matrix else 0}):")
     for row_index, row in enumerate(matrix, 1):
         print(f"  {row_index}: {row}")
 
@@ -162,7 +162,7 @@ def test_detect_and_solve(image_path: Path, expected_path: Path):
 
 def test_create_board_returns_empty_for_invalid_grid():
     cells = create_board([10], [20, 30])
-    print("\\nGrid không hợp lệ: []")
+    print("\nGrid không hợp lệ: []")
     assert cells == []
 
 
