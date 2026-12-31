@@ -3,6 +3,8 @@
 import cv2
 import numpy as np
 
+from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST
+
 
 _GRID_GRADIENT_THRESHOLD = 6.0
 _GRID_PEAK_GAP_RATIO = 0.013

@@ -7,124 +7,16 @@ import numpy as np
 
 from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST, solve
 from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
-from dctq_auto.utils.pipe_puzzle import detect_grid
+from dctq_auto.utils.pipe_puzzle import create_board, detect_cell_connections, detect_grid
 
 
 _POLL_TIMEOUT_SECONDS = 180
 _ACTION_DELAY_SECONDS = 0.8
-_BACKGROUND_DARK_DELTA = 40.0
-_EDGE_INSET_RATIO = 0.065
-_EDGE_BAND_RATIO = 0.022
-_EDGE_CORNER_PAD_RATIO = 0.25
-_MIN_PIPE_WIDTH_RATIO = 0.08
 class PipePuzzleRunner:
     """State machine entry -> pre_classifying -> classifying -> solving -> playing -> reward -> exiting."""
 
     def __init__(self, poller):
         self.poller = poller
-
-    @staticmethod
-    def _detect_cell_connections(value_channel: np.ndarray, cell: dict) -> list[tuple[str, int, int]]:
-        """Nhận diện các cổng nối N/E/S/W bằng dải hẹp sát mép bên trong từng ô."""
-        top = cell["top"]
-        left = cell["left"]
-        right = cell["right"]
-        bottom = cell["bottom"]
-        cell_h = bottom - top
-        cell_w = right - left
-        if cell_h <= 0 or cell_w <= 0:
-            return []
-
-        bg_value = float(np.median(value_channel[top:bottom, left:right]))
-        dark_mask = value_channel[top:bottom, left:right] < (
-            bg_value - _BACKGROUND_DARK_DELTA
-        )
-
-        inset_x = max(4, round(cell_w * _EDGE_INSET_RATIO))
-        inset_y = max(4, round(cell_h * _EDGE_INSET_RATIO))
-        band_x = max(2, round(cell_w * _EDGE_BAND_RATIO))
-        band_y = max(2, round(cell_h * _EDGE_BAND_RATIO))
-        pad_x = int(cell_w * _EDGE_CORNER_PAD_RATIO)
-        pad_y = int(cell_h * _EDGE_CORNER_PAD_RATIO)
-        min_pipe_x = max(8, round(cell_w * _MIN_PIPE_WIDTH_RATIO))
-        min_pipe_y = max(8, round(cell_h * _MIN_PIPE_WIDTH_RATIO))
-
-        strips = (
-            (
-                "NORTH",
-                NORTH,
-                int(dark_mask[inset_y:inset_y + band_y, pad_x:cell_w - pad_x].any(axis=0).sum()),
-                min_pipe_x,
-            ),
-            (
-                "EAST",
-                EAST,
-                int(dark_mask[pad_y:cell_h - pad_y, cell_w - inset_x - band_x:cell_w - inset_x].any(axis=1).sum()),
-                min_pipe_y,
-            ),
-            (
-                "SOUTH",
-                SOUTH,
-                int(dark_mask[cell_h - inset_y - band_y:cell_h - inset_y, pad_x:cell_w - pad_x].any(axis=0).sum()),
-                min_pipe_x,
-            ),
-            (
-                "WEST",
-                WEST,
-                int(dark_mask[pad_y:cell_h - pad_y, inset_x:inset_x + band_x].any(axis=1).sum()),
-                min_pipe_y,
-            ),
-        )
-        return [
-            (direction_name, direction, span)
-            for direction_name, direction, span, min_span in strips
-            if span >= min_span
-        ]
-
-    def _create_board(self, context, grid_x: list[int], grid_y: list[int]):
-        """Khởi tạo danh sách ô theo tọa độ biên lưới đã nhận diện."""
-        rows = len(grid_y) - 1
-        cols = len(grid_x) - 1
-        if rows <= 0 or cols <= 0:
-            context["log"](
-                f"[{context['account'].display_name}] [Nối đường ống nước] "
-                f"Biên lưới không hợp lệ: {rows}x{cols}."
-            )
-            return []
-
-        cells = []
-        for row in range(rows):
-            for col in range(cols):
-                cell_left = grid_x[col]
-                cell_right = grid_x[col + 1]
-                cell_top = grid_y[row]
-                cell_bottom = grid_y[row + 1]
-                cell = {
-                    "row": row,
-                    "col": col,
-                    "top": cell_top,
-                    "left": cell_left,
-                    "right": cell_right,
-                    "bottom": cell_bottom,
-                    "center": (
-                        round((cell_left + cell_right) / 2),
-                        round((cell_top + cell_bottom) / 2),
-                    ),
-                    "connections": 0,
-                }
-                cells.append(cell)
-                context["log"](
-                    f"[{context['account'].display_name}] [Nối đường ống nước] "
-                    f"Ô ({row + 1};{col + 1}): "
-                    f"top={cell['top']}, left={cell['left']}, "
-                    f"right={cell['right']}, bottom={cell['bottom']}, "
-                    f"center={cell['center']}."
-                )
-        context["log"](
-            f"[{context['account'].display_name}] [Nối đường ống nước] "
-            f"Đã khởi tạo {len(cells)} ô ({rows}x{cols})."
-        )
-        return cells
 
     def run(self, context) -> bool:
         account = context["account"]
@@ -270,9 +162,7 @@ class PipePuzzleRunner:
 
                 rows = context["board_rows"]
                 cols = context["board_cols"]
-                cells = self._create_board(
-                    context, context["grid_x"], context["grid_y"]
-                )
+                cells = create_board(context["grid_x"], context["grid_y"])
                 if len(cells) != rows * cols:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
@@ -283,7 +173,7 @@ class PipePuzzleRunner:
                 value_channel = cv2.cvtColor(screen, cv2.COLOR_BGR2HSV)[:, :, 2]
 
                 for cell in cells:
-                    detected = self._detect_cell_connections(value_channel, cell)
+                    detected = detect_cell_connections(value_channel, cell)
                     for direction_name, direction, span in detected:
                         cell["connections"] |= direction
                         log(
