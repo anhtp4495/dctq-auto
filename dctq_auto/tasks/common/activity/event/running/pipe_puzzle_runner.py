@@ -4,6 +4,11 @@ import time
 
 import cv2
 
+from dctq_auto.config.constants import (
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X4,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X5,
+    _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_5X5,
+)
 from dctq_auto.mini_game.algorithms.pipe_puzzle import solve
 from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
 from dctq_auto.utils.pipe_puzzle import (
@@ -16,6 +21,11 @@ from dctq_auto.utils.pipe_puzzle import (
 
 _POLL_TIMEOUT_SECONDS = 180
 _ACTION_DELAY_SECONDS = 0.8
+_BOARD_PRESETS = (
+    ("bang_4x4", (4, 4), _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X4),
+    ("bang_4x5", (4, 5), _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_4X5),
+    ("bang_5x5", (5, 5), _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_5X5),
+)
 
 
 class PipePuzzleRunner:
@@ -87,25 +97,21 @@ class PipePuzzleRunner:
 
             if state == "pre_classifying":
                 board_size = None
-                if observation.get("bang_4x4") is not None:
-                    board_size = (4, 4)
-                    pipe_template_name = (
-                        "hoat_dong.su_kien.noi_duong_ong_nuoc/duong_ong_4x4"
-                    )
-                elif observation.get("bang_4x5") is not None:
-                    board_size = (4, 5)
-                    pipe_template_name = (
-                        "hoat_dong.su_kien.noi_duong_ong_nuoc/duong_ong_4x5"
-                    )
+                pipe_template_name = None
+                for key, candidate_size, candidate_template in _BOARD_PRESETS:
+                    if observation.get(key) is not None:
+                        board_size = candidate_size
+                        pipe_template_name = candidate_template
+                        break
 
-                if board_size is None:
+                if board_size is None or pipe_template_name is None:
                     continue
 
                 pipe_template = self.poller.templates.get(pipe_template_name)
-                if pipe_template is None:
+                if pipe_template is None or pipe_template.search_rect is None:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
-                        f"Không tải được template {pipe_template_name}."
+                        f"Không tải được template {pipe_template_name} hoặc search_rect."
                     )
                     return False
 
@@ -128,6 +134,12 @@ class PipePuzzleRunner:
                 if search_rect is not None:
                     top, left, right, bottom = map(int, search_rect)
                     target_image = screen[top:bottom, left:right]
+                    if target_image.size == 0:
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            f"Vùng crop search_rect rỗng: {search_rect}."
+                        )
+                        return False
                 else:
                     top, left = 0, 0
                     target_image = screen
@@ -137,7 +149,7 @@ class PipePuzzleRunner:
                     log(
                         f"[{account.display_name}] [Nối đường ống nước] "
                         f"Chưa nhận diện được biên lưới trong search_rect="
-                        f"{context['search_rect']}; thử lại."
+                        f"{context.get('search_rect')}; thử lại."
                     )
                     continue
 
@@ -148,7 +160,7 @@ class PipePuzzleRunner:
                 cols = len(grid_x) - 1
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
-                    f"_detect_grid phát hiện grid {rows}x{cols} "
+                    f"detect_grid phát hiện grid {rows}x{cols} "
                     f"(grid_x={grid_x}, grid_y={grid_y})."
                 )
                 if (rows, cols) != (
@@ -186,10 +198,30 @@ class PipePuzzleRunner:
                     )
                     return False
 
-                value_channel = cv2.cvtColor(screen, cv2.COLOR_BGR2HSV)[:, :, 2]
+                search_rect = context.get("search_rect")
+                if search_rect is not None:
+                    crop_top, crop_left, crop_right, crop_bottom = map(int, search_rect)
+                    target_image = screen[crop_top:crop_bottom, crop_left:crop_right]
+                    if target_image.size == 0:
+                        log(
+                            f"[{account.display_name}] [Nối đường ống nước] "
+                            f"Vùng crop search_rect rỗng: {search_rect}."
+                        )
+                        return False
+                else:
+                    crop_top, crop_left = 0, 0
+                    target_image = screen
+
+                value_channel = cv2.cvtColor(target_image, cv2.COLOR_BGR2HSV)[:, :, 2]
 
                 for cell in cells:
-                    detected = detect_cell_connections(value_channel, cell)
+                    crop_cell = {
+                        "top": cell["top"] - crop_top,
+                        "left": cell["left"] - crop_left,
+                        "right": cell["right"] - crop_left,
+                        "bottom": cell["bottom"] - crop_top,
+                    }
+                    detected = detect_cell_connections(value_channel, crop_cell)
                     for direction_name, direction, span in detected:
                         cell["connections"] |= direction
                         log(
@@ -328,7 +360,7 @@ class PipePuzzleRunner:
                         f"[{account.display_name}] [Nối đường ống nước] "
                         f"Click ải kế tiếp tại ({x}, {y}); phân loại bàn cờ mới."
                     )
-                    context["state"] = "classifying"
+                    context["state"] = "pre_classifying"
                     continue
 
                 for key in ("nhan_thuong1", "nhan_thuong2", "nhan_thuong3"):
