@@ -46,6 +46,14 @@ def test_detect_grid_with_search_rect(image_path: Path):
         f"Crop rỗng: {template_name}, search_rect={search_rect}"
     )
 
+    crop_path = image_path.with_name(
+        f"{image_path.stem}_top_left_right_bottom.png"
+    )
+    assert cv2.imwrite(str(crop_path), cropped), (
+        f"Không lưu được ảnh crop: {crop_path}"
+    )
+    print(f"Ảnh crop đã lưu: {crop_path}")
+
     grid = detect_grid(cropped)
     assert grid is not None, (
         f"Không nhận diện được grid sau khi crop: {_case_id(image_path)}, "
