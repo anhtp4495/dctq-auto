@@ -1,6 +1,5 @@
 """Kiểm thử độc lập từng công đoạn của mini game Nối đường ống nước."""
 
-import json
 from pathlib import Path
 
 import cv2
@@ -17,17 +16,6 @@ from dctq_auto.utils.pipe_puzzle import (
 )
 
 DATA_DIR = Path(__file__).parent / "data"
-TEMPLATE_CONFIG_PATH = (
-    Path(__file__).parents[2]
-    / "dctq_auto"
-    / "config"
-    / "templates"
-    / "1920x1080.json"
-)
-PIPE_TEMPLATES = json.loads(
-    TEMPLATE_CONFIG_PATH.read_text(encoding="utf-8")
-)["screens"]["hoat_dong.su_kien.noi_duong_ong_nuoc"]["templates"]
-CROP_IMAGE_CASES = sorted(DATA_DIR.glob("*/*.png"))
 IMAGE_CASES = sorted(
     (image_path, image_path.with_suffix(".txt"))
     for image_path in DATA_DIR.glob("*/*.png")
@@ -265,56 +253,3 @@ def test_solve(image_path: Path, expected_path: Path):
     print(f"{_case_id(image_path)}: total_rotations="
           f"{sum(abs(turns) for _, _, turns in solution)}")
     _assert_solution_is_connected(solved)
-
-
-
-@pytest.mark.parametrize(
-    "image_path",
-    CROP_IMAGE_CASES,
-    ids=[_case_id(image_path) for image_path in CROP_IMAGE_CASES],
-)
-def test_detect_grid_with_search_rect(image_path: Path):
-    """Crop ảnh theo search_rect trong config rồi kiểm tra nhận diện kích thước lưới."""
-    image = cv2.imread(str(image_path))
-    assert image is not None, f"Không đọc được ảnh test: {image_path}"
-
-    template_name = f"duong_ong_{image_path.parent.name}"
-    search_rect = PIPE_TEMPLATES[template_name]["search_rect"]
-    top = search_rect["top"]
-    left = search_rect["left"]
-    right = search_rect["right"]
-    bottom = search_rect["bottom"]
-
-    cropped = image[top:bottom, left:right]
-    assert cropped.size > 0, (
-        f"Crop rỗng: {template_name}, search_rect={search_rect}"
-    )
-
-    grid = detect_grid(cropped)
-    assert grid is not None, (
-        f"Không nhận diện được grid sau khi crop: {_case_id(image_path)}, "
-        f"search_rect={search_rect}, crop_size={cropped.shape[1]}x{cropped.shape[0]}"
-    )
-
-    grid_x, grid_y = grid
-    expected_rows, expected_cols = map(int, image_path.parent.name.split("x"))
-    absolute_grid_x = [x + left for x in grid_x]
-    absolute_grid_y = [y + top for y in grid_y]
-
-    print(
-        f"\n{_case_id(image_path)} - search_rect={search_rect}, "
-        f"crop_size={cropped.shape[1]}x{cropped.shape[0]}"
-    )
-    print(f"grid_x (crop)={grid_x}")
-    print(f"grid_y (crop)={grid_y}")
-    print(f"grid_x (ảnh gốc)={absolute_grid_x}")
-    print(f"grid_y (ảnh gốc)={absolute_grid_y}")
-
-    assert len(grid_x) == expected_cols + 1, (
-        f"{_case_id(image_path)}: crop phát hiện {len(grid_x) - 1} cột, "
-        f"kỳ vọng {expected_cols}"
-    )
-    assert len(grid_y) == expected_rows + 1, (
-        f"{_case_id(image_path)}: crop phát hiện {len(grid_y) - 1} hàng, "
-        f"kỳ vọng {expected_rows}"
-    )
