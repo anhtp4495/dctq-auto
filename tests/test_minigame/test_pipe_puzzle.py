@@ -13,25 +13,34 @@ from dctq_auto.utils.pipe_puzzle import (
 )
 
 DATA_DIR = Path(__file__).parent / "data"
-IMAGE_CASES = (
-    ("minigame_4x4.png", 4, 4),
-    ("minigame_4x5.png", 4, 5),
-    ("minigame_5x5.png", 5, 5),
+IMAGE_CASES = sorted(
+    (image_path, image_path.with_suffix(".txt"))
+    for image_path in DATA_DIR.glob("*/*.png")
 )
 
 
 def _print_matrix(title: str, matrix: list[list[int]]) -> None:
-    print(f"\n{title} ({len(matrix)}x{len(matrix[0]) if matrix else 0}):")
+    print(f"\\n{title} ({len(matrix)}x{len(matrix[0]) if matrix else 0}):")
     for row_index, row in enumerate(matrix, 1):
         print(f"  {row_index}: {row}")
 
 
-def _load_image(filename: str):
-    image_path = DATA_DIR / filename
-    assert image_path.is_file(), f"Thiếu ảnh test: {image_path}"
+def _load_case(image_path: Path, expected_path: Path):
+    assert expected_path.is_file(), f"Thiếu ma trận kỳ vọng: {expected_path}"
+
     image = cv2.imread(str(image_path))
     assert image is not None, f"Không đọc được ảnh test: {image_path}"
-    return image
+
+    lines = expected_path.read_text(encoding="utf-8").splitlines()
+    assert lines, f"File ma trận rỗng: {expected_path}"
+    rows, cols = map(int, lines[0].split())
+    expected = [list(map(int, line.split())) for line in lines[1:]]
+
+    assert len(expected) == rows, f"Số hàng không khớp trong {expected_path}"
+    assert all(len(row) == cols for row in expected), (
+        f"Số cột không khớp trong {expected_path}"
+    )
+    return image, expected
 
 
 def _extract_board(image):
@@ -50,7 +59,7 @@ def _extract_board(image):
     return [
         [cells[row * cols + col]["connections"] for col in range(cols)]
         for row in range(rows)
-    ], grid_x, grid_y, cells
+    ]
 
 
 def _rotate(mask: int, turns: int) -> int:
@@ -114,77 +123,38 @@ def _assert_solution_is_connected(board: list[list[int]]) -> None:
     )
 
 
-@pytest.mark.parametrize("filename, expected_rows, expected_cols", IMAGE_CASES)
-def test_detect_grid(filename, expected_rows, expected_cols):
-    image = _load_image(filename)
-    detected = detect_grid(image)
+@pytest.mark.parametrize(
+    "image_path, expected_path",
+    IMAGE_CASES,
+    ids=[f"{image.parent.name}/{image.stem}" for image, _ in IMAGE_CASES],
+)
+def test_detect_and_solve(image_path: Path, expected_path: Path):
+    image, expected = _load_case(image_path, expected_path)
+    detected = _extract_board(image)
 
-    if detected is None:
-        _print_matrix(f"{filename} - ma trận detect_grid", [])
-    else:
-        grid_x, grid_y = detected
-        empty_board = [[0] * (len(grid_x) - 1) for _ in range(len(grid_y) - 1)]
-        _print_matrix(f"{filename} - ma trận detect_grid", empty_board)
-        print(f"{filename}: grid_x={grid_x}")
-        print(f"{filename}: grid_y={grid_y}")
+    _print_matrix(f"{image_path.relative_to(DATA_DIR)} - ma trận nhận diện", detected)
+    _print_matrix(f"{expected_path.relative_to(DATA_DIR)} - ma trận kỳ vọng", expected)
 
-    assert detected is not None, f"Không nhận diện được grid trong {filename}"
-    grid_x, grid_y = detected
-    assert len(grid_y) - 1 == expected_rows
-    assert len(grid_x) - 1 == expected_cols
+    assert detected == expected, (
+        f"Ma trận nhận diện không khớp với {expected_path.relative_to(DATA_DIR)}"
+    )
 
+    solution = solve(detected, max_rotations=30)
+    assert solution is not None, (
+        f"Không tìm được nghiệm cho {image_path.relative_to(DATA_DIR)}"
+    )
+    assert len(solution) == len(expected) * len(expected[0])
 
-@pytest.mark.parametrize("filename, expected_rows, expected_cols", IMAGE_CASES)
-def test_create_board(filename, expected_rows, expected_cols):
-    image = _load_image(filename)
-    detected = detect_grid(image)
-    assert detected is not None, f"Không nhận diện được grid trong {filename}"
-    grid_x, grid_y = detected
-
-    cells = create_board(grid_x, grid_y)
-    rows, cols = len(grid_y) - 1, len(grid_x) - 1
-    matrix = [
-        [cells[row * cols + col]["connections"] for col in range(cols)]
-        for row in range(rows)
-    ]
-    _print_matrix(f"{filename} - ma trận create_board", matrix)
-
-    assert rows == expected_rows
-    assert cols == expected_cols
-    assert len(cells) == expected_rows * expected_cols
-
-    for cell in cells:
-        row, col = cell["row"], cell["col"]
-        assert cell["top"] == grid_y[row]
-        assert cell["bottom"] == grid_y[row + 1]
-        assert cell["left"] == grid_x[col]
-        assert cell["right"] == grid_x[col + 1]
-        assert cell["center"] == (
-            round((cell["left"] + cell["right"]) / 2),
-            round((cell["top"] + cell["bottom"]) / 2),
-        )
-
-
-@pytest.mark.parametrize("filename, expected_rows, expected_cols", IMAGE_CASES)
-def test_solve(filename, expected_rows, expected_cols):
-    image = _load_image(filename)
-    board, grid_x, grid_y, cells = _extract_board(image)
-    _print_matrix(f"{filename} - ma trận kết nối đầu vào solve", board)
-
-    assert len(board) == expected_rows
-    assert all(len(row) == expected_cols for row in board)
-
-    solution = solve(board, max_rotations=30)
-    assert solution is not None, f"Không tìm được nghiệm cho {filename}"
-    assert len(solution) == expected_rows * expected_cols
-
-    solved = [row[:] for row in board]
+    solved = [row[:] for row in detected]
     for row, col, turns in solution:
         solved[row][col] = _rotate(solved[row][col], turns)
 
-    _print_matrix(f"{filename} - ma trận sau khi áp dụng nghiệm solve", solved)
+    _print_matrix(
+        f"{image_path.relative_to(DATA_DIR)} - ma trận sau khi giải",
+        solved,
+    )
     print(
-        f"{filename}: total_rotations="
+        f"{image_path.relative_to(DATA_DIR)}: total_rotations="
         f"{sum(abs(turns) for _, _, turns in solution)}"
     )
     _assert_solution_is_connected(solved)
@@ -192,5 +162,12 @@ def test_solve(filename, expected_rows, expected_cols):
 
 def test_create_board_returns_empty_for_invalid_grid():
     cells = create_board([10], [20, 30])
-    print("\nGrid không hợp lệ: []")
+    print("\\nGrid không hợp lệ: []")
     assert cells == []
+
+
+def test_all_image_cases_have_matching_expected_files():
+    assert IMAGE_CASES, f"Không tìm thấy ảnh test trong {DATA_DIR}"
+    assert len(IMAGE_CASES) == 9, (
+        f"Mong đợi 9 cặp PNG/TXT, tìm thấy {len(IMAGE_CASES)} cặp"
+    )
