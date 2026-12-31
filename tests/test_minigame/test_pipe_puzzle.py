@@ -59,7 +59,7 @@ def _get_grid(image_path: Path, expected: list[list[int]]):
 
 
 def _print_matrix(title: str, matrix: list[list[int]]) -> None:
-    print(f"\\n{title} ({len(matrix)}x{len(matrix[0]) if matrix else 0}):")
+    print(f"\n{title} ({len(matrix)}x{len(matrix[0]) if matrix else 0}):")
     for row_index, row in enumerate(matrix, 1):
         print(f"  {row_index}: {row}")
 
@@ -154,10 +154,12 @@ def test_detect_grid(image_path: Path, expected_path: Path):
 def test_create_board(image_path: Path, expected_path: Path):
     """Kiểm tra create_board tạo đủ ô và đúng tọa độ theo grid."""
     _, expected = _load_case(image_path, expected_path)
-    _, grid_x, grid_y = _get_grid(image_path, expected)
+    rows, cols = len(expected), len(expected[0])
+    # Grid giả lập có khoảng cách đều để test create_board độc lập detect_grid.
+    grid_x = [100 + col * 120 for col in range(cols + 1)]
+    grid_y = [200 + row * 110 for row in range(rows + 1)]
 
     cells = create_board(grid_x, grid_y)
-    rows, cols = len(expected), len(expected[0])
     assert len(cells) == rows * cols
 
     for row in range(rows):
