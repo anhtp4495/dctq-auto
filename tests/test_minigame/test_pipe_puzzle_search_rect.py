@@ -53,7 +53,7 @@ def test_detect_grid_with_search_rect(image_path: Path):
     )
 
     crop_path = image_path.with_name(
-        f"{image_path.stem}_top_left_right_bottom.png"
+        f"{image_path.stem}_{top}_{left}_{right}_{bottom}.png"
     )
     assert cv2.imwrite(str(crop_path), cropped), (
         f"Không lưu được ảnh crop: {crop_path}"
