@@ -221,7 +221,7 @@ def test_solve(image_path: Path, expected_path: Path):
     """Kiểm tra solver độc lập, chỉ sử dụng ma trận ground-truth trong TXT."""
     _, expected = _load_case(image_path, expected_path)
     _print_matrix(f"{_case_id(image_path)} - ma trận đầu vào solver", expected)
-    print(f"\\n{_case_id(image_path)} - connection_symbols đầu vào:\\n{decode_connection_symbols(expected)}")
+    print(f"\n{_case_id(image_path)} - connection_symbols đầu vào:\n{decode_connection_symbols(expected)}")
 
     solution = solve([row[:] for row in expected], max_rotations=30)
     assert solution is not None, f"Không tìm được nghiệm: {expected_path}"
@@ -232,7 +232,7 @@ def test_solve(image_path: Path, expected_path: Path):
         solved[row][col] = _rotate(solved[row][col], turns)
 
     _print_matrix(f"{_case_id(image_path)} - ma trận sau khi giải", solved)
-    print(f"\\n{_case_id(image_path)} - connection_symbols sau khi giải:\\n{decode_connection_symbols(solved)}")
+    print(f"\n{_case_id(image_path)} - connection_symbols sau khi giải:\n{decode_connection_symbols(solved)}")
     print(f"{_case_id(image_path)}: total_rotations="
           f"{sum(abs(turns) for _, _, turns in solution)}")
     _assert_solution_is_connected(solved)
