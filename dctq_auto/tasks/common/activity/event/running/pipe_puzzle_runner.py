@@ -6,7 +6,12 @@ import cv2
 
 from dctq_auto.mini_game.algorithms.pipe_puzzle import solve
 from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
-from dctq_auto.utils.pipe_puzzle import (\n    create_board,\n    decode_connection_symbols,\n    detect_cell_connections,\n    detect_grid,\n)
+from dctq_auto.utils.pipe_puzzle import (
+    create_board,
+    decode_connection_symbols,
+    detect_cell_connections,
+    detect_grid,
+)
 
 
 _POLL_TIMEOUT_SECONDS = 180
