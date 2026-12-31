@@ -114,14 +114,14 @@ def test_detect_grid_with_search_rect(image_path: Path):
     decoded = decode_connection_symbols(detected_matrix)
 
     print(
-        f"\\n{_case_id(image_path)} - ma trận nhận diện "
+        f"\n{_case_id(image_path)} - ma trận nhận diện "
         f"({expected_rows}x{expected_cols}):"
     )
     for row_index, row in enumerate(detected_matrix, 1):
         print(f"  {row_index}: {row}")
 
     print(
-        f"\\n{_case_id(image_path)} - connection_symbols "
+        f"\n{_case_id(image_path)} - connection_symbols "
         f"({expected_rows}x{expected_cols}):"
     )
     for row_index, row in enumerate(decoded, 1):
