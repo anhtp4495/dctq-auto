@@ -302,7 +302,7 @@ def test_detect_grid_with_search_rect(image_path: Path):
     absolute_grid_y = [y + top for y in grid_y]
 
     print(
-        f"\\n{_case_id(image_path)} - search_rect={search_rect}, "
+        f"\n{_case_id(image_path)} - search_rect={search_rect}, "
         f"crop_size={cropped.shape[1]}x{cropped.shape[0]}"
     )
     print(f"grid_x (crop)={grid_x}")
