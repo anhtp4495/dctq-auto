@@ -140,3 +140,32 @@ def detect_cell_connections(value_channel: np.ndarray, cell: dict) -> list[tuple
         for name, direction, span, minimum in strips
         if span >= minimum
     ]
+
+
+_CONNECTION_SYMBOLS = {
+    0: " ",
+    1: "↑",
+    2: "→",
+    3: "└",
+    4: "↓",
+    5: "│",
+    6: "┌",
+    7: "├",
+    8: "←",
+    9: "┘",
+    10: "─",
+    11: "┴",
+    12: "┐",
+    13: "┤",
+    14: "┬",
+    15: "┼",
+}
+
+
+def decode_connection_symbols(board: list[list[int]]) -> str:
+    """Chuyển ma trận bit kết nối N/E/S/W thành ma trận ký hiệu dễ quan sát."""
+    return "\n".join(
+        f"  {row_index + 1}: "
+        + "  ".join(_CONNECTION_SYMBOLS[value] for value in row)
+        for row_index, row in enumerate(board)
+    )

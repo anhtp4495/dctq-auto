@@ -205,6 +205,8 @@ def test_detect_cell_connections(image_path: Path, expected_path: Path):
     ]
     _print_matrix(f"{_case_id(image_path)} - ma trận nhận diện", detected_matrix)
     _print_matrix(f"{_case_id(image_path)} - ma trận kỳ vọng", expected)
+    print(f"\\n{_case_id(image_path)} - ma trận connection_symbols (nhận diện):\\n{decode_connection_symbols(detected_matrix)}")
+    print(f"\\n{_case_id(image_path)} - ma trận connection_symbols (kỳ vọng):\\n{decode_connection_symbols(expected)}")
     assert detected_matrix == expected
 
 
