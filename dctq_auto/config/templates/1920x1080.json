@@ -1008,7 +1008,7 @@
         },
         "duong_ong_4x4": {
           "rect": { "top": 337, "left": 612, "right": 613, "bottom": 360 },
-          "search_rect": { "top": 172, "left": 596, "right": 1316, "bottom": 948},
+          "search_rect": { "top": 172, "left": 588, "right": 1328, "bottom": 920},
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Bảng 4x4",
           "threshold": 0.85,
           "grayscale": false,
@@ -1016,7 +1016,7 @@
         },
         "duong_ong_4x5": {
           "rect": { "top": 337, "left": 612, "right": 613, "bottom": 360 },
-          "search_rect": { "top": 180, "left": 500, "right": 1444, "bottom": 932},
+          "search_rect": { "top": 168, "left": 496, "right": 1428, "bottom": 912},
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Bảng 4x5",
           "threshold": 0.85,
           "grayscale": false,
@@ -1024,7 +1024,7 @@
         },
         "duong_ong_5x5": {
           "rect": { "top": 337, "left": 612, "right": 613, "bottom": 360 },
-          "search_rect": { "top": 172, "left": 596, "right": 1316, "bottom": 948},
+          "search_rect": { "top": 56, "left": 496, "right": 1448, "bottom": 1008},
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Bảng 5x5",
           "threshold": 0.85,
           "grayscale": false,
