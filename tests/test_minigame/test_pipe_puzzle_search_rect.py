@@ -6,6 +6,8 @@ from pathlib import Path
 import cv2
 import pytest
 
+from dctq_auto.utils.pipe_puzzle import detect_grid
+
 DATA_DIR = Path(__file__).parent / "data"
 TEMPLATE_CONFIG_PATH = (
     Path(__file__).parents[2]
@@ -17,7 +19,11 @@ TEMPLATE_CONFIG_PATH = (
 PIPE_TEMPLATES = json.loads(
     TEMPLATE_CONFIG_PATH.read_text(encoding="utf-8")
 )["screens"]["hoat_dong.su_kien.noi_duong_ong_nuoc"]["templates"]
-CROP_IMAGE_CASES = sorted(DATA_DIR.glob("*/*.png"))
+CROP_IMAGE_CASES = sorted(
+    image_path
+    for image_path in DATA_DIR.glob("*/*.png")
+    if not image_path.stem.endswith("_top_left_right_bottom")
+)
 
 
 def _case_id(image_path: Path) -> str:

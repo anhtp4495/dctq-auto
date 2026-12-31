@@ -19,6 +19,7 @@ DATA_DIR = Path(__file__).parent / "data"
 IMAGE_CASES = sorted(
     (image_path, image_path.with_suffix(".txt"))
     for image_path in DATA_DIR.glob("*/*.png")
+    if not image_path.stem.endswith("_top_left_right_bottom")
 )
 
 
