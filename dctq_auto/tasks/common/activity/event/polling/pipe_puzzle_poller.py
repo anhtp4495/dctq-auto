@@ -1,7 +1,10 @@
 """Poller nhận diện trạng thái mini game Nối đường ống nước."""
 
 import time
+from datetime import datetime
+from pathlib import Path
 
+import cv2
 from dctq_auto.config.constants import (
     _STEP_NGAY_LE_NOI_DUONG_ONG_NUOC,
     _TEMPLATE_NOI_DUONG_ONG_NUOC_DUONG_ONG_THANG,
@@ -127,6 +130,9 @@ class PipePuzzlePoller(BasePoller):
             }
 
         if state in ("classifying", "solving"):
+            output_dir = Path(r"I:\work\dctq-auto\tests\test_minigame\data\4x4")
+            output_dir.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(output_dir / f"{datetime.now():%Y%m%d_%H%M%S_%f}.png"), screen)
             return {"screen": screen}
 
         if state == "playing":
