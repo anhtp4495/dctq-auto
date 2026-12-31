@@ -3,7 +3,6 @@
 import time
 
 import cv2
-import numpy as np
 
 from dctq_auto.mini_game.algorithms.pipe_puzzle import EAST, NORTH, SOUTH, WEST, solve
 from dctq_auto.tasks.common.battle.battle_utils import click_match, tap
@@ -12,6 +11,8 @@ from dctq_auto.utils.pipe_puzzle import create_board, detect_cell_connections, d
 
 _POLL_TIMEOUT_SECONDS = 180
 _ACTION_DELAY_SECONDS = 0.8
+
+
 class PipePuzzleRunner:
     """State machine entry -> pre_classifying -> classifying -> solving -> playing -> reward -> exiting."""
 

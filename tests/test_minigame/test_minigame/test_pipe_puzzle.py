@@ -120,10 +120,12 @@ def test_detect_grid(filename, expected_rows, expected_cols):
     detected = detect_grid(image)
 
     if detected is None:
-        print(f"\n{filename}: detect_grid trả về None")
+        _print_matrix(f"{filename} - ma trận detect_grid", [])
     else:
         grid_x, grid_y = detected
-        print(f"\n{filename}: grid_x={grid_x}")
+        empty_board = [[0] * (len(grid_x) - 1) for _ in range(len(grid_y) - 1)]
+        _print_matrix(f"{filename} - ma trận detect_grid", empty_board)
+        print(f"{filename}: grid_x={grid_x}")
         print(f"{filename}: grid_y={grid_y}")
 
     assert detected is not None, f"Không nhận diện được grid trong {filename}"
