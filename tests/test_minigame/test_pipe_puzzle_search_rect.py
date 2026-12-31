@@ -7,7 +7,12 @@ from pathlib import Path
 import cv2
 import pytest
 
-from dctq_auto.utils.pipe_puzzle import detect_grid
+from dctq_auto.utils.pipe_puzzle import (
+    create_board,
+    decode_connection_symbols,
+    detect_cell_connections,
+    detect_grid,
+)
 
 DATA_DIR = Path(__file__).parent / "data"
 TEMPLATE_CONFIG_PATH = (
@@ -91,3 +96,33 @@ def test_detect_grid_with_search_rect(image_path: Path):
         f"{_case_id(image_path)}: crop phát hiện {len(grid_y) - 1} hàng, "
         f"kỳ vọng {expected_rows}"
     )
+
+    cells = create_board(grid_x, grid_y)
+    value_channel = cv2.cvtColor(cropped, cv2.COLOR_BGR2HSV)[:, :, 2]
+    cols = expected_cols
+    detected = []
+    for cell in cells:
+        connections = 0
+        for _, direction, _ in detect_cell_connections(value_channel, cell):
+            connections |= direction
+        detected.append(connections)
+
+    detected_matrix = [
+        detected[row * cols:(row + 1) * cols]
+        for row in range(expected_rows)
+    ]
+    decoded = decode_connection_symbols(detected_matrix)
+
+    print(
+        f"\\n{_case_id(image_path)} - ma trận nhận diện "
+        f"({expected_rows}x{expected_cols}):"
+    )
+    for row_index, row in enumerate(detected_matrix, 1):
+        print(f"  {row_index}: {row}")
+
+    print(
+        f"\\n{_case_id(image_path)} - connection_symbols "
+        f"({expected_rows}x{expected_cols}):"
+    )
+    for row_index, row in enumerate(decoded, 1):
+        print(f"  {row_index}: {'  '.join(row)}")
