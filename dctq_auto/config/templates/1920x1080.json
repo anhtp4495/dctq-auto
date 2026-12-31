@@ -1024,7 +1024,7 @@
         },
         "duong_ong_5x5": {
           "rect": { "top": 337, "left": 612, "right": 613, "bottom": 360 },
-          "search_rect": { "top": 164, "left": 492, "right": 1420, "bottom": 920 },
+          "search_rect": { "top": 150, "left": 450, "right": 1420, "bottom": 920 },
           "description": "[Hoạt động] - [Sự kiện] - [Ngày lễ] - [Nối đường ống nước] - Bảng 5x5",
           "threshold": 0.85,
           "grayscale": false,
