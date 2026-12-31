@@ -10,6 +10,7 @@ from dctq_auto.mini_game.algorithms.pipe_puzzle import (
 )
 from dctq_auto.utils.pipe_puzzle import (
     create_board,
+    decode_connection_symbols,
     detect_cell_connections,
     detect_grid,
 )

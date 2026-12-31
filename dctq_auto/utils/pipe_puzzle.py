@@ -162,10 +162,9 @@ _CONNECTION_SYMBOLS = {
 }
 
 
-def decode_connection_symbols(board: list[list[int]]) -> str:
-    """Chuyển ma trận bit kết nối N/E/S/W thành ma trận ký hiệu dễ quan sát."""
-    return "\n".join(
-        f"  {row_index + 1}: "
-        + "  ".join(_CONNECTION_SYMBOLS[value] for value in row)
-        for row_index, row in enumerate(board)
-    )
+def decode_connection_symbols(board: list[list[int]]) -> list[list[str]]:
+    """Chuyển ma trận bit kết nối N/E/S/W thành ma trận ký hiệu."""
+    return [
+        [_CONNECTION_SYMBOLS[value] for value in row]
+        for row in board
+    ]

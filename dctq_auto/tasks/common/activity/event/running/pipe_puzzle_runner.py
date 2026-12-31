@@ -203,9 +203,13 @@ class PipePuzzleRunner:
                 )
 
                 decoded_matrix = decode_connection_symbols(board)
+                decoded_text = "\\n".join(
+                    f"  {row_index + 1}: {'  '.join(row)}"
+                    for row_index, row in enumerate(decoded_matrix)
+                )
                 log(
                     f"[{account.display_name}] [Nối đường ống nước] "
-                    f"Giải mã kết nối (Bắc/Đông/Nam/Tây):\\n{decoded_matrix}"
+                    f"Giải mã kết nối (Bắc/Đông/Nam/Tây):\\n{decoded_text}"
                 )
 
                 try:
