@@ -1,5 +1,6 @@
 """Kiểm thử độc lập từng công đoạn của mini game Nối đường ống nước."""
 
+import re
 from pathlib import Path
 
 import cv2
@@ -16,10 +17,12 @@ from dctq_auto.utils.pipe_puzzle import (
 )
 
 DATA_DIR = Path(__file__).parent / "data"
+_CROP_SUFFIX_RE = re.compile(r"_\d+_\d+_\d+_\d+$")
 IMAGE_CASES = sorted(
     (image_path, image_path.with_suffix(".txt"))
     for image_path in DATA_DIR.glob("*/*.png")
     if not image_path.stem.endswith("_top_left_right_bottom")
+    and not _CROP_SUFFIX_RE.search(image_path.stem)
 )
 
 

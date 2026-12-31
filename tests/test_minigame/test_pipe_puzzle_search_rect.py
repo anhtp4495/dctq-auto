@@ -1,6 +1,7 @@
 """Kiểm thử detect_grid khi ảnh được crop theo search_rect trong template config."""
 
 import json
+import re
 from pathlib import Path
 
 import cv2
@@ -19,10 +20,12 @@ TEMPLATE_CONFIG_PATH = (
 PIPE_TEMPLATES = json.loads(
     TEMPLATE_CONFIG_PATH.read_text(encoding="utf-8")
 )["screens"]["hoat_dong.su_kien.noi_duong_ong_nuoc"]["templates"]
+_CROP_SUFFIX_RE = re.compile(r"_\d+_\d+_\d+_\d+$")
 CROP_IMAGE_CASES = sorted(
     image_path
     for image_path in DATA_DIR.glob("*/*.png")
     if not image_path.stem.endswith("_top_left_right_bottom")
+    and not _CROP_SUFFIX_RE.search(image_path.stem)
 )
 
 
